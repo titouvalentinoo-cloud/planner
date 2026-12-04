@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="de" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leseverstehen & Wortschatz: Marvel: Wie ein Universum entstand</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Playfair Display & Amiri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        serif: ['Playfair Display', 'Georgia', 'serif'],
+                        arabic: ['Amiri', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Interactive clickable word styling */
+        .word-token {
+            cursor: pointer;
+            border-radius: 0.35rem;
+            padding: 0.06rem 0.22rem;
+            margin: 0 -0.04rem;
+            transition: all 0.15s ease;
+            display: inline-block;
+            line-height: 1.75;
+            border-bottom: 1.5px dotted rgba(148, 163, 184, 0.55);
+        }
+        .word-token:hover {
+            background-color: rgba(245, 158, 11, 0.16);
+            border-bottom-color: #d97706;
+        }
+        .dark .word-token:hover {
+            background-color: rgba(251, 191, 36, 0.2);
+            border-bottom-color: #fbbf24;
+        }
+        .word-token.active-word {
+            background-color: #f59e0b;
+            color: #ffffff !important;
+            border-bottom-color: transparent;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+            transform: translateY(-1px);
+        }
+        .dark .word-token.active-word {
+            background-color: #d97706;
+            color: #ffffff !important;
+        }
+        @keyframes bannerFadeIn {
+            0% { opacity: 0.35; transform: translateY(3px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-banner {
+            animation: bannerFadeIn 0.18s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-[#F8FAFC] text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-amber-200 dark:selection:bg-amber-900">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+            <!-- Left: DE Amber Badge & Title/Subtitle -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-[#FEF3C7] dark:bg-amber-500/20 text-[#D97706] dark:text-amber-400 border border-[#FDE68A] dark:border-amber-500/30 flex items-center justify-center font-extrabold text-sm sm:text-base flex-shrink-0 shadow-2xs">
+                    DE
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white leading-tight truncate">
+                        Leseverstehen & Wortschatz
+                    </h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                        Niveau B1 / B2 • Deutsch – Englisch – العربية
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right: Font Size Controls (A-, A+) + Theme Toggle -->
+            <div class="flex items-center gap-2.5 flex-shrink-0">
+                <div class="flex items-center bg-slate-50 dark:bg-slate-800 rounded-xl p-1 border border-slate-200/90 dark:border-slate-700">
+                    <button type="button" onclick="changeFontSize(-1)" title="Schrift verkleinern" class="px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-200 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
+                        A-
+                    </button>
+                    <button type="button" onclick="changeFontSize(1)" title="Schrift vergrößern" class="px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-200 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
+                        A+
+                    </button>
+                </div>
+
+                <button type="button" id="themeToggle" onclick="toggleTheme()" class="w-9 h-9 rounded-full bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 flex items-center justify-center transition" aria-label="Farbschema wechseln">
+                    <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8 pb-20">
+
+        <!-- Sticky Warm-Cream Translation Banner (#FEF9EC) -->
+        <div id="translationBanner" class="sticky top-3 z-30 bg-[#FEF9EC]/95 dark:bg-slate-900/95 backdrop-blur-md border border-[#FDE68A] dark:border-amber-700/60 rounded-2xl p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm transition-all">
+            
+            <div class="flex items-start sm:items-center gap-4 flex-1 min-w-0">
+                <!-- Amber Cursor/Hand Icon Badge -->
+                <div class="w-10 h-10 rounded-xl bg-[#F59E0B] text-white flex items-center justify-center flex-shrink-0 shadow-2xs">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/></svg>
+                </div>
+
+                <!-- Default Idle Prompt -->
+                <div id="bannerIdleState" class="min-w-0">
+                    <p class="text-sm sm:text-[15px] font-semibold text-slate-900 dark:text-amber-100 leading-snug">
+                        Click on any German word to see its English and Arabic translation
+                    </p>
+                    <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 mt-0.5 font-arabic" dir="rtl">
+                        انقر على أي كلمة ألمانية لعرض ترجمتها باللغتين الإنجليزية والعربية
+                    </p>
+                </div>
+
+                <!-- Active Word Translation State -->
+                <div id="bannerActiveState" class="hidden flex-1 min-w-0 animate-banner">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="bannerGermanWord" class="text-base sm:text-lg font-extrabold text-slate-950 dark:text-white"></span>
+                        <span id="bannerPos" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-200/80 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200"></span>
+                        <span id="bannerBase" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+                        <button type="button" onclick="speakCurrentWord()" title="Aussprache anhören (de-DE)" class="ml-0.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-200/70 hover:bg-amber-500 hover:text-white dark:bg-slate-800 dark:hover:bg-amber-500 text-amber-900 dark:text-amber-300 text-xs font-semibold transition" aria-label="Wort vorlesen">
+                            <span>🔊 Anhören</span>
+                        </button>
+                    </div>
+                    <div class="mt-1 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3.5 text-sm">
+                        <span class="font-semibold text-slate-800 dark:text-slate-100">
+                            <span class="text-[11px] font-extrabold uppercase text-amber-700 dark:text-amber-400 mr-1">EN:</span>
+                            <span id="bannerEn"></span>
+                        </span>
+                        <span class="hidden sm:inline text-amber-300 dark:text-slate-700">|</span>
+                        <span class="font-bold text-slate-950 dark:text-amber-100 font-arabic text-lg sm:text-xl" dir="rtl">
+                            <span class="text-[11px] font-sans font-extrabold uppercase text-amber-700 dark:text-amber-400 ml-1">AR:</span>
+                            <span id="bannerAr"></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Controls: Clear Button (when active) + "Zu den Fragen ↓" Button -->
+            <div class="flex items-center gap-2 self-end sm:self-center flex-shrink-0">
+                <button type="button" id="bannerClearBtn" onclick="clearWordSelection()" title="Auswahl zurücksetzen" class="hidden w-9 h-9 rounded-xl bg-white/90 dark:bg-slate-800 text-slate-500 hover:text-rose-600 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 flex items-center justify-center text-sm font-bold transition" aria-label="Auswahl schließen">
+                    ✕
+                </button>
+                <a href="#quiz-section" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold border border-slate-200/90 dark:border-slate-700 hover:border-amber-400 transition shadow-2xs">
+                    <span>Zu den Fragen ↓</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Reading Card -->
+        <article class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/90 dark:border-slate-800 overflow-hidden">
+            <!-- Dark Navy Header Bar (#0F172A) -->
+            <div class="bg-[#0F172A] text-white px-6 sm:px-10 py-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider">
+                    <span class="px-3.5 py-1 rounded-full bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/40">
+                        KULTUR & MEDIEN
+                    </span>
+                    <span class="text-slate-500">•</span>
+                    <span class="text-slate-300 tracking-widest">LESETEXT</span>
+                </div>
+
+                <!-- Comics & Cinema Decorative Badges -->
+                <div class="flex items-center gap-2 select-none">
+                    <span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-base text-amber-300" title="Comics & Hefte">📚</span>
+                    <span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-base text-amber-300" title="Superhelden & Universum">🦸</span>
+                    <span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-base text-amber-300" title="Kinofilme & Vernetzung">🎬</span>
+                </div>
+            </div>
+
+            <!-- Reading Text Content -->
+            <div id="readingContainer" class="p-6 sm:p-10 md:p-12 space-y-6 text-lg sm:text-[1.18rem] text-slate-800 dark:text-slate-200 transition-all">
+                <!-- Large Serif Headline with Clickable Words -->
+                <h2 id="articleTitle" class="font-serif text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white leading-snug pb-5 border-b border-slate-200/80 dark:border-slate-800"></h2>
+                
+                <!-- 5 Clickable Paragraphs -->
+                <div id="articleParagraphs" class="space-y-5 leading-relaxed"></div>
+
+                <div class="pt-2 text-xs font-medium text-slate-400 dark:text-slate-500">
+                    @deinWort
+                </div>
+            </div>
+        </article>
+
+        <!-- Reading Comprehension Quiz Section ("Verständnisfragen", id="quiz-section") -->
+        <section id="quiz-section" class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/90 dark:border-slate-800 p-6 sm:p-10 space-y-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">B1 / B2 Übung</span>
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-0.5">Verständnisfragen</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                        Wählen Sie für jede Frage die passende Antwort auf Grundlage des Textes aus.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Score Counter -->
+                    <div class="px-4 py-2 rounded-xl bg-[#FEF9EC] dark:bg-amber-950/40 border border-[#FDE68A] dark:border-amber-800/60 text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-300">
+                        <span id="scoreDisplay">0</span> / <span id="totalQuestionsDisplay">6</span> Richtig
+                    </div>
+
+                    <!-- Toggle English/Arabic Question Hints -->
+                    <button type="button" onclick="toggleQuestionHints()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-amber-400 transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+                        <span id="hintToggleText">Hinweise EN/AR</span>
+                    </button>
+
+                    <!-- Reset Quiz Button -->
+                    <button type="button" onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-rose-400 hover:text-rose-600 transition">
+                        Quiz zurücksetzen
+                    </button>
+                </div>
+            </div>
+
+            <!-- 6 Multiple-Choice Questions Container -->
+            <div id="questionsList" class="space-y-6"></div>
+
+            <!-- Completion Summary Banner -->
+            <div id="quizSummaryBox" class="hidden rounded-2xl bg-[#FEF9EC] dark:bg-slate-800/80 border border-[#FDE68A] dark:border-amber-700/50 p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <h3 id="summaryHeadline" class="text-lg font-bold text-slate-900 dark:text-white">Ergebnis</h3>
+                    <p id="summarySubtext" class="text-sm text-slate-600 dark:text-slate-300 mt-1"></p>
+                </div>
+                <button type="button" onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 font-semibold text-sm hover:opacity-90 transition shadow-2xs flex-shrink-0">
+                    Quiz zurücksetzen
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. EXACT GERMAN READING TEXT (VERBATIM FROM PROMPT)
+        // =========================================================================
+        const ARTICLE_DATA = {
+            title: "Marvel: Wie ein Universum entstand",
+            paragraphs: [
+                "Wer heute an Marvel denkt, hat meist aufwendige Kinofilme vor Augen. Dabei begann die Geschichte des Unternehmens mit gedruckten Heften: 1939 gründete der Verleger Martin Goodman Timely Comics, den Vorläufer des späteren Marvel-Verlags. Noch im selben Jahr erschien „Marvel Comics“ Nummer eins, unter anderem mit Geschichten über die ursprüngliche menschliche Fackel und Namor.",
+                "Eine prägende Wende folgte 1961, als Stan Lee und Jack Kirby die Fantastic Four schufen. Ihre Figuren verfügten zwar über außergewöhnliche Kräfte, stritten jedoch miteinander und mussten persönliche Schwierigkeiten bewältigen. Dadurch rückten neben spektakulären Kämpfen auch menschliche Schwächen ins Zentrum der Handlung.",
+                "Dieses Erzählprinzip wurde mit Spider-Man weiterentwickelt, den Lee und Steve Ditko 1962 vorstellten. Hinter der Maske steckte ein Jugendlicher, dessen Alltag von Unsicherheit, Verantwortung und Geldproblemen geprägt war. Leser konnten sich deshalb auch jenseits der fantastischen Abenteuer mit ihm identifizieren.",
+                "Zugleich entstand ein zusammenhängendes Universum, in dem Figuren einander begegneten und Ereignisse über einzelne Comicreihen hinauswirkten. Dieses Konzept bildete später die Grundlage der filmischen Vernetzung: Mit „Iron Man“ begann 2008 das Marvel Cinematic Universe; 2012 führte „The Avengers“ mehrere seiner Helden zusammen.",
+                "Marvels Entwicklung zeigt, wie sich über Jahrzehnte eine Erzählwelt aufbauen lässt, deren Zusammenhalt sowohl auf wiederkehrenden Figuren als auch auf deren Beziehungen beruht."
+            ]
+        };
+
+        // =========================================================================
+        // 2. COMPLETE WORD-BY-WORD DICTIONARY (100% COVERAGE OF EVERY WORD & NUMBER)
+        // =========================================================================
+        const DICTIONARY = {
+            // Title
+            "marvel": { en: "Marvel (comic & film studio)", ar: "مارفل (دار نشر القصص المصورة وأفلام الأبطال)", pos: "Eigenname", base: "Marvel" },
+            "wie": { en: "how", ar: "كيف", pos: "Interrogativadverb", base: "wie" },
+            "ein": { en: "a, an", ar: "أداة تنكير", pos: "Artikel", base: "ein" },
+            "universum": { en: "universe", ar: "عالم / كون", pos: "Nomen (n.)", base: "das Universum" },
+            "entstand": { en: "came into being, emerged, originated", ar: "نشأ / تكوّن", pos: "Verb (Präteritum)", base: "entstehen" },
+
+            // Paragraph 1
+            "wer": { en: "whoever, anyone who", ar: "مَن", pos: "Relativpronomen", base: "wer" },
+            "heute": { en: "today, nowadays", ar: "اليوم", pos: "Adverb", base: "heute" },
+            "an": { en: "of, at (denken an = think of)", ar: "في / بـ", pos: "Präposition", base: "an" },
+            "denkt": { en: "thinks", ar: "يفكّر", pos: "Verb", base: "denken" },
+            "hat": { en: "has (vor Augen haben = picture / envision)", ar: "لديه / يتصوّر (جزء من: يتخيّل)", pos: "Verb", base: "haben" },
+            "meist": { en: "mostly, usually", ar: "في الغالب / غالباً", pos: "Adverb", base: "meist" },
+            "aufwendige": { en: "elaborate, high-budget, lavish", ar: "ضخمة / عالية التكلفة", pos: "Adjektiv", base: "aufwendig" },
+            "kinofilme": { en: "cinema films, movies", ar: "أفلام سينمائية", pos: "Nomen (m., Pl.)", base: "der Kinofilm" },
+            "vor": { en: "before (vor Augen haben = have in mind / envision)", ar: "أمام (جزء من: يتصوّر أمام عينيه)", pos: "Präposition", base: "vor" },
+            "augen": { en: "eyes (vor Augen haben = envision)", ar: "أعين / نظر", pos: "Nomen (n., Pl.)", base: "das Auge" },
+            "dabei": { en: "yet, in fact, at the same time", ar: "في الواقع / مع ذلك", pos: "Pronominaladverb", base: "dabei" },
+            "begann": { en: "began, started", ar: "بدأت / بدأ", pos: "Verb (Präteritum)", base: "beginnen" },
+            "die": { en: "the / which / that", ar: "الـ / التي", pos: "Artikel / Relativpronomen", base: "der / die / das" },
+            "geschichte": { en: "history, story", ar: "تاريخ / قصة", pos: "Nomen (f.)", base: "die Geschichte" },
+            "des": { en: "of the (genitive)", ar: "الـ (مضاف إليه)", pos: "Artikel", base: "der / das" },
+            "unternehmens": { en: "of the company / enterprise (genitive)", ar: "الشركة / المؤسسة", pos: "Nomen (n., Genitiv)", base: "das Unternehmen" },
+            "mit": { en: "with", ar: "بـ / مع", pos: "Präposition", base: "mit" },
+            "gedruckten": { en: "printed", ar: "المطبوعة", pos: "Partizip II / Adjektiv", base: "drucken" },
+            "heften": { en: "issues, booklets, comic books", ar: "مجلّات / كتيّبات مصورة", pos: "Nomen (n., Pl.)", base: "das Heft" },
+            "1939": { en: "1939 (year)", ar: "عام ١٩٣٩", pos: "Jahreszahl", base: "1939" },
+            "gründete": { en: "founded, established", ar: "أسّس", pos: "Verb (Präteritum)", base: "gründen" },
+            "der": { en: "the / of the", ar: "الـ", pos: "Artikel", base: "der / die / das" },
+            "verleger": { en: "publisher", ar: "الناشر", pos: "Nomen (m.)", base: "der Verleger" },
+            "martin": { en: "Martin (publisher Martin Goodman)", ar: "مارتن (اسم الناشر)", pos: "Eigenname", base: "Martin Goodman" },
+            "goodman": { en: "Goodman (Martin Goodman, founder of Timely Comics)", ar: "غودمان (مؤسس دار النشر)", pos: "Eigenname", base: "Martin Goodman" },
+            "timely": { en: "Timely (Timely Comics, predecessor to Marvel)", ar: "تايملي (الاسم الأول لشركة مارفل)", pos: "Eigenname", base: "Timely Comics" },
+            "comics": { en: "Comics", ar: "كوميكس (قصص مصورة)", pos: "Nomen / Eigenname", base: "Comics" },
+            "den": { en: "the (accusative masculine / dative plural)", ar: "الـ", pos: "Artikel", base: "der / die / das" },
+            "vorläufer": { en: "predecessor, forerunner", ar: "السلف / الشركة السابقة", pos: "Nomen (m.)", base: "der Vorläufer" },
+            "späteren": { en: "later", ar: "اللاحقة / فيما بعد", pos: "Adjektiv", base: "spät" },
+            "marvel-verlags": { en: "of the Marvel publishing house (genitive)", ar: "دار نشر مارفل", pos: "Nomen (m., Genitiv)", base: "der Marvel-Verlag" },
+            "noch": { en: "still, even (noch im selben Jahr = in that very same year)", ar: "في نفس / حتى في", pos: "Adverb / Fokuspartikel", base: "noch" },
+            "im": { en: "in the (in + dem)", ar: "في الـ", pos: "Präposition + Artikel", base: "in dem" },
+            "selben": { en: "same", ar: "نفس / ذات", pos: "Demonstrativpronomen", base: "derselbe" },
+            "jahr": { en: "year", ar: "العام / السنة", pos: "Nomen (n.)", base: "das Jahr" },
+            "erschien": { en: "appeared, was published", ar: "صدر / نُشر", pos: "Verb (Präteritum)", base: "erscheinen" },
+            "nummer": { en: "number, issue", ar: "العدد / الرقم", pos: "Nomen (f.)", base: "die Nummer" },
+            "eins": { en: "one", ar: "واحد / الأول", pos: "Zahlwort", base: "eins" },
+            "unter": { en: "among (unter anderem = among other things)", ar: "من بين (جزء من: من بين أمور أخرى)", pos: "Präposition", base: "unter" },
+            "anderem": { en: "other things (unter anderem = among others)", ar: "أمور أخرى (من بين أمور أخرى)", pos: "Indefinitpronomen", base: "anderer" },
+            "geschichten": { en: "stories", ar: "قصص", pos: "Nomen (f., Pl.)", base: "die Geschichte" },
+            "über": { en: "about, over, beyond", ar: "عن / حول / عبر", pos: "Präposition", base: "über" },
+            "ursprüngliche": { en: "original", ar: "الأصلية", pos: "Adjektiv", base: "ursprünglich" },
+            "menschliche": { en: "human", ar: "البشرية / الإنسانية", pos: "Adjektiv", base: "menschlich" },
+            "fackel": { en: "torch (Human Torch)", ar: "الشعلة (الشعلة البشرية)", pos: "Nomen (f.)", base: "die Fackel" },
+            "und": { en: "and", ar: "و", pos: "Konjunktion", base: "und" },
+            "namor": { en: "Namor (Namor the Sub-Mariner)", ar: "نامور (شخصية خارقة في مارفل)", pos: "Eigenname", base: "Namor" },
+
+            // Paragraph 2
+            "eine": { en: "a, an", ar: "أداة تنكير", pos: "Artikel", base: "ein / eine" },
+            "prägende": { en: "defining, formative, influential", ar: "حاسمة / مؤثرة", pos: "Adjektiv / Partizip I", base: "prägend" },
+            "wende": { en: "turning point, shift", ar: "نقطة تحوّل / منعطف", pos: "Nomen (f.)", base: "die Wende" },
+            "folgte": { en: "followed", ar: "تلت / جاءت", pos: "Verb (Präteritum)", base: "folgen" },
+            "1961": { en: "1961 (year)", ar: "عام ١٩٦١", pos: "Jahreszahl", base: "1961" },
+            "als": { en: "when, as", ar: "عندما / حين", pos: "Konjunktion", base: "als" },
+            "stan": { en: "Stan (comic writer Stan Lee)", ar: "ستان (الكاتب ستان لي)", pos: "Eigenname", base: "Stan Lee" },
+            "lee": { en: "Lee (Stan Lee)", ar: "لي (ستان لي)", pos: "Eigenname", base: "Stan Lee" },
+            "jack": { en: "Jack (comic artist Jack Kirby)", ar: "جاك (الرسام جاك كيربي)", pos: "Eigenname", base: "Jack Kirby" },
+            "kirby": { en: "Kirby (Jack Kirby)", ar: "كيربي (جاك كيربي)", pos: "Eigenname", base: "Jack Kirby" },
+            "fantastic": { en: "Fantastic (Fantastic Four)", ar: "فانتاستيك (الأربعة المذهلون)", pos: "Eigenname", base: "Fantastic Four" },
+            "four": { en: "Four (Fantastic Four)", ar: "فور (الأربعة المذهلون)", pos: "Eigenname", base: "Fantastic Four" },
+            "schufen": { en: "created", ar: "ابتكرا / خلقا", pos: "Verb (Präteritum)", base: "schaffen" },
+            "ihre": { en: "their", ar: "ـهم (شخصياتهم)", pos: "Possessivartikel", base: "ihr" },
+            "figuren": { en: "characters, figures", ar: "شخصيات", pos: "Nomen (f., Pl.)", base: "die Figur" },
+            "verfügten": { en: "possessed, had at their disposal (verfügen über)", ar: "امتلكت / كانت تتمتع بـ", pos: "Verb (Präteritum)", base: "verfügen" },
+            "zwar": { en: "admittedly, indeed (zwar ..., jedoch = although ..., however)", ar: "صحيح أن / في حين", pos: "Adverb / Konjunktion", base: "zwar" },
+            "außergewöhnliche": { en: "extraordinary, exceptional", ar: "استثنائية / خارقة", pos: "Adjektiv", base: "außergewöhnlich" },
+            "kräfte": { en: "powers, strengths, forces", ar: "قدرات / قوى", pos: "Nomen (f., Pl.)", base: "die Kraft" },
+            "stritten": { en: "argued, quarreled", ar: "تشاجرت / اختلفت", pos: "Verb (Präteritum)", base: "streiten" },
+            "jedoch": { en: "however, yet", ar: "إلا أنها / غير أن", pos: "Adverb / Konjunktion", base: "jedoch" },
+            "miteinander": { en: "with each other, with one another", ar: "مع بعضها البعض", pos: "Adverb", base: "miteinander" },
+            "mussten": { en: "had to", ar: "اضطرّت إلى", pos: "Modalverb (Präteritum)", base: "müssen" },
+            "persönliche": { en: "personal", ar: "شخصية", pos: "Adjektiv", base: "persönlich" },
+            "schwierigkeiten": { en: "difficulties, troubles", ar: "صعوبات / مشاكل", pos: "Nomen (f., Pl.)", base: "die Schwierigkeit" },
+            "bewältigen": { en: "overcome, cope with, manage", ar: "التغلب على / مواجهة", pos: "Verb", base: "bewältigen" },
+            "dadurch": { en: "as a result, thereby, through this", ar: "وبذلك / نتيجة لذلك", pos: "Pronominaladverb", base: "dadurch" },
+            "rückten": { en: "moved, shifted (ins Zentrum rücken = move into focus)", ar: "انتقلت / برزت", pos: "Verb (Präteritum)", base: "rücken" },
+            "neben": { en: "alongside, in addition to", ar: "إلى جانب", pos: "Präposition", base: "neben" },
+            "spektakulären": { en: "spectacular", ar: "المثيرة / المذهلة", pos: "Adjektiv", base: "spektakulär" },
+            "kämpfen": { en: "fights, battles", ar: "المعارك / القتالات", pos: "Nomen (m., Pl.)", base: "der Kampf" },
+            "auch": { en: "also, too", ar: "أيضاً", pos: "Adverb / Fokuspartikel", base: "auch" },
+            "schwächen": { en: "weaknesses, flaws", ar: "نقاط الضعف", pos: "Nomen (f., Pl.)", base: "die Schwäche" },
+            "ins": { en: "into the (in + das)", ar: "إلى الـ", pos: "Präposition + Artikel", base: "in das" },
+            "zentrum": { en: "center, focus", ar: "قلب / محور", pos: "Nomen (n.)", base: "das Zentrum" },
+            "handlung": { en: "plot, storyline, action", ar: "الأحداث / الحبكة الدرامية", pos: "Nomen (f.)", base: "die Handlung" },
+
+            // Paragraph 3
+            "dieses": { en: "this", ar: "هذا", pos: "Demonstrativpronomen", base: "dieser" },
+            "erzählprinzip": { en: "narrative principle, storytelling principle", ar: "مبدأ السرد القصصي", pos: "Nomen (n.)", base: "das Erzählprinzip" },
+            "wurde": { en: "was (passive auxiliary)", ar: "تمّ / أُعيد (فعل مساعد)", pos: "Hilfsverb (Präteritum)", base: "werden" },
+            "spider-man": { en: "Spider-Man", ar: "سبايدرمان (الرجل العنكبوت)", pos: "Eigenname", base: "Spider-Man" },
+            "weiterentwickelt": { en: "developed further, expanded", ar: "تطويره بشكل أوسع", pos: "Partizip II", base: "weiterentwickeln" },
+            "steve": { en: "Steve (comic artist Steve Ditko)", ar: "ستيف (الرسام ستيف ديتكو)", pos: "Eigenname", base: "Steve Ditko" },
+            "ditko": { en: "Ditko (Steve Ditko, co-creator of Spider-Man)", ar: "ديتكو (ستيف ديتكو)", pos: "Eigenname", base: "Steve Ditko" },
+            "1962": { en: "1962 (year)", ar: "عام ١٩٦٢", pos: "Jahreszahl", base: "1962" },
+            "vorstellten": { en: "introduced, presented", ar: "قدّماه / عرّفا به", pos: "Verb (Präteritum)", base: "vorstellen" },
+            "hinter": { en: "behind", ar: "خلف / وراء", pos: "Präposition", base: "hinter" },
+            "maske": { en: "mask", ar: "القناع", pos: "Nomen (f.)", base: "die Maske" },
+            "steckte": { en: "was hidden / was behind (stecken hinter)", ar: "كان يختبئ / كان يكمن", pos: "Verb (Präteritum)", base: "stecken" },
+            "jugendlicher": { en: "teenager, adolescent, youth", ar: "مراهق / شاب يافع", pos: "Nomen (m.)", base: "der Jugendliche" },
+            "dessen": { en: "whose (genitive relative pronoun)", ar: "الذي (كانت حياته)", pos: "Relativpronomen", base: "der / das" },
+            "alltag": { en: "everyday life, daily routine", ar: "حياته اليومية", pos: "Nomen (m.)", base: "der Alltag" },
+            "von": { en: "by, of", ar: "بـ / من", pos: "Präposition", base: "von" },
+            "unsicherheit": { en: "insecurity, uncertainty", ar: "عدم اليقين / التردد", pos: "Nomen (f.)", base: "die Unsicherheit" },
+            "verantwortung": { en: "responsibility", ar: "المسؤولية", pos: "Nomen (f.)", base: "die Verantwortung" },
+            "geldproblemen": { en: "financial problems, money troubles", ar: "المشاكل المالية", pos: "Nomen (n., Pl.)", base: "das Geldproblem" },
+            "geprägt": { en: "shaped, marked, characterized", ar: "مطبوعة بـ / متأثرة بـ", pos: "Partizip II", base: "prägen" },
+            "war": { en: "was", ar: "كانت / كان", pos: "Verb (Präteritum)", base: "sein" },
+            "leser": { en: "readers", ar: "القرّاء", pos: "Nomen (m., Pl.)", base: "der Leser" },
+            "konnten": { en: "could, were able to", ar: "استطاعوا / تمكّنوا", pos: "Modalverb (Präteritum)", base: "können" },
+            "sich": { en: "themselves (sich identifizieren mit = identify with)", ar: "أنفسهم (ضمير انعكاسي)", pos: "Reflexivpronomen", base: "sich" },
+            "deshalb": { en: "therefore, that's why", ar: "لذلك / لهذا السبب", pos: "Adverb / Konjunktion", base: "deshalb" },
+            "jenseits": { en: "beyond, outside of", ar: "بمعزل عن / خارج إطار", pos: "Präposition", base: "jenseits" },
+            "fantastischen": { en: "fantastic, fantastical", ar: "الخيالية", pos: "Adjektiv", base: "fantastisch" },
+            "abenteuer": { en: "adventures", ar: "المغامرات", pos: "Nomen (n., Pl.)", base: "das Abenteuer" },
+            "ihm": { en: "him (dative)", ar: "ـه (معه)", pos: "Personalpronomen", base: "er / ihm" },
+            "identifizieren": { en: "identify (sich identifizieren mit)", ar: "يتماثلوا / يجدوا أنفسهم", pos: "Verb", base: "identifizieren" },
+
+            // Paragraph 4
+            "zugleich": { en: "at the same time, simultaneously", ar: "في الوقت نفسه", pos: "Adverb", base: "zugleich" },
+            "zusammenhängendes": { en: "coherent, interconnected, cohesive", ar: "مترابط / متماسك", pos: "Adjektiv", base: "zusammenhängend" },
+            "in": { en: "in", ar: "في", pos: "Präposition", base: "in" },
+            "dem": { en: "which (dative relative pronoun)", ar: "الذي (فيـه)", pos: "Relativpronomen", base: "der / das" },
+            "einander": { en: "each other, one another", ar: "بعضها البعض", pos: "Reziprokpronomen", base: "einander" },
+            "begegneten": { en: "met, encountered", ar: "تلتقي / تتقاطع", pos: "Verb (Präteritum)", base: "begegnen" },
+            "ereignisse": { en: "events, occurrences", ar: "الأحداث / الوقائع", pos: "Nomen (n., Pl.)", base: "das Ereignis" },
+            "einzelne": { en: "individual, single", ar: "الفردية / المستقلة", pos: "Adjektiv", base: "einzeln" },
+            "comicreihen": { en: "comic series", ar: "سلاسل القصص المصورة", pos: "Nomen (f., Pl.)", base: "die Comicreihe" },
+            "hinauswirkten": { en: "had effects beyond (hinauswirken über)", ar: "يمتد تأثيرها إلى ما هو أبعد من", pos: "Verb (Präteritum)", base: "hinauswirken" },
+            "konzept": { en: "concept", ar: "المفهوم / الفكرة", pos: "Nomen (n.)", base: "das Konzept" },
+            "bildete": { en: "formed, constituted", ar: "شكّل / مثّل", pos: "Verb (Präteritum)", base: "bilden" },
+            "später": { en: "later", ar: "لاحقاً / فيما بعد", pos: "Adverb", base: "spät" },
+            "grundlage": { en: "foundation, basis", ar: "الأساس / الركيزة", pos: "Nomen (f.)", base: "die Grundlage" },
+            "filmischen": { en: "cinematic, filmic", ar: "السينمائي", pos: "Adjektiv", base: "filmisch" },
+            "vernetzung": { en: "interconnection, networking, crossover", ar: "الترابط / التشابك", pos: "Nomen (f.)", base: "die Vernetzung" },
+            "iron": { en: "Iron (Iron Man)", ar: "آيرون (الرجل الحديدي)", pos: "Eigenname", base: "Iron Man" },
+            "man": { en: "Man (Iron Man)", ar: "مان (الرجل الحديدي)", pos: "Eigenname", base: "Iron Man" },
+            "2008": { en: "2008 (year)", ar: "عام ٢٠٠٨", pos: "Jahreszahl", base: "2008" },
+            "das": { en: "the", ar: "الـ", pos: "Artikel", base: "das" },
+            "cinematic": { en: "Cinematic (Marvel Cinematic Universe)", ar: "السينمائي", pos: "Eigenname", base: "Marvel Cinematic Universe" },
+            "universe": { en: "Universe (Marvel Cinematic Universe)", ar: "الكون / العالم", pos: "Eigenname", base: "Marvel Cinematic Universe" },
+            "2012": { en: "2012 (year)", ar: "عام ٢٠١٢", pos: "Jahreszahl", base: "2012" },
+            "führte": { en: "brought (zusammenführen = bring together)", ar: "جمع (جزء من: جمع معاً)", pos: "Verb (Präteritum)", base: "zusammenführen" },
+            "the": { en: "The (The Avengers)", ar: "الـ (المنتقمون)", pos: "Eigenname", base: "The Avengers" },
+            "avengers": { en: "Avengers (The Avengers)", ar: "أفينجرز (المنتقمون)", pos: "Eigenname", base: "The Avengers" },
+            "mehrere": { en: "several", ar: "عدداً من / عدة", pos: "Indefinitpronomen", base: "mehrere" },
+            "seiner": { en: "its, his (genitive plural)", ar: "ـه (أبطاله)", pos: "Possessivartikel", base: "sein" },
+            "helden": { en: "heroes", ar: "الأبطال", pos: "Nomen (m., Pl.)", base: "der Held" },
+            "zusammen": { en: "together (separable prefix of zusammenführen)", ar: "معاً (جزء من الفعل: جمع معاً)", pos: "Verbzusatz", base: "zusammenführen" },
+
+            // Paragraph 5
+            "marvels": { en: "Marvel's (genitive)", ar: "مارفل (تطوّر مارفل)", pos: "Eigenname (Genitiv)", base: "Marvel" },
+            "entwicklung": { en: "development, evolution", ar: "تطوّر / مسيرة", pos: "Nomen (f.)", base: "die Entwicklung" },
+            "zeigt": { en: "shows, demonstrates", ar: "يُظهر / يُبيّن", pos: "Verb", base: "zeigen" },
+            "jahrzehnte": { en: "decades", ar: "عقود من الزمن", pos: "Nomen (n., Pl.)", base: "das Jahrzehnt" },
+            "erzählwelt": { en: "narrative world, storyworld", ar: "عالم سردي / عالم قصصي", pos: "Nomen (f.)", base: "die Erzählwelt" },
+            "aufbauen": { en: "to build up, construct", ar: "بناء / تأسيس", pos: "Verb", base: "aufbauen" },
+            "lässt": { en: "allows, can be (sich aufbauen lässt = can be built)", ar: "يمكن (بناؤه)", pos: "Verb", base: "lassen" },
+            "deren": { en: "whose (genitive feminine relative pronoun)", ar: "الذي (يقوم تماسكه)", pos: "Relativpronomen", base: "die" },
+            "zusammenhalt": { en: "cohesion, unity", ar: "تماسكه / ترابطه", pos: "Nomen (m.)", base: "der Zusammenhalt" },
+            "sowohl": { en: "both (sowohl ... als auch = both ... and)", ar: "كلاً من / سواء", pos: "Konjunktion", base: "sowohl" },
+            "auf": { en: "on (beruhen auf = be based on)", ar: "على", pos: "Präposition", base: "auf" },
+            "wiederkehrenden": { en: "recurring, returning", ar: "المتكررة / العائدة", pos: "Adjektiv / Partizip I", base: "wiederkehrend" },
+            "als": { en: "as (sowohl ... als auch = both ... and)", ar: "و (جزء من: كلاً من ... و...)", pos: "Konjunktion", base: "als" },
+            "beziehungen": { en: "relationships", ar: "العلاقات", pos: "Nomen (f., Pl.)", base: "die Beziehung" },
+            "beruht": { en: "is based on, rests on (beruhen auf)", ar: "يقوم على / يستند إلى", pos: "Verb", base: "beruhen" }
+        };
+
+        // =========================================================================
+        // 3. 6 B1/B2 COMPREHENSION QUESTIONS (4 OPTIONS EACH, COVERING ALL 5 PARAGRAPHS)
+        // =========================================================================
+        const QUIZ_QUESTIONS = [
+            {
+                id: 1,
+                question: "1. Wie begann die Geschichte von Marvel im Jahr 1939 laut dem ersten Abschnitt?",
+                hintEn: "How did Marvel's history begin in 1939 according to the first paragraph?",
+                hintAr: "كيف بدأ تاريخ شركة مارفل عام 1939 وفقاً للفقرة الأولى؟",
+                options: [
+                    "Mit der Veröffentlichung des ersten großen Kinofilms.",
+                    "Mit gedruckten Heften durch den Verlag Timely Comics von Martin Goodman.",
+                    "Mit der Gründung des Marvel Cinematic Universe.",
+                    "Mit der Einführung von Spider-Man und den Avengers."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Richtig! Im ersten Abschnitt steht, dass die Geschichte mit gedruckten Heften begann: 1939 gründete Martin Goodman Timely Comics, den Vorläufer des späteren Marvel-Verlags."
+            },
+            {
+                id: 2,
+                question: "2. Wodurch unterschieden sich die „Fantastic Four“ (1961) von klassischen Superhelden (2. Abschnitt)?",
+                hintEn: "How did the 'Fantastic Four' (1961) differ from classic superheroes (paragraph 2)?",
+                hintAr: "بماذا اختلف «الأربعة المذهلون» (1961) عن الأبطال الخارقين التقليديين (الفقرة الثانية)؟",
+                options: [
+                    "Sie besaßen keinerlei außergewöhnliche Kräfte.",
+                    "Sie stritten miteinander, hatten persönliche Schwierigkeiten und zeigten menschliche Schwächen.",
+                    "Sie kämpften niemals gegen Gegner.",
+                    "Sie traten nur in Fernsehserien auf."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Genau! Ihre Figuren verfügten zwar über außergewöhnliche Kräfte, stritten jedoch miteinander und mussten persönliche Schwierigkeiten bewältigen, sodass menschliche Schwächen ins Zentrum rückten."
+            },
+            {
+                id: 3,
+                question: "3. Warum konnten sich die Leser besonders gut mit Spider-Man identifizieren (3. Abschnitt)?",
+                hintEn: "Why could readers identify particularly well with Spider-Man (paragraph 3)?",
+                hintAr: "لماذا تمكّن القرّاء من التماثل مع سبايدرمان بشكل خاص (الفقرة الثالثة)؟",
+                options: [
+                    "Weil er ein wohlhabender Erwachsener ohne Alltagssorgen war.",
+                    "Weil er ein Jugendlicher war, dessen Alltag von Unsicherheit, Verantwortung und Geldproblemen geprägt war.",
+                    "Weil er niemals eine Maske trug.",
+                    "Weil seine Geschichten keine Abenteuer enthielten."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Korrekt! Hinter der Maske steckte ein Jugendlicher, dessen Alltag von Unsicherheit, Verantwortung und Geldproblemen geprägt war – deshalb konnten sich Leser auch jenseits der Abenteuer mit ihm identifizieren."
+            },
+            {
+                id: 4,
+                question: "4. Was bedeutet das „zusammenhängende Universum“ im vierten Abschnitt?",
+                hintEn: "What does the 'interconnected universe' mean in the fourth paragraph?",
+                hintAr: "ماذا يعني «العالم المترابط» في الفقرة الرابعة؟",
+                options: [
+                    "Dass jede Figur völlig isoliert in ihrer eigenen Welt lebte.",
+                    "Dass Figuren einander begegneten und Ereignisse über einzelne Comicreihen hinauswirkten.",
+                    "Dass alle Comicreihen nach einem Jahr beendet wurden.",
+                    "Dass nur eine einzige Comicreihe gedruckt wurde."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Richtig! Es entstand ein zusammenhängendes Universum, in dem Figuren einander begegneten und Ereignisse über einzelne Comicreihen hinauswirkten."
+            },
+            {
+                id: 5,
+                question: "5. Welche Rolle spielten „Iron Man“ (2008) und „The Avengers“ (2012) laut dem vierten Abschnitt?",
+                hintEn: "What role did 'Iron Man' (2008) and 'The Avengers' (2012) play according to the fourth paragraph?",
+                hintAr: "ما الدور الذي لعبه فيلم «آيرون مان» (2008) وفيلم «المنتقمون» (2012) وفقاً للفقرة الرابعة؟",
+                options: [
+                    "Sie beendeten die Verbindung zwischen den verschiedenen Marvel-Figuren.",
+                    "Mit „Iron Man“ begann das Marvel Cinematic Universe und „The Avengers“ führte mehrere Helden zusammen.",
+                    "Sie waren die allerersten gedruckten Comic-Hefte von Martin Goodman.",
+                    "Sie handelten ausschließlich von der menschlichen Fackel und Namor."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Stimmt! Mit „Iron Man“ begann 2008 das Marvel Cinematic Universe, und 2012 führte „The Avengers“ mehrere seiner Helden zusammen."
+            },
+            {
+                id: 6,
+                question: "6. Worauf beruht der Zusammenhalt von Marvels Erzählwelt laut dem letzten Abschnitt?",
+                hintEn: "What is the cohesion of Marvel's narrative world based on according to the last paragraph?",
+                hintAr: "على ماذا يقوم تماسك عالم مارفل السردي وفقاً للفقرة الأخيرة؟",
+                options: [
+                    "Nur auf möglichst hohen Produktionskosten der Filme.",
+                    "Sowohl auf wiederkehrenden Figuren als auch auf deren Beziehungen.",
+                    "Ausschließlich auf historischen Ereignissen aus dem Jahr 1939.",
+                    "Darauf, dass jedes Jahrzehnt völlig neue, unabhängige Figuren erfunden werden."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Perfekt! Der Schlusssatz lautet: „Marvels Entwicklung zeigt, wie sich über Jahrzehnte eine Erzählwelt aufbauen lässt, deren Zusammenhalt sowohl auf wiederkehrenden Figuren als auch auf deren Beziehungen beruht.“"
+            }
+        ];
+
+        // =========================================================================
+        // 4. INTERACTIVE RENDERING & SMART WORD LOOKUP STATE
+        // =========================================================================
+        let activeWordEl = null;
+        let currentSpokenWord = "";
+        let userAnswers = {};
+        let showHints = false;
+
+        const FONT_CLASSES = ["text-base sm:text-lg", "text-lg sm:text-[1.18rem]", "text-xl sm:text-2xl"];
+        let fontIndex = 1;
+
+        function createInteractiveTextHTML(text) {
+            const tokens = text.split(/(\s+)/);
+            return tokens.map(token => {
+                if (/^\s+$/.test(token)) return token;
+                // Matches German words, numbers/years, hyphens (e.g., Marvel-Verlags, Spider-Man), and keeps quotes/punctuation outside
+                const match = token.match(/^([^\w\däöüÄÖÜß]*)([\w\däöüÄÖÜß]+(?:-[\w\däöüÄÖÜß]+)*)([^\w\däöüÄÖÜß]*)$/);
+                if (!match) return `<span>${token}</span>`;
+                const [, leadingPunct, coreWord, trailingPunct] = match;
+                const lookupKey = coreWord.toLowerCase();
+                const safeWordAttr = coreWord.replace(/"/g, '&quot;');
+                return `${leadingPunct}<span class="word-token" data-word="${safeWordAttr}" data-key="${lookupKey}" onclick="handleWordClick(this)">${coreWord}</span>${trailingPunct}`;
+            }).join('');
+        }
+
+        function renderArticle() {
+            document.getElementById('articleTitle').innerHTML = createInteractiveTextHTML(ARTICLE_DATA.title);
+            document.getElementById('articleParagraphs').innerHTML = ARTICLE_DATA.paragraphs
+                .map(p => `<p>${createInteractiveTextHTML(p)}</p>`)
+                .join('');
+        }
+
+        function lookupWordEntry(key, surfaceWord) {
+            if (DICTIONARY[key]) return DICTIONARY[key];
+            const cleaned = key.replace(/^-+|-+$/g, "");
+            if (DICTIONARY[cleaned]) return DICTIONARY[cleaned];
+            return {
+                en: surfaceWord,
+                ar: "كلمة ألمانية",
+                pos: "Wort",
+                base: surfaceWord
+            };
+        }
+
+        function handleWordClick(el) {
+            if (activeWordEl) {
+                activeWordEl.classList.remove('active-word');
+            }
+            activeWordEl = el;
+            el.classList.add('active-word');
+
+            const surfaceWord = el.getAttribute('data-word');
+            const key = el.getAttribute('data-key');
+            currentSpokenWord = surfaceWord;
+
+            const entry = lookupWordEntry(key, surfaceWord);
+
+            document.getElementById('bannerGermanWord').textContent = surfaceWord;
+            document.getElementById('bannerPos').textContent = entry.pos;
+            document.getElementById('bannerBase').textContent =
+                entry.base && entry.base.toLowerCase() !== surfaceWord.toLowerCase()
+                    ? `(${entry.base})`
+                    : '';
+            document.getElementById('bannerEn').textContent = entry.en;
+            document.getElementById('bannerAr').textContent = entry.ar;
+
+            document.getElementById('bannerIdleState').classList.add('hidden');
+            const activeState = document.getElementById('bannerActiveState');
+            activeState.classList.remove('hidden');
+            activeState.classList.remove('animate-banner');
+            void activeState.offsetWidth;
+            activeState.classList.add('animate-banner');
+
+            document.getElementById('bannerClearBtn').classList.remove('hidden');
+        }
+
+        function clearWordSelection() {
+            if (activeWordEl) {
+                activeWordEl.classList.remove('active-word');
+                activeWordEl = null;
+            }
+            currentSpokenWord = "";
+            document.getElementById('bannerActiveState').classList.add('hidden');
+            document.getElementById('bannerClearBtn').classList.add('hidden');
+            document.getElementById('bannerIdleState').classList.remove('hidden');
+        }
+
+        function speakCurrentWord() {
+            if (!currentSpokenWord || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(currentSpokenWord);
+            utterance.lang = 'de-DE';
+            utterance.rate = 0.92;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // =========================================================================
+        // 5. QUIZ RENDERING & INTERACTION
+        // =========================================================================
+        function renderQuiz() {
+            const container = document.getElementById('questionsList');
+            document.getElementById('totalQuestionsDisplay').textContent = QUIZ_QUESTIONS.length;
+
+            container.innerHTML = QUIZ_QUESTIONS.map(q => {
+                const answeredIdx = userAnswers[q.id];
+                const isAnswered = answeredIdx !== undefined;
+
+                return `
+                    <div class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-5 sm:p-6 space-y-4">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
+                                ${q.question}
+                            </h3>
+                            <div class="quiz-hint ${showHints ? '' : 'hidden'} mt-2.5 space-y-1 text-xs bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                                <p class="text-slate-600 dark:text-slate-300"><strong class="text-amber-600 dark:text-amber-400">EN:</strong> ${q.hintEn}</p>
+                                <p class="text-slate-800 dark:text-amber-200 font-arabic text-base" dir="rtl"><strong class="font-sans text-xs text-amber-600 dark:text-amber-400">AR:</strong> ${q.hintAr}</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            ${q.options.map((opt, optIdx) => {
+                                let btnStyle = "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-amber-400 dark:hover:border-amber-500 text-slate-800 dark:text-slate-200";
+                                let badge = `<span class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs font-bold flex items-center justify-center flex-shrink-0">${String.fromCharCode(65 + optIdx)}</span>`;
+
+                                if (isAnswered) {
+                                    if (optIdx === q.correctIndex) {
+                                        btnStyle = "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-950 dark:text-emerald-100 ring-1 ring-emerald-500";
+                                        badge = `<span class="w-6 h-6 rounded-lg bg-emerald-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">✓</span>`;
+                                    } else if (optIdx === answeredIdx) {
+                                        btnStyle = "bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-950 dark:text-rose-100 ring-1 ring-rose-500";
+                                        badge = `<span class="w-6 h-6 rounded-lg bg-rose-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">✕</span>`;
+                                    } else {
+                                        btnStyle = "bg-white/50 dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800 text-slate-400 dark:text-slate-500 opacity-70";
+                                    }
+                                }
+
+                                return `
+                                    <button type="button" onclick="selectAnswer(${q.id}, ${optIdx})"
+                                        ${isAnswered ? 'disabled' : ''}
+                                        class="w-full text-left p-3.5 sm:p-4 rounded-xl border transition flex items-start gap-3 text-sm sm:text-base ${btnStyle}">
+                                        ${badge}
+                                        <span class="leading-snug">${opt}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${isAnswered ? `
+                            <div class="p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed ${
+                                answeredIdx === q.correctIndex
+                                    ? 'bg-emerald-500/10 text-emerald-900 dark:text-emerald-200 border border-emerald-500/25'
+                                    : 'bg-amber-500/10 text-amber-950 dark:text-amber-200 border border-amber-500/25'
+                            }">
+                                ${q.explanation}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            updateScoreUI();
+        }
+
+        function selectAnswer(questionId, optionIndex) {
+            if (userAnswers[questionId] !== undefined) return;
+            userAnswers[questionId] = optionIndex;
+            renderQuiz();
+        }
+
+        function updateScoreUI() {
+            let score = 0;
+            QUIZ_QUESTIONS.forEach(q => {
+                if (userAnswers[q.id] === q.correctIndex) score++;
+            });
+            document.getElementById('scoreDisplay').textContent = score;
+
+            const answeredCount = Object.keys(userAnswers).length;
+            const summaryBox = document.getElementById('quizSummaryBox');
+            if (answeredCount === QUIZ_QUESTIONS.length) {
+                summaryBox.classList.remove('hidden');
+                const headline = document.getElementById('summaryHeadline');
+                const subtext = document.getElementById('summarySubtext');
+
+                if (score === QUIZ_QUESTIONS.length) {
+                    headline.textContent = `Ausgezeichnet! ${score} von ${QUIZ_QUESTIONS.length} Richtig!`;
+                    subtext.textContent = "Sie haben alle Fragen zum Text fehlerfrei beantwortet.";
+                } else if (score >= 4) {
+                    headline.textContent = `Gut gemacht! ${score} von ${QUIZ_QUESTIONS.length} Richtig.`;
+                    subtext.textContent = "Sie haben die Hauptaussagen des Textes sehr gut verstanden.";
+                } else {
+                    headline.textContent = `Abgeschlossen: ${score} von ${QUIZ_QUESTIONS.length} Richtig.`;
+                    subtext.textContent = "Lesen Sie den Text noch einmal in Ruhe durch und klicken Sie unbekannte Wörter an.";
+                }
+            } else {
+                summaryBox.classList.add('hidden');
+            }
+        }
+
+        function resetQuiz() {
+            userAnswers = {};
+            renderQuiz();
+        }
+
+        function toggleQuestionHints() {
+            showHints = !showHints;
+            document.getElementById('hintToggleText').textContent = showHints
+                ? 'Hinweise ausblenden'
+                : 'Hinweise EN/AR';
+            document.querySelectorAll('.quiz-hint').forEach(el => {
+                el.classList.toggle('hidden', !showHints);
+            });
+        }
+
+        // =========================================================================
+        // 6. FONT SIZE & DARK MODE UTILITIES
+        // =========================================================================
+        function changeFontSize(delta) {
+            const container = document.getElementById('readingContainer');
+            FONT_CLASSES[fontIndex].split(' ').forEach(cls => container.classList.remove(cls));
+            fontIndex = Math.max(0, Math.min(FONT_CLASSES.length - 1, fontIndex + delta));
+            FONT_CLASSES[fontIndex].split(' ').forEach(cls => container.classList.add(cls));
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderArticle();
+            renderQuiz();
+        });
+    </script>
+</body>
+</html>

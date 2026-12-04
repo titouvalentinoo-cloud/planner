@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="de" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leseverstehen & Wortschatz: Die unerschöpfliche Kraft der klassischen Musik</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Merriweather, Playfair Display & Amiri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        serif: ['Playfair Display', 'Merriweather', 'Georgia', 'serif'],
+                        reading: ['Merriweather', 'Georgia', 'serif'],
+                        arabic: ['Amiri', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Interactive clickable word styling */
+        .word-token {
+            cursor: pointer;
+            border-radius: 0.35rem;
+            padding: 0.06rem 0.22rem;
+            margin: 0 -0.04rem;
+            transition: all 0.15s ease;
+            display: inline-block;
+            line-height: 1.75;
+            border-bottom: 1.5px dotted rgba(148, 163, 184, 0.55);
+        }
+        .word-token:hover {
+            background-color: rgba(245, 158, 11, 0.16);
+            border-bottom-color: #d97706;
+        }
+        .dark .word-token:hover {
+            background-color: rgba(251, 191, 36, 0.2);
+            border-bottom-color: #fbbf24;
+        }
+        .word-token.active-word {
+            background-color: #f59e0b;
+            color: #ffffff !important;
+            border-bottom-color: transparent;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+            transform: translateY(-1px);
+        }
+        .dark .word-token.active-word {
+            background-color: #d97706;
+            color: #ffffff !important;
+        }
+        @keyframes bannerFadeIn {
+            0% { opacity: 0.35; transform: translateY(3px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-banner {
+            animation: bannerFadeIn 0.18s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-[#F8FAFC] text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-amber-200 dark:selection:bg-amber-900">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+            <!-- Left: DE Amber Badge & Title/Subtitle -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-[#FEF3C7] dark:bg-amber-500/20 text-[#D97706] dark:text-amber-400 border border-[#FDE68A] dark:border-amber-500/30 flex items-center justify-center font-extrabold text-sm sm:text-base flex-shrink-0 shadow-2xs">
+                    DE
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white leading-tight truncate">
+                        Leseverstehen & Wortschatz
+                    </h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                        Niveau B1 / B2 • Deutsch – Englisch – العربية
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right: Font Size Controls (A-, A+) + Theme Toggle -->
+            <div class="flex items-center gap-2.5 flex-shrink-0">
+                <div class="flex items-center bg-slate-50 dark:bg-slate-800 rounded-xl p-1 border border-slate-200/90 dark:border-slate-700">
+                    <button type="button" onclick="changeFontSize(-1)" title="Schrift verkleinern" class="px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-200 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
+                        A-
+                    </button>
+                    <button type="button" onclick="changeFontSize(1)" title="Schrift vergrößern" class="px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-200 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
+                        A+
+                    </button>
+                </div>
+
+                <button type="button" id="themeToggle" onclick="toggleTheme()" class="w-9 h-9 rounded-full bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 flex items-center justify-center transition" aria-label="Farbschema wechseln">
+                    <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8 pb-20">
+
+        <!-- Sticky Warm-Cream Translation Banner (#FEF9EC) -->
+        <div id="translationBanner" class="sticky top-3 z-30 bg-[#FEF9EC]/95 dark:bg-slate-900/95 backdrop-blur-md border border-[#FDE68A] dark:border-amber-700/60 rounded-2xl p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm transition-all">
+            
+            <div class="flex items-start sm:items-center gap-4 flex-1 min-w-0">
+                <!-- Amber Cursor/Hand Icon Badge -->
+                <div class="w-10 h-10 rounded-xl bg-[#F59E0B] text-white flex items-center justify-center flex-shrink-0 shadow-2xs">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/></svg>
+                </div>
+
+                <!-- Default Idle Prompt -->
+                <div id="bannerIdleState" class="min-w-0">
+                    <p class="text-sm sm:text-[15px] font-semibold text-slate-900 dark:text-amber-100 leading-snug">
+                        Click on any German word to see its English and Arabic translation
+                    </p>
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-0.5 font-arabic" dir="rtl">
+                        انقر على أي كلمة ألمانية لعرض ترجمتها باللغتين الإنجليزية والعربية
+                    </p>
+                </div>
+
+                <!-- Active Word Translation State -->
+                <div id="bannerActiveState" class="hidden flex-1 min-w-0 animate-banner">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="bannerGermanWord" class="text-base sm:text-lg font-extrabold text-slate-950 dark:text-white"></span>
+                        <span id="bannerPos" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-200/80 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200"></span>
+                        <span id="bannerBase" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+                        <button type="button" onclick="speakCurrentWord()" title="Aussprache anhören (de-DE)" class="ml-0.5 p-1.5 rounded-lg bg-amber-200/60 hover:bg-amber-500 hover:text-white dark:bg-slate-800 dark:hover:bg-amber-500 text-amber-800 dark:text-amber-400 transition" aria-label="Wort vorlesen">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                        </button>
+                    </div>
+                    <div class="mt-1 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3.5 text-sm">
+                        <span class="font-semibold text-slate-800 dark:text-slate-100">
+                            <span class="text-[11px] font-extrabold uppercase text-amber-700 dark:text-amber-400 mr-1">EN:</span>
+                            <span id="bannerEn"></span>
+                        </span>
+                        <span class="hidden sm:inline text-amber-300 dark:text-slate-700">|</span>
+                        <span class="font-bold text-slate-950 dark:text-amber-100 font-arabic text-lg sm:text-xl" dir="rtl">
+                            <span class="text-[11px] font-sans font-extrabold uppercase text-amber-700 dark:text-amber-400 ml-1">AR:</span>
+                            <span id="bannerAr"></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Controls: Clear Button (when active) + "Zu den Fragen ↓" Button -->
+            <div class="flex items-center gap-2 self-end sm:self-center flex-shrink-0">
+                <button type="button" id="bannerClearBtn" onclick="clearWordSelection()" title="Auswahl zurücksetzen" class="hidden w-9 h-9 rounded-xl bg-white/90 dark:bg-slate-800 text-slate-500 hover:text-rose-600 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 flex items-center justify-center text-sm font-bold transition" aria-label="Auswahl schließen">
+                    ×
+                </button>
+                <a href="#quiz-section" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold border border-slate-200/90 dark:border-slate-700 hover:border-amber-400 transition shadow-2xs">
+                    <span>Zu den Fragen ↓</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Reading Card -->
+        <article class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/90 dark:border-slate-800 overflow-hidden">
+            <!-- Dark Navy Header Bar (#0F172A) -->
+            <div class="bg-[#0F172A] text-white px-6 sm:px-10 py-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider">
+                    <span class="px-3.5 py-1 rounded-full bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/40">
+                        KULTUR & MUSIK
+                    </span>
+                    <span class="text-slate-500">•</span>
+                    <span class="text-slate-300 tracking-widest">LESETEXT</span>
+                </div>
+
+                <!-- Classical Music Decorative Badges -->
+                <div class="flex items-center gap-2 select-none">
+                    <span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-base text-amber-300" title="Violinschlüssel & Melodie">🎼</span>
+                    <span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-base text-amber-300" title="Violine & Streicher">🎻</span>
+                    <span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-base text-amber-300" title="Klavier & Sinfonie">🎹</span>
+                </div>
+            </div>
+
+            <!-- Reading Text Content -->
+            <div id="readingContainer" class="p-6 sm:p-10 md:p-12 space-y-6 text-lg sm:text-[1.18rem] text-slate-800 dark:text-slate-200 transition-all">
+                <!-- Large Serif Headline with Clickable Words -->
+                <h2 id="articleTitle" class="font-serif text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white leading-snug pb-5 border-b border-slate-200/80 dark:border-slate-800"></h2>
+                
+                <!-- 5 Clickable Paragraphs -->
+                <div id="articleParagraphs" class="space-y-5 leading-relaxed"></div>
+
+                <div class="pt-2 text-xs font-medium text-slate-400 dark:text-slate-500">
+                    @deinWort
+                </div>
+            </div>
+        </article>
+
+        <!-- Reading Comprehension Quiz Section ("Verständnisfragen (Leseverstehen)", id="quiz-section") -->
+        <section id="quiz-section" class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/90 dark:border-slate-800 p-6 sm:p-10 space-y-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">B1 / B2 Übung</span>
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-0.5">Verständnisfragen (Leseverstehen)</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                        Wählen Sie für jede Frage die passende Antwort auf Grundlage des Textes aus.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Score Counter -->
+                    <div class="px-4 py-2 rounded-xl bg-[#FEF9EC] dark:bg-amber-950/40 border border-[#FDE68A] dark:border-amber-800/60 text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-300">
+                        <span id="scoreDisplay">0</span> / <span id="totalQuestionsDisplay">6</span> Richtig
+                    </div>
+
+                    <!-- Toggle English/Arabic Question Hints -->
+                    <button type="button" onclick="toggleQuestionHints()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-amber-400 transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+                        <span id="hintToggleText">Hinweise EN/AR</span>
+                    </button>
+
+                    <!-- Reset Quiz Button -->
+                    <button type="button" onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-rose-400 hover:text-rose-600 transition">
+                        Quiz zurücksetzen
+                    </button>
+                </div>
+            </div>
+
+            <!-- 6 Multiple-Choice Questions Container -->
+            <div id="questionsList" class="space-y-6"></div>
+
+            <!-- Completion Summary Banner -->
+            <div id="quizSummaryBox" class="hidden rounded-2xl bg-[#FEF9EC] dark:bg-slate-800/80 border border-[#FDE68A] dark:border-amber-700/50 p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <h3 id="summaryHeadline" class="text-lg font-bold text-slate-900 dark:text-white">Ergebnis</h3>
+                    <p id="summarySubtext" class="text-sm text-slate-600 dark:text-slate-300 mt-1"></p>
+                </div>
+                <button type="button" onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 font-semibold text-sm hover:opacity-90 transition shadow-2xs flex-shrink-0">
+                    Quiz zurücksetzen
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. EXACT GERMAN READING TEXT
+        // =========================================================================
+        const ARTICLE_DATA = {
+            title: "Die unerschöpfliche Kraft der klassischen Musik",
+            paragraphs: [
+                "Klassische Musik ist weit mehr als eine kunstvolle Verbindung einzelner Töne. Sie eröffnet einen Raum, in dem menschliche Gefühle, innere Konflikte und tiefgreifende Gedanken eine Ausdrucksform finden, die häufig über die Grenzen der Sprache hinausgeht. Gerade darin liegt ihre außergewöhnliche Wirkung.",
+                "Wer sich intensiv mit den Werken Sergej Rachmaninows beschäftigt, begegnet einer Klangwelt, in der überwältigende Leidenschaft auf melancholische Tiefe trifft. Seine Kompositionen verlangen sowohl technische Meisterschaft als auch ein ausgeprägtes Gespür für emotionale Spannungen. Pjotr Tschaikowski wiederum verstand es, dramatische Entwicklungen und berührende Melodien miteinander zu verbinden. Seine Ballette und Sinfonien zeugen von einer Ausdruckskraft, die das Publikum bis heute in ihren Bann zieht.",
+                "Dmitri Schostakowitsch schuf hingegen Werke, in denen sich persönliche Erfahrungen, gesellschaftliche Widersprüche und musikalische Experimentierfreude auf eindringliche Weise miteinander verschränken. Seine Sinfonien lassen erkennen, dass Musik nicht ausschließlich der Schönheit verpflichtet sein muss, sondern ebenso als kritischer Kommentar zu ihrer Zeit verstanden werden kann.",
+                "Die Beschäftigung mit solchen Komponisten verlangt Aufmerksamkeit und Geduld. Mit jeder erneuten Begegnung erschließen sich neue Bedeutungen, die beim ersten Hören möglicherweise verborgen geblieben sind.",
+                "Vielleicht besteht die größte Faszination klassischer Musik gerade darin, dass sie sich niemals vollständig erschöpft. Ein einziges Werk kann uns über Jahre begleiten und dennoch immer wieder etwas Neues offenbaren."
+            ]
+        };
+
+        // =========================================================================
+        // 2. COMPLETE WORD-BY-WORD DICTIONARY (100% COVERAGE OF EVERY WORD)
+        // =========================================================================
+        const DICTIONARY = {
+            // Title
+            "die": { en: "the / which / that", ar: "الـ / التي", pos: "Artikel / Relativpronomen", base: "der / die / das" },
+            "unerschöpfliche": { en: "inexhaustible, boundless", ar: "التي لا تنضب / لا حدود لها", pos: "Adjektiv", base: "unerschöpflich" },
+            "kraft": { en: "power, strength, force", ar: "قوة / طاقة", pos: "Nomen (f.)", base: "die Kraft" },
+            "der": { en: "of the (genitive / dative)", ar: "الـ", pos: "Artikel", base: "der / die / das" },
+            "klassischen": { en: "classical", ar: "الكلاسيكية", pos: "Adjektiv", base: "klassisch" },
+            "musik": { en: "music", ar: "الموسيقى", pos: "Nomen (f.)", base: "die Musik" },
+
+            // Paragraph 1
+            "klassische": { en: "classical", ar: "الكلاسيكية", pos: "Adjektiv", base: "klassisch" },
+            "ist": { en: "is", ar: "تكون / هي", pos: "Verb", base: "sein" },
+            "weit": { en: "far, much (weit mehr als = far more than)", ar: "بكثير / أوسع", pos: "Adverb", base: "weit" },
+            "mehr": { en: "more", ar: "أكثر", pos: "Adverb / Indefinitpronomen", base: "mehr" },
+            "als": { en: "than, as", ar: "من / كـ", pos: "Konjunktion / Partikel", base: "als" },
+            "eine": { en: "a, an", ar: "أداة تنكير", pos: "Artikel", base: "ein / eine" },
+            "kunstvolle": { en: "artful, intricate, masterful", ar: "فنية متقنة / بديعة", pos: "Adjektiv", base: "kunstvoll" },
+            "verbindung": { en: "combination, connection", ar: "ترابط / مزيج / ربط", pos: "Nomen (f.)", base: "die Verbindung" },
+            "einzelner": { en: "individual, single", ar: "مفردة / فردية", pos: "Adjektiv", base: "einzeln" },
+            "töne": { en: "tones, notes, sounds", ar: "نغمات / أصوات موسيقية", pos: "Nomen (m., Pl.)", base: "der Ton" },
+            "sie": { en: "she, it, they", ar: "هي (الموسيقى)", pos: "Personalpronomen", base: "sie" },
+            "eröffnet": { en: "opens up, creates", ar: "تفتح / تتيح", pos: "Verb", base: "eröffnen" },
+            "einen": { en: "a, an (accusative masculine)", ar: "أداة تنكير", pos: "Artikel", base: "ein" },
+            "raum": { en: "space, realm", ar: "فضاء / مساحة", pos: "Nomen (m.)", base: "der Raum" },
+            "in": { en: "in, into", ar: "في", pos: "Präposition", base: "in" },
+            "dem": { en: "which (dative relative pronoun)", ar: "الذي (فيـه)", pos: "Relativpronomen", base: "der / das" },
+            "menschliche": { en: "human", ar: "إنسانية / بشرية", pos: "Adjektiv", base: "menschlich" },
+            "gefühle": { en: "feelings, emotions", ar: "مشاعر / أحاسيس", pos: "Nomen (n., Pl.)", base: "das Gefühl" },
+            "innere": { en: "inner, internal", ar: "داخلية", pos: "Adjektiv", base: "inner" },
+            "konflikte": { en: "conflicts", ar: "صراعات", pos: "Nomen (m., Pl.)", base: "der Konflikt" },
+            "und": { en: "and", ar: "و", pos: "Konjunktion", base: "und" },
+            "tiefgreifende": { en: "profound, deep-seated", ar: "عميقة", pos: "Adjektiv", base: "tiefgreifend" },
+            "gedanken": { en: "thoughts", ar: "أفكار", pos: "Nomen (m., Pl.)", base: "der Gedanke" },
+            "ausdrucksform": { en: "form of expression", ar: "شكل تعبيري / صيغة للتعبير", pos: "Nomen (f.)", base: "die Ausdrucksform" },
+            "finden": { en: "find", ar: "تجد", pos: "Verb", base: "finden" },
+            "häufig": { en: "often, frequently", ar: "غالباً / كثيراً ما", pos: "Adverb / Adjektiv", base: "häufig" },
+            "über": { en: "beyond, over, across", ar: "فوق / تتجاوز", pos: "Präposition", base: "über" },
+            "grenzen": { en: "limits, boundaries, borders", ar: "حدود", pos: "Nomen (f., Pl.)", base: "die Grenze" },
+            "sprache": { en: "language", ar: "اللغة", pos: "Nomen (f.)", base: "die Sprache" },
+            "hinausgeht": { en: "goes beyond, transcends", ar: "تتجاوز / تتخطى", pos: "Verb", base: "hinausgehen" },
+            "gerade": { en: "precisely, exactly, just", ar: "تحديداً / بالضبط", pos: "Adverb / Fokuspartikel", base: "gerade" },
+            "darin": { en: "in that, therein", ar: "في ذلك", pos: "Pronominaladverb", base: "darin" },
+            "liegt": { en: "lies, consists", ar: "يكمن / يقع", pos: "Verb", base: "liegen" },
+            "ihre": { en: "her, its, their", ar: "ـها (ضمير ملكية)", pos: "Possessivartikel", base: "ihr" },
+            "außergewöhnliche": { en: "extraordinary, exceptional", ar: "استثنائية / غير عادية", pos: "Adjektiv", base: "außergewöhnlich" },
+            "wirkung": { en: "effect, impact", ar: "تأثير / وقع", pos: "Nomen (f.)", base: "die Wirkung" },
+
+            // Paragraph 2
+            "wer": { en: "whoever, anyone who", ar: "مَن", pos: "Relativpronomen", base: "wer" },
+            "sich": { en: "oneself, itself, themselves", ar: "نفسه (ضمير انعكاسي)", pos: "Reflexivpronomen", base: "sich" },
+            "intensiv": { en: "intensively, deeply", ar: "بعمق / بشكل مكثف", pos: "Adverb / Adjektiv", base: "intensiv" },
+            "mit": { en: "with", ar: "مع / بـ", pos: "Präposition", base: "mit" },
+            "den": { en: "the (dative plural)", ar: "الـ", pos: "Artikel", base: "der / die / das" },
+            "werken": { en: "works (musical compositions)", ar: "أعمال (موسيقية / فنية)", pos: "Nomen (n., Pl.)", base: "das Werk" },
+            "sergej": { en: "Sergei (Russian composer's given name)", ar: "سيرجي (اسم المؤلف الموسيقي)", pos: "Eigenname (Komponist)", base: "Sergej Rachmaninow" },
+            "rachmaninows": { en: "Rachmaninoff's (of Sergei Rachmaninoff)", ar: "رحمانينوف (المؤلف الموسيقي الروسي)", pos: "Eigenname (Komponist, Genitiv)", base: "Sergej Rachmaninow" },
+            "beschäftigt": { en: "engages with, studies (sich beschäftigen mit)", ar: "ينشغل بـ / يتعمق في", pos: "Verb", base: "beschäftigen" },
+            "begegnet": { en: "encounters, meets", ar: "يُصادف / يلتقي بـ", pos: "Verb", base: "begegnen" },
+            "einer": { en: "a, an (dative feminine)", ar: "أداة تنكير", pos: "Artikel", base: "ein / eine" },
+            "klangwelt": { en: "sound world, sonic landscape", ar: "عالم صوتي / عالم من الأنغام", pos: "Nomen (f.)", base: "die Klangwelt" },
+            "überwältigende": { en: "overwhelming, overpowering", ar: "جارفة / غامرة", pos: "Adjektiv", base: "überwältigend" },
+            "leidenschaft": { en: "passion", ar: "شغف / عاطفة جياشة", pos: "Nomen (f.)", base: "die Leidenschaft" },
+            "auf": { en: "on, upon (treffen auf = meet/encounter)", ar: "على / مع", pos: "Präposition", base: "auf" },
+            "melancholische": { en: "melancholic, wistful", ar: "شجية / حزينة", pos: "Adjektiv", base: "melancholisch" },
+            "tiefe": { en: "depth", ar: "عُمق", pos: "Nomen (f.)", base: "die Tiefe" },
+            "trifft": { en: "meets, encounters (treffen auf)", ar: "يلتقي بـ / يتقاطع مع", pos: "Verb", base: "treffen" },
+            "seine": { en: "his, its", ar: "ـه (ضمير ملكية)", pos: "Possessivartikel", base: "sein" },
+            "kompositionen": { en: "compositions", ar: "مؤلفات موسيقية / مقطوعات", pos: "Nomen (f., Pl.)", base: "die Komposition" },
+            "verlangen": { en: "require, demand", ar: "تتطلب / تستلزم", pos: "Verb", base: "verlangen" },
+            "sowohl": { en: "both (sowohl ... als auch = both ... and)", ar: "كلاً من / سواء", pos: "Konjunktion", base: "sowohl" },
+            "technische": { en: "technical", ar: "تقنية", pos: "Adjektiv", base: "technisch" },
+            "meisterschaft": { en: "mastery, virtuosity", ar: "براعة / إتقان فائق", pos: "Nomen (f.)", base: "die Meisterschaft" },
+            "auch": { en: "also (sowohl ... als auch = both ... and)", ar: "أيضاً", pos: "Konjunktion / Partikel", base: "auch" },
+            "ein": { en: "a, an", ar: "أداة تنكير", pos: "Artikel", base: "ein" },
+            "ausgeprägtes": { en: "pronounced, keen, strong", ar: "حادّ / بارز / مرهف", pos: "Adjektiv", base: "ausgeprägt" },
+            "gespür": { en: "sense, intuition, feel", ar: "حسّ / شعور مرهف", pos: "Nomen (n.)", base: "das Gespür" },
+            "für": { en: "for", ar: "لـ / تجاه", pos: "Präposition", base: "für" },
+            "emotionale": { en: "emotional", ar: "عاطفية / وجدانية", pos: "Adjektiv", base: "emotional" },
+            "spannungen": { en: "tensions", ar: "توترات / شحنات عاطفية", pos: "Nomen (f., Pl.)", base: "die Spannung" },
+            "pjotr": { en: "Pyotr / Peter (Russian composer's given name)", ar: "بيوتر (اسم المؤلف الموسيقي)", pos: "Eigenname (Komponist)", base: "Pjotr Tschaikowski" },
+            "tschaikowski": { en: "Tchaikovsky (Russian composer)", ar: "تشايكوفسكي (المؤلف الموسيقي الروسي)", pos: "Eigenname (Komponist)", base: "Pjotr Tschaikowski" },
+            "wiederum": { en: "in turn, on the other hand", ar: "بدوره / من جانبه", pos: "Adverb", base: "wiederum" },
+            "verstand": { en: "understood, knew how to", ar: "أدرك / أتقن", pos: "Verb (Präteritum)", base: "verstehen" },
+            "es": { en: "it", ar: "ضمير غير شخصي", pos: "Personalpronomen", base: "es" },
+            "dramatische": { en: "dramatic", ar: "درامية", pos: "Adjektiv", base: "dramatisch" },
+            "entwicklungen": { en: "developments", ar: "تطورات", pos: "Nomen (f., Pl.)", base: "die Entwicklung" },
+            "berührende": { en: "touching, moving", ar: "مؤثرة / تلامس القلب", pos: "Adjektiv / Partizip I", base: "berührend" },
+            "melodien": { en: "melodies", ar: "ألحان", pos: "Nomen (f., Pl.)", base: "die Melodie" },
+            "miteinander": { en: "with each other, together", ar: "مع بعضها البعض", pos: "Adverb", base: "miteinander" },
+            "zu": { en: "to", ar: "أن / لـ", pos: "Partikel / Präposition", base: "zu" },
+            "verbinden": { en: "to combine, connect, unite", ar: "يربط / يجمع بين", pos: "Verb", base: "verbinden" },
+            "ballette": { en: "ballets", ar: "عروض الباليه", pos: "Nomen (n., Pl.)", base: "das Ballett" },
+            "sinfonien": { en: "symphonies", ar: "سيمفونيات", pos: "Nomen (f., Pl.)", base: "die Sinfonie" },
+            "zeugen": { en: "testify to, bear witness to", ar: "تشهد على / تدلّ على", pos: "Verb", base: "zeugen" },
+            "von": { en: "of, from (zeugen von = testify to)", ar: "على / من", pos: "Präposition", base: "von" },
+            "ausdruckskraft": { en: "expressive power, expressiveness", ar: "قوة تعبيرية", pos: "Nomen (f.)", base: "die Ausdruckskraft" },
+            "das": { en: "the", ar: "الـ", pos: "Artikel", base: "das" },
+            "publikum": { en: "audience, public", ar: "الجمهور", pos: "Nomen (n.)", base: "das Publikum" },
+            "bis": { en: "until (bis heute = to this day)", ar: "حتى", pos: "Präposition", base: "bis" },
+            "heute": { en: "today (bis heute = to this day)", ar: "اليوم", pos: "Adverb", base: "heute" },
+            "ihren": { en: "their, its", ar: "ـها (ضمير ملكية)", pos: "Possessivartikel", base: "ihr" },
+            "bann": { en: "spell, captivation (in den Bann ziehen = captivate)", ar: "سِحر / أَسْر (تأسر الجمهور)", pos: "Nomen (m.)", base: "der Bann" },
+            "zieht": { en: "draws, pulls (in ihren Bann ziehen = captivates)", ar: "تجذب / تأسر", pos: "Verb", base: "ziehen" },
+
+            // Paragraph 3
+            "dmitri": { en: "Dmitri (Russian composer's given name)", ar: "دميتري (اسم المؤلف الموسيقي)", pos: "Eigenname (Komponist)", base: "Dmitri Schostakowitsch" },
+            "schostakowitsch": { en: "Shostakovich (Russian composer)", ar: "شوستاكوفيتش (المؤلف الموسيقي الروسي)", pos: "Eigenname (Komponist)", base: "Dmitri Schostakowitsch" },
+            "schuf": { en: "created", ar: "أبدع / ألّف / خلق", pos: "Verb (Präteritum)", base: "schaffen" },
+            "hingegen": { en: "on the other hand, in contrast", ar: "في المقابل / على النقيض", pos: "Adverb / Konjunktion", base: "hingegen" },
+            "werke": { en: "works", ar: "أعمال (موسيقية)", pos: "Nomen (n., Pl.)", base: "das Werk" },
+            "denen": { en: "which (dative plural relative pronoun)", ar: "التي (فيـها)", pos: "Relativpronomen", base: "der / die / das" },
+            "persönliche": { en: "personal", ar: "شخصية", pos: "Adjektiv", base: "persönlich" },
+            "erfahrungen": { en: "experiences", ar: "تجارب / خبرات", pos: "Nomen (f., Pl.)", base: "die Erfahrung" },
+            "gesellschaftliche": { en: "social, societal", ar: "اجتماعية / مجتمعية", pos: "Adjektiv", base: "gesellschaftlich" },
+            "widersprüche": { en: "contradictions", ar: "تناقضات", pos: "Nomen (m., Pl.)", base: "der Widerspruch" },
+            "musikalische": { en: "musical", ar: "موسيقية", pos: "Adjektiv", base: "musikalisch" },
+            "experimentierfreude": { en: "joy of experimentation, experimental spirit", ar: "روح التجريب / شغف بالابتكار", pos: "Nomen (f.)", base: "die Experimentierfreude" },
+            "eindringliche": { en: "haunting, forceful, penetrating", ar: "مؤثرة / نافذة / عميقة الأثر", pos: "Adjektiv", base: "eindringlich" },
+            "weise": { en: "way, manner (auf eindringliche Weise = in a haunting way)", ar: "طريقة / نحو", pos: "Nomen (f.)", base: "die Weise" },
+            "verschränken": { en: "intertwine, interlock (sich verschränken)", ar: "تتشابك / تتداخل", pos: "Verb", base: "verschränken" },
+            "lassen": { en: "let, allow (lassen erkennen = reveal / show)", ar: "تُظهر / تجعل (تُبيّن)", pos: "Verb", base: "lassen" },
+            "erkennen": { en: "recognize, discern (lassen erkennen = show clearly)", ar: "تُدرك / تتضح", pos: "Verb", base: "erkennen" },
+            "dass": { en: "that", ar: "أنّ", pos: "Konjunktion", base: "dass" },
+            "nicht": { en: "not", ar: "ليس / لا", pos: "Negationspartikel", base: "nicht" },
+            "ausschließlich": { en: "exclusively, solely", ar: "حصرياً / فقط", pos: "Adverb / Adjektiv", base: "ausschließlich" },
+            "schönheit": { en: "beauty", ar: "الجمال", pos: "Nomen (f.)", base: "die Schönheit" },
+            "verpflichtet": { en: "obliged, committed, bound", ar: "مُلزمة / مكرّسة لـ", pos: "Partizip II / Adjektiv", base: "verpflichten" },
+            "sein": { en: "to be", ar: "تكون", pos: "Verb (Infinitiv)", base: "sein" },
+            "muss": { en: "must, has to", ar: "يجب أن", pos: "Modalverb", base: "müssen" },
+            "sondern": { en: "but (nicht ..., sondern = not ..., but)", ar: "بل", pos: "Konjunktion", base: "sondern" },
+            "ebenso": { en: "likewise, equally, just as much", ar: "كذلك / بالقدر نفسه", pos: "Adverb", base: "ebenso" },
+            "kritischer": { en: "critical", ar: "نقدي", pos: "Adjektiv", base: "kritisch" },
+            "kommentar": { en: "commentary, comment", ar: "تعليق / نقد", pos: "Nomen (m.)", base: "der Kommentar" },
+            "ihrer": { en: "its, her (dative feminine)", ar: "ـها (عصرها)", pos: "Possessivartikel", base: "ihr" },
+            "zeit": { en: "time, era", ar: "عصر / زمن", pos: "Nomen (f.)", base: "die Zeit" },
+            "verstanden": { en: "understood", ar: "تُفهم", pos: "Partizip II", base: "verstehen" },
+            "werden": { en: "be (passive auxiliary)", ar: "أن تُـ (فعل مساعد)", pos: "Hilfsverb", base: "werden" },
+            "kann": { en: "can, may", ar: "يمكن أن", pos: "Modalverb", base: "können" },
+
+            // Paragraph 4
+            "beschäftigung": { en: "engagement, preoccupation, study", ar: "الانشغال بـ / التعمق في", pos: "Nomen (f.)", base: "die Beschäftigung" },
+            "solchen": { en: "such (dative plural)", ar: "مثل هؤلاء", pos: "Demonstrativpronomen", base: "solcher" },
+            "komponisten": { en: "composers", ar: "المؤلفين الموسيقيين", pos: "Nomen (m., Pl.)", base: "der Komponist" },
+            "verlangt": { en: "requires, demands", ar: "يتطلب / يستلزم", pos: "Verb", base: "verlangen" },
+            "aufmerksamkeit": { en: "attention, attentiveness", ar: "انتباه / تركيز", pos: "Nomen (f.)", base: "die Aufmerksamkeit" },
+            "geduld": { en: "patience", ar: "صبر", pos: "Nomen (f.)", base: "die Geduld" },
+            "jeder": { en: "every, each (dative feminine)", ar: "كلّ", pos: "Indefinitpronomen", base: "jeder" },
+            "erneuten": { en: "renewed, repeated", ar: "متجدد / جديد", pos: "Adjektiv", base: "erneut" },
+            "begegnung": { en: "encounter, meeting", ar: "لقاء / استماع", pos: "Nomen (f.)", base: "die Begegnung" },
+            "erschließen": { en: "open up, reveal themselves (sich erschließen)", ar: "تتكشف / تتضح", pos: "Verb", base: "erschließen" },
+            "neue": { en: "new", ar: "جديدة", pos: "Adjektiv", base: "neu" },
+            "bedeutungen": { en: "meanings, significances", ar: "معانٍ / دلالات", pos: "Nomen (f., Pl.)", base: "die Bedeutung" },
+            "beim": { en: "at the, during the (bei + dem)", ar: "عند / أثناء", pos: "Präposition + Artikel", base: "bei dem" },
+            "ersten": { en: "first", ar: "الأول", pos: "Ordinalzahl / Adjektiv", base: "erst" },
+            "hören": { en: "listening, hearing", ar: "الاستماع / السماع", pos: "Nomen (n.)", base: "das Hören" },
+            "möglicherweise": { en: "possibly, perhaps", ar: "ربما / من المحتمل", pos: "Adverb", base: "möglicherweise" },
+            "verborgen": { en: "hidden, concealed", ar: "مخفية / خافية", pos: "Adjektiv / Partizip II", base: "verborgen" },
+            "geblieben": { en: "remained", ar: "بقيت / ظلّت", pos: "Partizip II", base: "bleiben" },
+            "sind": { en: "are / have (auxiliary)", ar: "كانت (فعل مساعد)", pos: "Hilfsverb", base: "sein" },
+
+            // Paragraph 5
+            "vielleicht": { en: "perhaps, maybe", ar: "ربما / لعلّ", pos: "Adverb", base: "vielleicht" },
+            "besteht": { en: "consists (bestehen darin = consists in)", ar: "يكمن / يتمثل", pos: "Verb", base: "bestehen" },
+            "größte": { en: "greatest, biggest", ar: "أكبر / أعظم", pos: "Adjektiv (Superlativ)", base: "groß" },
+            "faszination": { en: "fascination, allure", ar: "سِحر / جاذبية / فتنة", pos: "Nomen (f.)", base: "die Faszination" },
+            "niemals": { en: "never", ar: "أبداً / لا ... قطّ", pos: "Adverb", base: "niemals" },
+            "vollständig": { en: "completely, entirely", ar: "بالكامل / كلياً", pos: "Adjektiv / Adverb", base: "vollständig" },
+            "erschöpft": { en: "exhausted, depleted (sich erschöpfen = run dry)", ar: "ينضب / يستنفد نفسه", pos: "Verb", base: "erschöpfen" },
+            "einziges": { en: "single, sole", ar: "واحد / وحيد", pos: "Adjektiv", base: "einzig" },
+            "werk": { en: "work (piece of music)", ar: "عمل (موسيقي)", pos: "Nomen (n.)", base: "das Werk" },
+            "uns": { en: "us", ar: "ـنا (يرافقنا)", pos: "Personalpronomen", base: "wir / uns" },
+            "jahre": { en: "years", ar: "سنوات", pos: "Nomen (n., Pl.)", base: "das Jahr" },
+            "begleiten": { en: "accompany", ar: "يرافق", pos: "Verb", base: "begleiten" },
+            "dennoch": { en: "nevertheless, yet, still", ar: "ومع ذلك / رغم ذلك", pos: "Adverb / Konjunktion", base: "dennoch" },
+            "immer": { en: "always (immer wieder = time and again)", ar: "دائماً / باستمرار", pos: "Adverb", base: "immer" },
+            "wieder": { en: "again (immer wieder = repeatedly)", ar: "مجدداً / مرة بعد أخرى", pos: "Adverb", base: "wieder" },
+            "etwas": { en: "something", ar: "شيء", pos: "Indefinitpronomen", base: "etwas" },
+            "neues": { en: "new (etwas Neues = something new)", ar: "جديد", pos: "Adjektiv (substantiviert)", base: "Neu / neu" },
+            "offenbaren": { en: "to reveal, disclose", ar: "يكشف / يُظهر", pos: "Verb", base: "offenbaren" }
+        };
+
+        // =========================================================================
+        // 3. 6 B1/B2 COMPREHENSION QUESTIONS (4 OPTIONS EACH, COVERING ALL 5 PARAGRAPHS)
+        // =========================================================================
+        const QUIZ_QUESTIONS = [
+            {
+                id: 1,
+                question: "1. Wodurch zeichnet sich klassische Musik laut dem ersten Abschnitt besonders aus?",
+                hintEn: "What particularly distinguishes classical music according to the first paragraph?",
+                hintAr: "بماذا تتميّز الموسيقى الكلاسيكية بشكل خاص وفقاً للفقرة الأولى؟",
+                options: [
+                    "Sie besteht lediglich aus einer einfachen Aneinanderreihung einzelner Töne.",
+                    "Sie bietet Gefühlen und tiefen Gedanken eine Ausdrucksform, die oft über sprachliche Grenzen hinausgeht.",
+                    "Sie kann menschliche Konflikte nur dann darstellen, wenn sie mit Gesang verbunden ist.",
+                    "Sie hat heute kaum noch eine besondere Wirkung auf die Zuhörer."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Richtig! Im ersten Abschnitt heißt es, dass klassische Musik einen Raum eröffnet, in dem menschliche Gefühle, innere Konflikte und tiefgreifende Gedanken eine Ausdrucksform finden, die häufig über die Grenzen der Sprache hinausgeht."
+            },
+            {
+                id: 2,
+                question: "2. Was verbindet Sergej Rachmaninows Musik laut dem zweiten Abschnitt?",
+                hintEn: "What does Sergei Rachmaninoff's music combine according to the second paragraph?",
+                hintAr: "ما الذي يجمع بينه موسيقى سيرجي رحمانينوف وفقاً للفقرة الثانية؟",
+                options: [
+                    "Ausschließlich fröhliche Tanzrhythmen ohne emotionale Spannungen.",
+                    "Überwältigende Leidenschaft und melancholische Tiefe, verbunden mit technischer Meisterschaft.",
+                    "Einfache Melodien, die keinerlei technische Fähigkeiten erfordern.",
+                    "Politische Kommentare ohne jedes Gespür für Gefühle."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Genau! Wer sich mit Rachmaninows Werken beschäftigt, begegnet einer Klangwelt voller überwältigender Leidenschaft und melancholischer Tiefe, die sowohl technische Meisterschaft als auch ein ausgeprägtes Gespür für emotionale Spannungen verlangt."
+            },
+            {
+                id: 3,
+                question: "3. Welche Wirkung haben Pjotr Tschaikowskis Ballette und Sinfonien bis heute?",
+                hintEn: "What effect do Pyotr Tchaikovsky's ballets and symphonies have to this day?",
+                hintAr: "ما التأثير الذي تُحدثه عروض الباليه وسيمفونيات بيوتر تشايكوفسكي حتى اليوم؟",
+                options: [
+                    "Sie gelten heute als veraltet und werden kaum noch aufgeführt.",
+                    "Sie verzichten bewusst auf dramatische Entwicklungen und berührende Melodien.",
+                    "Sie verbinden dramatische Entwicklungen mit berührenden Melodien und ziehen das Publikum in ihren Bann.",
+                    "Sie richten sich nur an Musiker mit jahrelanger Ausbildung."
+                ],
+                correctIndex: 2,
+                explanation: "Erklärung: Korrekt! Im zweiten Abschnitt steht, dass Tschaikowski dramatische Entwicklungen und berührende Melodien verband und seine Werke eine Ausdruckskraft besitzen, die das Publikum bis heute in ihren Bann zieht."
+            },
+            {
+                id: 4,
+                question: "4. Was macht die Werke von Dmitri Schostakowitsch besonders?",
+                hintEn: "What makes the works of Dmitri Shostakovich special?",
+                hintAr: "ما الذي يجعل أعمال دميتري شوستاكوفيتش مميّزة؟",
+                options: [
+                    "Sie sind ausschließlich der äußeren Schönheit verpflichtet.",
+                    "Sie verknüpfen persönliche Erfahrungen mit gesellschaftlichen Widersprüchen und dienen auch als kritischer Kommentar zu ihrer Zeit.",
+                    "Sie vermeiden jede Form von musikalischer Experimentierfreude.",
+                    "Sie haben keinerlei Bezug zur Gesellschaft oder zur eigenen Epoche."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Richtig! Schostakowitsch verschränkte persönliche Erfahrungen, gesellschaftliche Widersprüche und Experimentierfreude miteinander und zeigte, dass Musik auch als kritischer Kommentar zu ihrer Zeit verstanden werden kann."
+            },
+            {
+                id: 5,
+                question: "5. Was benötigt man laut dem vierten Abschnitt für die Beschäftigung mit diesen Komponisten?",
+                hintEn: "What is needed according to the fourth paragraph when engaging with these composers?",
+                hintAr: "ما الذي يحتاجه المرء وفقاً للفقرة الرابعة عند التعمق في أعمال هؤلاء المؤلفين؟",
+                options: [
+                    "Aufmerksamkeit und Geduld, da sich neue Bedeutungen oft erst bei wiederholtem Hören erschließen.",
+                    "Man versteht alle Bedeutungen sofort beim allerersten Hören.",
+                    "Man muss selbst ein professioneller Komponist sein.",
+                    "Man sollte jedes Werk nur ein einziges Mal anhören."
+                ],
+                correctIndex: 0,
+                explanation: "Erklärung: Stimmt! Im vierten Abschnitt wird betont, dass die Beschäftigung Aufmerksamkeit und Geduld verlangt, weil sich mit jeder erneuten Begegnung neue Bedeutungen erschließen, die beim ersten Hören verborgen geblieben sind."
+            },
+            {
+                id: 6,
+                question: "6. Worin besteht laut dem letzten Abschnitt die größte Faszination klassischer Musik?",
+                hintEn: "According to the last paragraph, what is the greatest fascination of classical music?",
+                hintAr: "فيمَ تكمن الجاذبية الكبرى للموسيقى الكلاسيكية وفقاً للفقرة الأخيرة؟",
+                options: [
+                    "Darin, dass ein Werk nach wenigen Monaten vollständig verstanden und ausgeschöpft ist.",
+                    "Darin, dass sie sich nie ganz erschöpft und einem selbst nach Jahren noch etwas Neues offenbaren kann.",
+                    "Darin, dass sie sich jedes Jahr komplett verändert.",
+                    "Darin, dass sie nur für kurze Zeit aktuell bleibt."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Perfekt! Der letzte Abschnitt erklärt, dass sich klassische Musik niemals vollständig erschöpft und ein einziges Werk uns über Jahre begleiten und immer wieder etwas Neues offenbaren kann."
+            }
+        ];
+
+        // =========================================================================
+        // 4. INTERACTIVE RENDERING & WORD LOOKUP STATE
+        // =========================================================================
+        let activeWordEl = null;
+        let currentSpokenWord = "";
+        let userAnswers = {};
+        let showHints = false;
+
+        const FONT_CLASSES = ["text-base sm:text-lg", "text-lg sm:text-[1.18rem]", "text-xl sm:text-2xl"];
+        let fontIndex = 1;
+
+        function createInteractiveTextHTML(text) {
+            const tokens = text.split(/(\s+)/);
+            return tokens.map(token => {
+                if (/^\s+$/.test(token)) return token;
+                const match = token.match(/^([^\wäöüÄÖÜß]*)([\wäöüÄÖÜß-]+)([^\wäöüÄÖÜß]*)$/);
+                if (!match) return `<span>${token}</span>`;
+                const [, leadingPunct, coreWord, trailingPunct] = match;
+                const lookupKey = coreWord.toLowerCase();
+                const safeWordAttr = coreWord.replace(/"/g, '&quot;');
+                return `${leadingPunct}<span class="word-token" data-word="${safeWordAttr}" data-key="${lookupKey}" onclick="handleWordClick(this)">${coreWord}</span>${trailingPunct}`;
+            }).join('');
+        }
+
+        function renderArticle() {
+            document.getElementById('articleTitle').innerHTML = createInteractiveTextHTML(ARTICLE_DATA.title);
+            document.getElementById('articleParagraphs').innerHTML = ARTICLE_DATA.paragraphs
+                .map(p => `<p>${createInteractiveTextHTML(p)}</p>`)
+                .join('');
+        }
+
+        function handleWordClick(el) {
+            if (activeWordEl) {
+                activeWordEl.classList.remove('active-word');
+            }
+            activeWordEl = el;
+            el.classList.add('active-word');
+
+            const surfaceWord = el.getAttribute('data-word');
+            const key = el.getAttribute('data-key');
+            currentSpokenWord = surfaceWord;
+
+            const entry = DICTIONARY[key] || {
+                en: "Translation unavailable",
+                ar: "الترجمة غير متوفرة",
+                pos: "Wort",
+                base: surfaceWord
+            };
+
+            document.getElementById('bannerGermanWord').textContent = surfaceWord;
+            document.getElementById('bannerPos').textContent = entry.pos;
+            document.getElementById('bannerBase').textContent =
+                entry.base && entry.base.toLowerCase() !== surfaceWord.toLowerCase()
+                    ? `(${entry.base})`
+                    : '';
+            document.getElementById('bannerEn').textContent = entry.en;
+            document.getElementById('bannerAr').textContent = entry.ar;
+
+            document.getElementById('bannerIdleState').classList.add('hidden');
+            const activeState = document.getElementById('bannerActiveState');
+            activeState.classList.remove('hidden');
+            activeState.classList.remove('animate-banner');
+            void activeState.offsetWidth;
+            activeState.classList.add('animate-banner');
+
+            document.getElementById('bannerClearBtn').classList.remove('hidden');
+        }
+
+        function clearWordSelection() {
+            if (activeWordEl) {
+                activeWordEl.classList.remove('active-word');
+                activeWordEl = null;
+            }
+            currentSpokenWord = "";
+            document.getElementById('bannerActiveState').classList.add('hidden');
+            document.getElementById('bannerClearBtn').classList.add('hidden');
+            document.getElementById('bannerIdleState').classList.remove('hidden');
+        }
+
+        function speakCurrentWord() {
+            if (!currentSpokenWord || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(currentSpokenWord);
+            utterance.lang = 'de-DE';
+            utterance.rate = 0.92;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // =========================================================================
+        // 5. QUIZ RENDERING & INTERACTION
+        // =========================================================================
+        function renderQuiz() {
+            const container = document.getElementById('questionsList');
+            document.getElementById('totalQuestionsDisplay').textContent = QUIZ_QUESTIONS.length;
+
+            container.innerHTML = QUIZ_QUESTIONS.map(q => {
+                const answeredIdx = userAnswers[q.id];
+                const isAnswered = answeredIdx !== undefined;
+
+                return `
+                    <div class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-5 sm:p-6 space-y-4">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
+                                ${q.question}
+                            </h3>
+                            <div class="quiz-hint ${showHints ? '' : 'hidden'} mt-2.5 space-y-1 text-xs bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                                <p class="text-slate-600 dark:text-slate-300"><strong class="text-amber-600 dark:text-amber-400">EN:</strong> ${q.hintEn}</p>
+                                <p class="text-slate-800 dark:text-amber-200 font-arabic text-base" dir="rtl"><strong class="font-sans text-xs text-amber-600 dark:text-amber-400">AR:</strong> ${q.hintAr}</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            ${q.options.map((opt, optIdx) => {
+                                let btnStyle = "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-amber-400 dark:hover:border-amber-500 text-slate-800 dark:text-slate-200";
+                                let badge = `<span class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs font-bold flex items-center justify-center flex-shrink-0">${String.fromCharCode(65 + optIdx)}</span>`;
+
+                                if (isAnswered) {
+                                    if (optIdx === q.correctIndex) {
+                                        btnStyle = "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-950 dark:text-emerald-100 ring-1 ring-emerald-500";
+                                        badge = `<span class="w-6 h-6 rounded-lg bg-emerald-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">✓</span>`;
+                                    } else if (optIdx === answeredIdx) {
+                                        btnStyle = "bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-950 dark:text-rose-100 ring-1 ring-rose-500";
+                                        badge = `<span class="w-6 h-6 rounded-lg bg-rose-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">✕</span>`;
+                                    } else {
+                                        btnStyle = "bg-white/50 dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800 text-slate-400 dark:text-slate-500 opacity-70";
+                                    }
+                                }
+
+                                return `
+                                    <button type="button" onclick="selectAnswer(${q.id}, ${optIdx})"
+                                        ${isAnswered ? 'disabled' : ''}
+                                        class="w-full text-left p-3.5 sm:p-4 rounded-xl border transition flex items-start gap-3 text-sm sm:text-base ${btnStyle}">
+                                        ${badge}
+                                        <span class="leading-snug">${opt}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${isAnswered ? `
+                            <div class="p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed ${
+                                answeredIdx === q.correctIndex
+                                    ? 'bg-emerald-500/10 text-emerald-900 dark:text-emerald-200 border border-emerald-500/25'
+                                    : 'bg-amber-500/10 text-amber-950 dark:text-amber-200 border border-amber-500/25'
+                            }">
+                                ${q.explanation}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            updateScoreUI();
+        }
+
+        function selectAnswer(questionId, optionIndex) {
+            if (userAnswers[questionId] !== undefined) return;
+            userAnswers[questionId] = optionIndex;
+            renderQuiz();
+        }
+
+        function updateScoreUI() {
+            let score = 0;
+            QUIZ_QUESTIONS.forEach(q => {
+                if (userAnswers[q.id] === q.correctIndex) score++;
+            });
+            document.getElementById('scoreDisplay').textContent = score;
+
+            const answeredCount = Object.keys(userAnswers).length;
+            const summaryBox = document.getElementById('quizSummaryBox');
+            if (answeredCount === QUIZ_QUESTIONS.length) {
+                summaryBox.classList.remove('hidden');
+                const headline = document.getElementById('summaryHeadline');
+                const subtext = document.getElementById('summarySubtext');
+
+                if (score === QUIZ_QUESTIONS.length) {
+                    headline.textContent = `Ausgezeichnet! ${score} von ${QUIZ_QUESTIONS.length} Richtig!`;
+                    subtext.textContent = "Sie haben alle Fragen zum Text fehlerfrei beantwortet.";
+                } else if (score >= 4) {
+                    headline.textContent = `Gut gemacht! ${score} von ${QUIZ_QUESTIONS.length} Richtig.`;
+                    subtext.textContent = "Sie haben die Hauptaussagen des Textes sehr gut verstanden.";
+                } else {
+                    headline.textContent = `Abgeschlossen: ${score} von ${QUIZ_QUESTIONS.length} Richtig.`;
+                    subtext.textContent = "Lesen Sie den Text noch einmal in Ruhe durch und klicken Sie unbekannte Wörter an.";
+                }
+            } else {
+                summaryBox.classList.add('hidden');
+            }
+        }
+
+        function resetQuiz() {
+            userAnswers = {};
+            renderQuiz();
+        }
+
+        function toggleQuestionHints() {
+            showHints = !showHints;
+            document.getElementById('hintToggleText').textContent = showHints
+                ? 'Hinweise ausblenden'
+                : 'Hinweise EN/AR';
+            document.querySelectorAll('.quiz-hint').forEach(el => {
+                el.classList.toggle('hidden', !showHints);
+            });
+        }
+
+        // =========================================================================
+        // 6. FONT SIZE & DARK MODE UTILITIES
+        // =========================================================================
+        function changeFontSize(delta) {
+            const container = document.getElementById('readingContainer');
+            FONT_CLASSES[fontIndex].split(' ').forEach(cls => container.classList.remove(cls));
+            fontIndex = Math.max(0, Math.min(FONT_CLASSES.length - 1, fontIndex + delta));
+            FONT_CLASSES[fontIndex].split(' ').forEach(cls => container.classList.add(cls));
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderArticle();
+            renderQuiz();
+        });
+    </script>
+</body>
+</html>

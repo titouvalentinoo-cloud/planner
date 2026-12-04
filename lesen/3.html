@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="de" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leseverstehen & Wortschatz: Tee im Alltag</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans, Playfair Display & Amiri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
+                        serif: ['Playfair Display', 'Georgia', 'serif'],
+                        arabic: ['Amiri', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Interactive clickable word styling */
+        .word-token {
+            cursor: pointer;
+            border-radius: 0.35rem;
+            padding: 0.06rem 0.22rem;
+            margin: 0 -0.04rem;
+            transition: all 0.15s ease;
+            display: inline-block;
+            line-height: 1.75;
+            border-bottom: 1.5px dotted rgba(148, 163, 184, 0.55);
+        }
+        .word-token:hover {
+            background-color: rgba(245, 158, 11, 0.16);
+            border-bottom-color: #d97706;
+        }
+        .dark .word-token:hover {
+            background-color: rgba(251, 191, 36, 0.2);
+            border-bottom-color: #fbbf24;
+        }
+        .word-token.active-word {
+            background-color: #f59e0b;
+            color: #ffffff !important;
+            border-bottom-color: transparent;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+            transform: translateY(-1px);
+        }
+        .dark .word-token.active-word {
+            background-color: #d97706;
+            color: #ffffff !important;
+        }
+        @keyframes bannerFadeIn {
+            0% { opacity: 0.35; transform: translateY(3px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-banner {
+            animation: bannerFadeIn 0.18s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-[#F8FAFC] text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-amber-200 dark:selection:bg-amber-900">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+            <!-- Left: DE Amber Badge & Title/Subtitle -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-[#FEF3C7] dark:bg-amber-500/20 text-[#D97706] dark:text-amber-400 border border-[#FDE68A] dark:border-amber-500/30 flex items-center justify-center font-extrabold text-sm sm:text-base flex-shrink-0 shadow-2xs">
+                    DE
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white leading-tight truncate">
+                        Leseverstehen & Wortschatz
+                    </h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                        Niveau B1 / B2 • Deutsch – Englisch – العربية
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right: Font Size Controls (A-, A+) + Theme Toggle -->
+            <div class="flex items-center gap-2.5 flex-shrink-0">
+                <div class="flex items-center bg-slate-50 dark:bg-slate-800 rounded-xl p-1 border border-slate-200/90 dark:border-slate-700">
+                    <button type="button" onclick="changeFontSize(-1)" title="Schrift verkleinern" class="px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-200 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
+                        A-
+                    </button>
+                    <button type="button" onclick="changeFontSize(1)" title="Schrift vergrößern" class="px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-200 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
+                        A+
+                    </button>
+                </div>
+
+                <button type="button" id="themeToggle" onclick="toggleTheme()" class="w-9 h-9 rounded-full bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 flex items-center justify-center transition" aria-label="Farbschema wechseln">
+                    <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8 pb-20">
+
+        <!-- Sticky Warm-Cream Translation Banner (#FEF9EC) -->
+        <div id="translationBanner" class="sticky top-3 z-30 bg-[#FEF9EC]/95 dark:bg-slate-900/95 backdrop-blur-md border border-[#FDE68A] dark:border-amber-700/60 rounded-2xl p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm transition-all">
+            
+            <div class="flex items-start sm:items-center gap-4 flex-1 min-w-0">
+                <!-- Amber Cursor/Hand Icon Badge -->
+                <div class="w-10 h-10 rounded-xl bg-[#F59E0B] text-white flex items-center justify-center flex-shrink-0 shadow-2xs">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/></svg>
+                </div>
+
+                <!-- Default Idle Prompt -->
+                <div id="bannerIdleState" class="min-w-0">
+                    <p class="text-sm sm:text-[15px] font-semibold text-slate-900 dark:text-amber-100 leading-snug">
+                        Click on any German word to see its English and Arabic translation
+                    </p>
+                    <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 mt-0.5 font-arabic" dir="rtl">
+                        انقر على أي كلمة ألمانية لعرض ترجمتها باللغتين الإنجليزية والعربية
+                    </p>
+                </div>
+
+                <!-- Active Word Translation State -->
+                <div id="bannerActiveState" class="hidden flex-1 min-w-0 animate-banner">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="bannerGermanWord" class="text-base sm:text-lg font-extrabold text-slate-950 dark:text-white"></span>
+                        <span id="bannerPos" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-200/80 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200"></span>
+                        <span id="bannerBase" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+                        <button type="button" onclick="speakCurrentWord()" title="Aussprache anhören (de-DE)" class="ml-0.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-200/70 hover:bg-amber-500 hover:text-white dark:bg-slate-800 dark:hover:bg-amber-500 text-amber-900 dark:text-amber-300 text-xs font-semibold transition" aria-label="Wort vorlesen">
+                            <span>🔊 Anhören</span>
+                        </button>
+                    </div>
+                    <div class="mt-1 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3.5 text-sm">
+                        <span class="font-semibold text-slate-800 dark:text-slate-100">
+                            <span class="text-[11px] font-extrabold uppercase text-amber-700 dark:text-amber-400 mr-1">EN:</span>
+                            <span id="bannerEn"></span>
+                        </span>
+                        <span class="hidden sm:inline text-amber-300 dark:text-slate-700">|</span>
+                        <span class="font-bold text-slate-950 dark:text-amber-100 font-arabic text-lg sm:text-xl" dir="rtl">
+                            <span class="text-[11px] font-sans font-extrabold uppercase text-amber-700 dark:text-amber-400 ml-1">AR:</span>
+                            <span id="bannerAr"></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Controls: Clear Button (when active) + "Zu den Fragen ↓" Button -->
+            <div class="flex items-center gap-2 self-end sm:self-center flex-shrink-0">
+                <button type="button" id="bannerClearBtn" onclick="clearWordSelection()" title="Auswahl zurücksetzen" class="hidden w-9 h-9 rounded-xl bg-white/90 dark:bg-slate-800 text-slate-500 hover:text-rose-600 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 flex items-center justify-center text-sm font-bold transition" aria-label="Auswahl schließen">
+                    ✕
+                </button>
+                <a href="#quiz-section" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold border border-slate-200/90 dark:border-slate-700 hover:border-amber-400 transition shadow-2xs">
+                    <span>Zu den Fragen ↓</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Reading Card -->
+        <article class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/90 dark:border-slate-800 overflow-hidden">
+            <!-- Dark Navy Header Bar (#0F172A) -->
+            <div class="bg-[#0F172A] text-white px-6 sm:px-10 py-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider">
+                    <span class="px-3.5 py-1 rounded-full bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/40">
+                        ALLTAG & GENUSS
+                    </span>
+                    <span class="text-slate-500">•</span>
+                    <span class="text-slate-300 tracking-widest">LESETEXT</span>
+                </div>
+
+                <!-- Tea & Everyday Enjoyment Decorative Badges -->
+                <div class="flex items-center gap-2 select-none">
+                    <span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-base text-amber-300" title="Teegenuss">🍵</span>
+                    <span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-base text-amber-300" title="Teeblätter & Natur">🍃</span>
+                    <span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-base text-amber-300" title="Heißer Aufguss">☕</span>
+                </div>
+            </div>
+
+            <!-- Reading Text Content -->
+            <div id="readingContainer" class="p-6 sm:p-10 md:p-12 space-y-6 text-lg sm:text-[1.18rem] text-slate-800 dark:text-slate-200 transition-all">
+                <!-- Large Serif Headline with Clickable Words -->
+                <h2 id="articleTitle" class="font-serif text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white leading-snug pb-5 border-b border-slate-200/80 dark:border-slate-800"></h2>
+                
+                <!-- 4 Clickable Paragraphs -->
+                <div id="articleParagraphs" class="space-y-5 leading-relaxed"></div>
+
+                <div class="pt-2 text-xs font-medium text-slate-400 dark:text-slate-500">
+                    @deinWort
+                </div>
+            </div>
+        </article>
+
+        <!-- Reading Comprehension Quiz Section ("Verständnisfragen", id="quiz-section") -->
+        <section id="quiz-section" class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/90 dark:border-slate-800 p-6 sm:p-10 space-y-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">B1 / B2 Übung</span>
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-0.5">Verständnisfragen</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                        Wählen Sie für jede Frage die passende Antwort auf Grundlage des Textes aus.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Score Counter -->
+                    <div class="px-4 py-2 rounded-xl bg-[#FEF9EC] dark:bg-amber-950/40 border border-[#FDE68A] dark:border-amber-800/60 text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-300">
+                        <span id="scoreDisplay">0</span> / <span id="totalQuestionsDisplay">6</span> Richtig
+                    </div>
+
+                    <!-- Toggle English/Arabic Question Hints -->
+                    <button type="button" onclick="toggleQuestionHints()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-amber-400 transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+                        <span id="hintToggleText">Hinweise EN/AR</span>
+                    </button>
+
+                    <!-- Reset Quiz Button -->
+                    <button type="button" onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-rose-400 hover:text-rose-600 transition">
+                        Quiz zurücksetzen
+                    </button>
+                </div>
+            </div>
+
+            <!-- 6 Multiple-Choice Questions Container -->
+            <div id="questionsList" class="space-y-6"></div>
+
+            <!-- Completion Summary Banner -->
+            <div id="quizSummaryBox" class="hidden rounded-2xl bg-[#FEF9EC] dark:bg-slate-800/80 border border-[#FDE68A] dark:border-amber-700/50 p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <h3 id="summaryHeadline" class="text-lg font-bold text-slate-900 dark:text-white">Ergebnis</h3>
+                    <p id="summarySubtext" class="text-sm text-slate-600 dark:text-slate-300 mt-1"></p>
+                </div>
+                <button type="button" onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 font-semibold text-sm hover:opacity-90 transition shadow-2xs flex-shrink-0">
+                    Quiz zurücksetzen
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. EXACT GERMAN READING TEXT
+        // =========================================================================
+        const ARTICLE_DATA = {
+            title: "Tee im Alltag: kleine Unterschiede, die man kaum bemerkt",
+            paragraphs: [
+                "Für viele Menschen gehört eine Tasse Tee ganz selbstverständlich zum Alltag. Trotzdem denken wir selten darüber nach, warum grüner Tee anders schmeckt als schwarzer Tee oder warum manche Sorten eher mild und andere kräftig wirken. Der entscheidende Unterschied liegt nicht nur in der Teesorte, sondern auch in der Verarbeitung der Blätter.",
+                "Grüner, schwarzer, weißer und Oolong-Tee stammen grundsätzlich von derselben Pflanze: Camellia sinensis. Sie unterscheiden sich vor allem darin, wie stark die Blätter verarbeitet und oxidiert werden. Schwarzer Tee wird vollständig oxidiert und entwickelt dadurch einen kräftigeren Geschmack und eine dunklere Farbe. Grüner Tee wird dagegen nicht oxidiert und wirkt häufig frischer und leichter. Oolong liegt gewissermaßen dazwischen: Seine Blätter werden teilweise oxidiert. Weißer Tee wird besonders schonend verarbeitet.",
+                "Interessant ist auch die Bezeichnung „roter Tee“. Im deutschen Sprachgebrauch kann damit beispielsweise Rooibos gemeint sein. Rooibos stammt jedoch nicht von der Teepflanze und ist deshalb botanisch kein echter Tee. In China wird dagegen schwarzer Tee traditionell als „roter Tee“ bezeichnet, weil der Aufguss rötlich erscheint.",
+                "Welche Sorte man bevorzugt, hängt letztlich vom persönlichen Geschmack, vom Anlass und sogar von der Zubereitung ab."
+            ]
+        };
+
+        // =========================================================================
+        // 2. COMPLETE WORD-BY-WORD DICTIONARY (100% COVERAGE OF EVERY WORD)
+        // =========================================================================
+        const DICTIONARY = {
+            // Title
+            "tee": { en: "tea", ar: "الشاي", pos: "Nomen (m.)", base: "der Tee" },
+            "im": { en: "in the (in + dem)", ar: "في الـ", pos: "Präposition + Artikel", base: "in dem" },
+            "alltag": { en: "everyday life, daily routine", ar: "الحياة اليومية", pos: "Nomen (m.)", base: "der Alltag" },
+            "kleine": { en: "small, subtle, little", ar: "صغيرة / طفيفة", pos: "Adjektiv", base: "klein" },
+            "unterschiede": { en: "differences", ar: "فروق / اختلافات", pos: "Nomen (m., Pl.)", base: "der Unterschied" },
+            "die": { en: "which, that / the", ar: "التي / الـ", pos: "Relativpronomen / Artikel", base: "der / die / das" },
+            "man": { en: "one, people, you", ar: "المرء / الإنسان", pos: "Indefinitpronomen", base: "man" },
+            "kaum": { en: "hardly, barely, scarcely", ar: "بالكاد", pos: "Adverb", base: "kaum" },
+            "bemerkt": { en: "notices, perceives", ar: "يلاحظها", pos: "Verb", base: "bemerken" },
+
+            // Paragraph 1
+            "für": { en: "for", ar: "لـ / بالنسبة لـ", pos: "Präposition", base: "für" },
+            "viele": { en: "many", ar: "كثير من / العديد من", pos: "Indefinitpronomen", base: "viel" },
+            "menschen": { en: "people, human beings", ar: "الناس / البشر", pos: "Nomen (m., Pl.)", base: "der Mensch" },
+            "gehört": { en: "belongs (gehören zu = is part of)", ar: "ينتمي إلى / يُعدّ جزءاً من", pos: "Verb", base: "gehören" },
+            "eine": { en: "a, an", ar: "أداة تنكير", pos: "Artikel", base: "ein / eine" },
+            "tasse": { en: "cup", ar: "كوب / فنجان", pos: "Nomen (f.)", base: "die Tasse" },
+            "ganz": { en: "completely, quite", ar: "تماماً / بكل", pos: "Adverb", base: "ganz" },
+            "selbstverständlich": { en: "naturally, as a matter of course", ar: "بديهية / طبيعة الحال", pos: "Adjektiv / Adverb", base: "selbstverständlich" },
+            "zum": { en: "to the (zu + dem)", ar: "إلى الـ", pos: "Präposition + Artikel", base: "zu dem" },
+            "trotzdem": { en: "nevertheless, even so, still", ar: "مع ذلك / رغم ذلك", pos: "Adverb / Konjunktion", base: "trotzdem" },
+            "denken": { en: "think (nachdenken über = think about)", ar: "نفكّر (جزء من: يُفكّر في)", pos: "Verb", base: "nachdenken" },
+            "wir": { en: "we", ar: "نحن", pos: "Personalpronomen", base: "wir" },
+            "selten": { en: "rarely, seldom", ar: "نادراً", pos: "Adverb / Adjektiv", base: "selten" },
+            "darüber": { en: "about it (nachdenken darüber)", ar: "في ذلك / حول ذلك", pos: "Pronominaladverb", base: "darüber" },
+            "nach": { en: "separable prefix of nachdenken (= think about)", ar: "جزء من الفعل: يُفكّر في", pos: "Verbzusatz", base: "nachdenken" },
+            "warum": { en: "why", ar: "لماذا", pos: "Interrogativadverb", base: "warum" },
+            "grüner": { en: "green", ar: "أخضر", pos: "Adjektiv", base: "grün" },
+            "anders": { en: "different, differently", ar: "بشكل مختلف", pos: "Adverb", base: "anders" },
+            "schmeckt": { en: "tastes", ar: "يبدو مذاقه / طعمه", pos: "Verb", base: "schmecken" },
+            "als": { en: "than, as", ar: "من / كـ", pos: "Konjunktion / Partikel", base: "als" },
+            "schwarzer": { en: "black", ar: "أسود", pos: "Adjektiv", base: "schwarz" },
+            "oder": { en: "or", ar: "أو", pos: "Konjunktion", base: "oder" },
+            "manche": { en: "some", ar: "بعض", pos: "Indefinitpronomen", base: "mancher" },
+            "sorten": { en: "varieties, types, sorts", ar: "أنواع / أصناف", pos: "Nomen (f., Pl.)", base: "die Sorte" },
+            "eher": { en: "rather, more likely", ar: "إلى حد ما / بالأحرى", pos: "Adverb", base: "eher" },
+            "mild": { en: "mild, gentle", ar: "خفيف / لطيف المذاق", pos: "Adjektiv", base: "mild" },
+            "und": { en: "and", ar: "و", pos: "Konjunktion", base: "und" },
+            "andere": { en: "other, others", ar: "أخرى", pos: "Indefinitpronomen", base: "anderer" },
+            "kräftig": { en: "strong, full-bodied, bold", ar: "قوي / مركّز", pos: "Adjektiv", base: "kräftig" },
+            "wirken": { en: "seem, come across, have an effect", ar: "تبدو / تعطي طابعاً", pos: "Verb", base: "wirken" },
+            "der": { en: "the / of the", ar: "الـ", pos: "Artikel", base: "der / die / das" },
+            "entscheidende": { en: "crucial, decisive", ar: "الحاسم / الجوهري", pos: "Adjektiv", base: "entscheidend" },
+            "unterschied": { en: "difference", ar: "الفرق / الاختلاف", pos: "Nomen (m.)", base: "der Unterschied" },
+            "liegt": { en: "lies, consists (liegen in = lies in)", ar: "يكمن / يقع", pos: "Verb", base: "liegen" },
+            "nicht": { en: "not", ar: "ليس / لا", pos: "Negationspartikel", base: "nicht" },
+            "nur": { en: "only, just", ar: "فقط", pos: "Fokuspartikel", base: "nur" },
+            "in": { en: "in", ar: "في", pos: "Präposition", base: "in" },
+            "teesorte": { en: "tea variety, type of tea", ar: "نوع الشاي / صنف الشاي", pos: "Nomen (f.)", base: "die Teesorte" },
+            "sondern": { en: "but rather (nicht nur ..., sondern auch)", ar: "بل", pos: "Konjunktion", base: "sondern" },
+            "auch": { en: "also, too", ar: "أيضاً", pos: "Adverb / Fokuspartikel", base: "auch" },
+            "verarbeitung": { en: "processing, treatment", ar: "معالجة / تصنيع", pos: "Nomen (f.)", base: "die Verarbeitung" },
+            "blätter": { en: "leaves", ar: "الأوراق", pos: "Nomen (n., Pl.)", base: "das Blatt" },
+
+            // Paragraph 2
+            "weißer": { en: "white", ar: "أبيض", pos: "Adjektiv", base: "weiß" },
+            "oolong-tee": { en: "Oolong tea (partially oxidized tea)", ar: "شاي أولونغ (شاي نصف مؤكسد)", pos: "Nomen (m.)", base: "der Oolong-Tee" },
+            "stammen": { en: "originate, come from", ar: "تأتي / تنحدر من", pos: "Verb", base: "stammen" },
+            "grundsätzlich": { en: "fundamentally, in principle", ar: "من حيث المبدأ / أساساً", pos: "Adverb / Adjektiv", base: "grundsätzlich" },
+            "von": { en: "from", ar: "من", pos: "Präposition", base: "von" },
+            "derselben": { en: "the same (dative feminine)", ar: "نفس / ذات", pos: "Demonstrativpronomen", base: "derselbe" },
+            "pflanze": { en: "plant", ar: "النبتة", pos: "Nomen (f.)", base: "die Pflanze" },
+            "camellia": { en: "Camellia (botanical genus of the tea plant)", ar: "كاميليا (جنس نبات الشاي)", pos: "Botanischer Fachbegriff", base: "Camellia sinensis" },
+            "sinensis": { en: "sinensis (Chinese tea plant species)", ar: "سينينسيس (الاسم العلمي لنبتة الشاي)", pos: "Botanischer Fachbegriff", base: "Camellia sinensis" },
+            "sie": { en: "they, she, it", ar: "هي (أنواع الشاي)", pos: "Personalpronomen", base: "sie" },
+            "unterscheiden": { en: "differ (sich unterscheiden = differ)", ar: "تختلف / تتمايز", pos: "Verb", base: "unterscheiden" },
+            "sich": { en: "themselves, itself", ar: "نفسها (ضمير انعكاسي)", pos: "Reflexivpronomen", base: "sich" },
+            "vor": { en: "before (vor allem = above all / especially)", ar: "قبل (جزء من: قبل كل شيء)", pos: "Präposition", base: "vor" },
+            "allem": { en: "all (vor allem = above all / especially)", ar: "كل شيء (خاصةً / لا سيما)", pos: "Indefinitpronomen", base: "alle" },
+            "darin": { en: "in that, in how", ar: "في ذلك / في كيفية", pos: "Pronominaladverb", base: "darin" },
+            "wie": { en: "how", ar: "كيف / مدى", pos: "Interrogativadverb", base: "wie" },
+            "stark": { en: "strongly, heavily, to what extent", ar: "بشدة / درجة", pos: "Adverb / Adjektiv", base: "stark" },
+            "verarbeitet": { en: "processed", ar: "تُعالَج / مُعالَجة", pos: "Partizip II", base: "verarbeiten" },
+            "oxidiert": { en: "oxidized", ar: "تُؤكسَد / مُؤكسَدة", pos: "Partizip II", base: "oxidieren" },
+            "werden": { en: "are (passive auxiliary)", ar: "تُـ (فعل مساعد للمبني للمجهول)", pos: "Hilfsverb", base: "werden" },
+            "wird": { en: "is (passive auxiliary)", ar: "يُـ (فعل مساعد للمبني للمجهول)", pos: "Hilfsverb", base: "werden" },
+            "vollständig": { en: "completely, fully", ar: "بالكامل / كلياً", pos: "Adjektiv / Adverb", base: "vollständig" },
+            "entwickelt": { en: "develops", ar: "يُطوّر / يكتسب", pos: "Verb", base: "entwickeln" },
+            "dadurch": { en: "thereby, as a result, through this", ar: "وبذلك / نتيجة لذلك", pos: "Pronominaladverb", base: "dadurch" },
+            "einen": { en: "a, an (accusative masculine)", ar: "أداة تنكير", pos: "Artikel", base: "ein" },
+            "kräftigeren": { en: "stronger, fuller-bodied", ar: "أقوى / أكثر تركيزاً", pos: "Adjektiv (Komparativ)", base: "kräftig" },
+            "geschmack": { en: "taste, flavor", ar: "مذاق / طعم", pos: "Nomen (m.)", base: "der Geschmack" },
+            "dunklere": { en: "darker", ar: "أغمق / أكثر دكنة", pos: "Adjektiv (Komparativ)", base: "dunkel" },
+            "farbe": { en: "color", ar: "لون", pos: "Nomen (f.)", base: "die Farbe" },
+            "dagegen": { en: "on the other hand, in contrast", ar: "في المقابل / على النقيض", pos: "Adverb / Konjunktion", base: "dagegen" },
+            "wirkt": { en: "seems, tastes, has an effect", ar: "يبدو", pos: "Verb", base: "wirken" },
+            "häufig": { en: "often, frequently", ar: "غالباً / كثيراً ما", pos: "Adverb / Adjektiv", base: "häufig" },
+            "frischer": { en: "fresher", ar: "أكثر انتعاشاً / أنعش", pos: "Adjektiv (Komparativ)", base: "frisch" },
+            "leichter": { en: "lighter", ar: "أخفّ", pos: "Adjektiv (Komparativ)", base: "leicht" },
+            "oolong": { en: "Oolong (traditional Chinese tea)", ar: "شاي أولونغ", pos: "Nomen (m.)", base: "der Oolong" },
+            "liegt": { en: "lies, sits", ar: "يقع / يكون", pos: "Verb", base: "liegen" },
+            "gewissermaßen": { en: "so to speak, in a way, to some extent", ar: "إلى حدٍّ ما / نوعاً ما", pos: "Adverb", base: "gewissermaßen" },
+            "dazwischen": { en: "in between", ar: "بينهما / في الوسط", pos: "Adverb", base: "dazwischen" },
+            "seine": { en: "its, his", ar: "ـه (أوراقه)", pos: "Possessivartikel", base: "sein" },
+            "teilweise": { en: "partially, partly", ar: "جزئياً", pos: "Adverb", base: "teilweise" },
+            "besonders": { en: "especially, particularly", ar: "بشكل خاص", pos: "Adverb", base: "besonders" },
+            "schonend": { en: "gently, carefully", ar: "برفق / بعناية فائقة", pos: "Adjektiv / Adverb", base: "schonend" },
+
+            // Paragraph 3
+            "interessant": { en: "interesting", ar: "مثير للاهتمام", pos: "Adjektiv", base: "interessant" },
+            "ist": { en: "is", ar: "هو / يكون", pos: "Verb", base: "sein" },
+            "bezeichnung": { en: "term, designation, name", ar: "تسمية / مصطلح", pos: "Nomen (f.)", base: "die Bezeichnung" },
+            "roter": { en: "red", ar: "أحمر", pos: "Adjektiv", base: "rot" },
+            "deutschen": { en: "German", ar: "الألماني", pos: "Adjektiv", base: "deutsch" },
+            "sprachgebrauch": { en: "language usage, parlance", ar: "الاستخدام اللغوي / التداول اللغوي", pos: "Nomen (m.)", base: "der Sprachgebrauch" },
+            "kann": { en: "can, may", ar: "يمكن أن", pos: "Modalverb", base: "können" },
+            "damit": { en: "by that, with it", ar: "بذلك / بها", pos: "Pronominaladverb", base: "damit" },
+            "beispielsweise": { en: "for example, for instance", ar: "على سبيل المثال", pos: "Adverb", base: "beispielsweise" },
+            "rooibos": { en: "rooibos (South African red bush herbal infusion)", ar: "الميرمية الحمراء / شاي الرويبوس", pos: "Nomen (m.)", base: "der Rooibos" },
+            "gemeint": { en: "meant, referred to", ar: "مقصود / يُقصد به", pos: "Partizip II", base: "meinen" },
+            "sein": { en: "to be", ar: "يكون", pos: "Verb (Infinitiv)", base: "sein" },
+            "stammt": { en: "originates, comes from", ar: "ينحدر / يأتي من", pos: "Verb", base: "stammen" },
+            "jedoch": { en: "however, yet", ar: "إلا أن / غير أن", pos: "Adverb / Konjunktion", base: "jedoch" },
+            "teepflanze": { en: "tea plant", ar: "نبتة الشاي", pos: "Nomen (f.)", base: "die Teepflanze" },
+            "deshalb": { en: "therefore, that's why", ar: "لذلك / لهذا السبب", pos: "Adverb / Konjunktion", base: "deshalb" },
+            "botanisch": { en: "botanically", ar: "من الناحية النباتية / علم النبات", pos: "Adverb / Adjektiv", base: "botanisch" },
+            "kein": { en: "no, not a", ar: "ليس", pos: "Negationsartikel", base: "kein" },
+            "echter": { en: "real, genuine, true", ar: "حقيقي / أصلي", pos: "Adjektiv", base: "echt" },
+            "china": { en: "China", ar: "الصين", pos: "Eigenname (Land)", base: "China" },
+            "traditionell": { en: "traditionally", ar: "تقليدياً", pos: "Adverb / Adjektiv", base: "traditionell" },
+            "bezeichnet": { en: "called, designated, referred to", ar: "يُسمّى / يُوصَف", pos: "Partizip II", base: "bezeichnen" },
+            "weil": { en: "because", ar: "لأنّ", pos: "Konjunktion", base: "weil" },
+            "aufguss": { en: "infusion, brew", ar: "المنقوع / الشاي المُخمّر", pos: "Nomen (m.)", base: "der Aufguss" },
+            "rötlich": { en: "reddish", ar: "مائل إلى الاحمرار / محمرّ", pos: "Adjektiv", base: "rötlich" },
+            "erscheint": { en: "appears, looks", ar: "يبدو / يظهر", pos: "Verb", base: "erscheinen" },
+
+            // Paragraph 4
+            "welche": { en: "which", ar: "أيّ", pos: "Interrogativpronomen", base: "welcher" },
+            "sorte": { en: "variety, type, kind", ar: "نوع / صنف", pos: "Nomen (f.)", base: "die Sorte" },
+            "bevorzugt": { en: "prefers, favors", ar: "يُفضّل", pos: "Verb", base: "bevorzugen" },
+            "hängt": { en: "depends (abhängen von = depend on)", ar: "يتوقف / يعتمد (جزء من: يعتمد على)", pos: "Verb", base: "abhängen" },
+            "letztlich": { en: "ultimately, in the end", ar: "في نهاية المطاف / أخيراً", pos: "Adverb", base: "letztlich" },
+            "vom": { en: "on the, from the (von + dem)", ar: "على (من + الـ)", pos: "Präposition + Artikel", base: "von dem" },
+            "persönlichen": { en: "personal", ar: "الشخصي", pos: "Adjektiv", base: "persönlich" },
+            "anlass": { en: "occasion, event", ar: "المناسبة", pos: "Nomen (m.)", base: "der Anlass" },
+            "sogar": { en: "even", ar: "حتى", pos: "Fokuspartikel", base: "sogar" },
+            "zubereitung": { en: "preparation, brewing", ar: "طريقة التحضير / الإعداد", pos: "Nomen (f.)", base: "die Zubereitung" },
+            "ab": { en: "separable prefix of abhängen (= depend on)", ar: "جزء من الفعل: يعتمد على", pos: "Verbzusatz", base: "abhängen" }
+        };
+
+        // =========================================================================
+        // 3. 6 B1/B2 COMPREHENSION QUESTIONS (4 OPTIONS EACH, COVERING ALL 4 PARAGRAPHS)
+        // =========================================================================
+        const QUIZ_QUESTIONS = [
+            {
+                id: 1,
+                question: "1. Worauf beruht laut dem ersten Abschnitt der entscheidende Unterschied zwischen verschiedenen Teesorten?",
+                hintEn: "What is the decisive difference between different tea varieties based on according to the first paragraph?",
+                hintAr: "على ماذا يعتمد الفرق الحاسم بين أنواع الشاي المختلفة وفقاً للفقرة الأولى؟",
+                options: [
+                    "Ausschließlich auf dem Land, in dem der Tee getrunken wird.",
+                    "Nicht nur auf der Teesorte, sondern auch auf der Verarbeitung der Blätter.",
+                    "Nur auf der Temperatur des Wassers beim Servieren.",
+                    "Allein auf der Größe der Teetasse."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Richtig! Im ersten Abschnitt steht: „Der entscheidende Unterschied liegt nicht nur in der Teesorte, sondern auch in der Verarbeitung der Blätter.“"
+            },
+            {
+                id: 2,
+                question: "2. Was haben grüner, schwarzer, weißer und Oolong-Tee gemeinsam (2. Abschnitt)?",
+                hintEn: "What do green, black, white, and oolong tea have in common (paragraph 2)?",
+                hintAr: "ما القاسم المشترك بين الشاي الأخضر والأسود والأبيض وشاي أولونغ (الفقرة الثانية)؟",
+                options: [
+                    "Sie alle werden vollständig oxidiert.",
+                    "Sie stammen grundsätzlich von derselben Pflanze: Camellia sinensis.",
+                    "Sie schmecken alle genau gleich mild und leicht.",
+                    "Sie werden überhaupt nicht verarbeitet."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Genau! Im zweiten Abschnitt heißt es: „Grüner, schwarzer, weißer und Oolong-Tee stammen grundsätzlich von derselben Pflanze: Camellia sinensis.“"
+            },
+            {
+                id: 3,
+                question: "3. Wie unterscheiden sich schwarzer Tee, grüner Tee und Oolong bei der Oxidation?",
+                hintEn: "How do black tea, green tea, and oolong differ in terms of oxidation?",
+                hintAr: "كيف يختلف الشاي الأسود والأخضر وأولونغ من حيث عملية الأكسدة؟",
+                options: [
+                    "Grüner Tee wird vollständig oxidiert, schwarzer Tee gar nicht.",
+                    "Schwarzer Tee wird vollständig oxidiert, grüner Tee nicht und Oolong teilweise.",
+                    "Alle drei Sorten werden nur teilweise oxidiert.",
+                    "Oolong wird stärker oxidiert als schwarzer Tee."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Korrekt! Schwarzer Tee wird vollständig oxidiert, grüner Tee wird dagegen nicht oxidiert und Oolong liegt dazwischen (teilweise oxidiert)."
+            },
+            {
+                id: 4,
+                question: "4. Warum ist Rooibos botanisch gesehen kein echter Tee (3. Abschnitt)?",
+                hintEn: "Why is rooibos botanically not a real tea (paragraph 3)?",
+                hintAr: "لماذا لا يُعدّ شاي الرويبوس شاياً حقيقياً من الناحية النباتية (الفقرة الثالثة)؟",
+                options: [
+                    "Weil er nur in China angebaut werden darf.",
+                    "Weil er nicht von der Teepflanze stammt.",
+                    "Weil sein Aufguss immer grün erscheint.",
+                    "Weil er im deutschen Sprachgebrauch unbekannt ist."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Richtig! Im dritten Abschnitt wird erklärt: „Rooibos stammt jedoch nicht von der Teepflanze und ist deshalb botanisch kein echter Tee.“"
+            },
+            {
+                id: 5,
+                question: "5. Was versteht man in China traditionell unter „rotem Tee“?",
+                hintEn: "What is traditionally meant by 'red tea' in China?",
+                hintAr: "ماذا يُقصد تقليدياً بـ «الشاي الأحمر» في الصين؟",
+                options: [
+                    "Rooibos aus Südafrika.",
+                    "Unbehandelten weißen Tee.",
+                    "Schwarzen Tee, weil sein Aufguss rötlich erscheint.",
+                    "Frischen grünen Tee mit Früchten."
+                ],
+                correctIndex: 2,
+                explanation: "Erklärung: Stimmt! In China wird schwarzer Tee traditionell als „roter Tee“ bezeichnet, weil der Aufguss rötlich erscheint."
+            },
+            {
+                id: 6,
+                question: "6. Wovon hängt es laut dem letzten Abschnitt ab, welche Teesorte man bevorzugt?",
+                hintEn: "According to the last paragraph, what does the tea variety one prefers depend on?",
+                hintAr: "على ماذا يتوقف نوع الشاي الذي يُفضّله المرء وفقاً للفقرة الأخيرة؟",
+                options: [
+                    "Nur vom Preis im Supermarkt.",
+                    "Vom persönlichen Geschmack, vom Anlass und sogar von der Zubereitung.",
+                    "Ausschließlich vom Grad der Oxidation.",
+                    "Nur davon, ob der Tee aus China stammt."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Perfekt! Der Schlusssatz lautet: „Welche Sorte man bevorzugt, hängt letztlich vom persönlichen Geschmack, vom Anlass und sogar von der Zubereitung ab.“"
+            }
+        ];
+
+        // =========================================================================
+        // 4. INTERACTIVE RENDERING & WORD LOOKUP STATE
+        // =========================================================================
+        let activeWordEl = null;
+        let currentSpokenWord = "";
+        let userAnswers = {};
+        let showHints = false;
+
+        const FONT_CLASSES = ["text-base sm:text-lg", "text-lg sm:text-[1.18rem]", "text-xl sm:text-2xl"];
+        let fontIndex = 1;
+
+        function createInteractiveTextHTML(text) {
+            const tokens = text.split(/(\s+)/);
+            return tokens.map(token => {
+                if (/^\s+$/.test(token)) return token;
+                // Preserves leading/trailing quotes (e.g., „roter Tee“.) and punctuation outside clickable word
+                const match = token.match(/^([^\wäöüÄÖÜß]*)([\wäöüÄÖÜß-]+)([^\wäöüÄÖÜß]*)$/);
+                if (!match) return `<span>${token}</span>`;
+                const [, leadingPunct, coreWord, trailingPunct] = match;
+                const lookupKey = coreWord.toLowerCase();
+                const safeWordAttr = coreWord.replace(/"/g, '&quot;');
+                return `${leadingPunct}<span class="word-token" data-word="${safeWordAttr}" data-key="${lookupKey}" onclick="handleWordClick(this)">${coreWord}</span>${trailingPunct}`;
+            }).join('');
+        }
+
+        function renderArticle() {
+            document.getElementById('articleTitle').innerHTML = createInteractiveTextHTML(ARTICLE_DATA.title);
+            document.getElementById('articleParagraphs').innerHTML = ARTICLE_DATA.paragraphs
+                .map(p => `<p>${createInteractiveTextHTML(p)}</p>`)
+                .join('');
+        }
+
+        function handleWordClick(el) {
+            if (activeWordEl) {
+                activeWordEl.classList.remove('active-word');
+            }
+            activeWordEl = el;
+            el.classList.add('active-word');
+
+            const surfaceWord = el.getAttribute('data-word');
+            const key = el.getAttribute('data-key');
+            currentSpokenWord = surfaceWord;
+
+            const entry = DICTIONARY[key] || {
+                en: "Translation unavailable",
+                ar: "الترجمة غير متوفرة",
+                pos: "Wort",
+                base: surfaceWord
+            };
+
+            document.getElementById('bannerGermanWord').textContent = surfaceWord;
+            document.getElementById('bannerPos').textContent = entry.pos;
+            document.getElementById('bannerBase').textContent =
+                entry.base && entry.base.toLowerCase() !== surfaceWord.toLowerCase()
+                    ? `(${entry.base})`
+                    : '';
+            document.getElementById('bannerEn').textContent = entry.en;
+            document.getElementById('bannerAr').textContent = entry.ar;
+
+            document.getElementById('bannerIdleState').classList.add('hidden');
+            const activeState = document.getElementById('bannerActiveState');
+            activeState.classList.remove('hidden');
+            activeState.classList.remove('animate-banner');
+            void activeState.offsetWidth;
+            activeState.classList.add('animate-banner');
+
+            document.getElementById('bannerClearBtn').classList.remove('hidden');
+        }
+
+        function clearWordSelection() {
+            if (activeWordEl) {
+                activeWordEl.classList.remove('active-word');
+                activeWordEl = null;
+            }
+            currentSpokenWord = "";
+            document.getElementById('bannerActiveState').classList.add('hidden');
+            document.getElementById('bannerClearBtn').classList.add('hidden');
+            document.getElementById('bannerIdleState').classList.remove('hidden');
+        }
+
+        function speakCurrentWord() {
+            if (!currentSpokenWord || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(currentSpokenWord);
+            utterance.lang = 'de-DE';
+            utterance.rate = 0.92;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // =========================================================================
+        // 5. QUIZ RENDERING & INTERACTION
+        // =========================================================================
+        function renderQuiz() {
+            const container = document.getElementById('questionsList');
+            document.getElementById('totalQuestionsDisplay').textContent = QUIZ_QUESTIONS.length;
+
+            container.innerHTML = QUIZ_QUESTIONS.map(q => {
+                const answeredIdx = userAnswers[q.id];
+                const isAnswered = answeredIdx !== undefined;
+
+                return `
+                    <div class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-5 sm:p-6 space-y-4">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
+                                ${q.question}
+                            </h3>
+                            <div class="quiz-hint ${showHints ? '' : 'hidden'} mt-2.5 space-y-1 text-xs bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                                <p class="text-slate-600 dark:text-slate-300"><strong class="text-amber-600 dark:text-amber-400">EN:</strong> ${q.hintEn}</p>
+                                <p class="text-slate-800 dark:text-amber-200 font-arabic text-base" dir="rtl"><strong class="font-sans text-xs text-amber-600 dark:text-amber-400">AR:</strong> ${q.hintAr}</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            ${q.options.map((opt, optIdx) => {
+                                let btnStyle = "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-amber-400 dark:hover:border-amber-500 text-slate-800 dark:text-slate-200";
+                                let badge = `<span class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs font-bold flex items-center justify-center flex-shrink-0">${String.fromCharCode(65 + optIdx)}</span>`;
+
+                                if (isAnswered) {
+                                    if (optIdx === q.correctIndex) {
+                                        btnStyle = "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-950 dark:text-emerald-100 ring-1 ring-emerald-500";
+                                        badge = `<span class="w-6 h-6 rounded-lg bg-emerald-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">✓</span>`;
+                                    } else if (optIdx === answeredIdx) {
+                                        btnStyle = "bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-950 dark:text-rose-100 ring-1 ring-rose-500";
+                                        badge = `<span class="w-6 h-6 rounded-lg bg-rose-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">✕</span>`;
+                                    } else {
+                                        btnStyle = "bg-white/50 dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800 text-slate-400 dark:text-slate-500 opacity-70";
+                                    }
+                                }
+
+                                return `
+                                    <button type="button" onclick="selectAnswer(${q.id}, ${optIdx})"
+                                        ${isAnswered ? 'disabled' : ''}
+                                        class="w-full text-left p-3.5 sm:p-4 rounded-xl border transition flex items-start gap-3 text-sm sm:text-base ${btnStyle}">
+                                        ${badge}
+                                        <span class="leading-snug">${opt}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${isAnswered ? `
+                            <div class="p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed ${
+                                answeredIdx === q.correctIndex
+                                    ? 'bg-emerald-500/10 text-emerald-900 dark:text-emerald-200 border border-emerald-500/25'
+                                    : 'bg-amber-500/10 text-amber-950 dark:text-amber-200 border border-amber-500/25'
+                            }">
+                                ${q.explanation}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            updateScoreUI();
+        }
+
+        function selectAnswer(questionId, optionIndex) {
+            if (userAnswers[questionId] !== undefined) return;
+            userAnswers[questionId] = optionIndex;
+            renderQuiz();
+        }
+
+        function updateScoreUI() {
+            let score = 0;
+            QUIZ_QUESTIONS.forEach(q => {
+                if (userAnswers[q.id] === q.correctIndex) score++;
+            });
+            document.getElementById('scoreDisplay').textContent = score;
+
+            const answeredCount = Object.keys(userAnswers).length;
+            const summaryBox = document.getElementById('quizSummaryBox');
+            if (answeredCount === QUIZ_QUESTIONS.length) {
+                summaryBox.classList.remove('hidden');
+                const headline = document.getElementById('summaryHeadline');
+                const subtext = document.getElementById('summarySubtext');
+
+                if (score === QUIZ_QUESTIONS.length) {
+                    headline.textContent = `Ausgezeichnet! ${score} von ${QUIZ_QUESTIONS.length} Richtig!`;
+                    subtext.textContent = "Sie haben alle Fragen zum Text fehlerfrei beantwortet.";
+                } else if (score >= 4) {
+                    headline.textContent = `Gut gemacht! ${score} von ${QUIZ_QUESTIONS.length} Richtig.`;
+                    subtext.textContent = "Sie haben die Hauptaussagen des Textes sehr gut verstanden.";
+                } else {
+                    headline.textContent = `Abgeschlossen: ${score} von ${QUIZ_QUESTIONS.length} Richtig.`;
+                    subtext.textContent = "Lesen Sie den Text noch einmal in Ruhe durch und klicken Sie unbekannte Wörter an.";
+                }
+            } else {
+                summaryBox.classList.add('hidden');
+            }
+        }
+
+        function resetQuiz() {
+            userAnswers = {};
+            renderQuiz();
+        }
+
+        function toggleQuestionHints() {
+            showHints = !showHints;
+            document.getElementById('hintToggleText').textContent = showHints
+                ? 'Hinweise ausblenden'
+                : 'Hinweise EN/AR';
+            document.querySelectorAll('.quiz-hint').forEach(el => {
+                el.classList.toggle('hidden', !showHints);
+            });
+        }
+
+        // =========================================================================
+        // 6. FONT SIZE & DARK MODE UTILITIES
+        // =========================================================================
+        function changeFontSize(delta) {
+            const container = document.getElementById('readingContainer');
+            FONT_CLASSES[fontIndex].split(' ').forEach(cls => container.classList.remove(cls));
+            fontIndex = Math.max(0, Math.min(FONT_CLASSES.length - 1, fontIndex + delta));
+            FONT_CLASSES[fontIndex].split(' ').forEach(cls => container.classList.add(cls));
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderArticle();
+            renderQuiz();
+        });
+    </script>
+</body>
+</html>

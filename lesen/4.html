@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="de" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leseverstehen & Wortschatz: Die Bedeutung enger Freundschaften und Ehrlichkeit</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Playfair Display & Amiri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        serif: ['Playfair Display', 'Georgia', 'serif'],
+                        arabic: ['Amiri', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Interactive clickable word styling */
+        .word-token {
+            cursor: pointer;
+            border-radius: 0.35rem;
+            padding: 0.06rem 0.22rem;
+            margin: 0 -0.04rem;
+            transition: all 0.15s ease;
+            display: inline-block;
+            line-height: 1.75;
+            border-bottom: 1.5px dotted rgba(148, 163, 184, 0.55);
+        }
+        .word-token:hover {
+            background-color: rgba(245, 158, 11, 0.16);
+            border-bottom-color: #d97706;
+        }
+        .dark .word-token:hover {
+            background-color: rgba(251, 191, 36, 0.2);
+            border-bottom-color: #fbbf24;
+        }
+        .word-token.active-word {
+            background-color: #f59e0b;
+            color: #ffffff !important;
+            border-bottom-color: transparent;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+            transform: translateY(-1px);
+        }
+        .dark .word-token.active-word {
+            background-color: #d97706;
+            color: #ffffff !important;
+        }
+        @keyframes bannerFadeIn {
+            0% { opacity: 0.35; transform: translateY(3px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-banner {
+            animation: bannerFadeIn 0.18s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-[#F8FAFC] text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-amber-200 dark:selection:bg-amber-900">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+            <!-- Left: DE Amber Badge & Title/Subtitle -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-[#FEF3C7] dark:bg-amber-500/20 text-[#D97706] dark:text-amber-400 border border-[#FDE68A] dark:border-amber-500/30 flex items-center justify-center font-extrabold text-sm sm:text-base flex-shrink-0 shadow-2xs">
+                    DE
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white leading-tight truncate">
+                        Leseverstehen & Wortschatz
+                    </h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                        Niveau B1 / B2 • Deutsch – Englisch – العربية
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right: Font Size Controls (A-, A+) + Theme Toggle -->
+            <div class="flex items-center gap-2.5 flex-shrink-0">
+                <div class="flex items-center bg-slate-50 dark:bg-slate-800 rounded-xl p-1 border border-slate-200/90 dark:border-slate-700">
+                    <button type="button" onclick="changeFontSize(-1)" title="Schrift verkleinern" class="px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-200 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
+                        A-
+                    </button>
+                    <button type="button" onclick="changeFontSize(1)" title="Schrift vergrößern" class="px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-200 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
+                        A+
+                    </button>
+                </div>
+
+                <button type="button" id="themeToggle" onclick="toggleTheme()" class="w-9 h-9 rounded-full bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 flex items-center justify-center transition" aria-label="Farbschema wechseln">
+                    <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8 pb-20">
+
+        <!-- Sticky Warm-Cream Translation Banner (#FEF9EC) -->
+        <div id="translationBanner" class="sticky top-3 z-30 bg-[#FEF9EC]/95 dark:bg-slate-900/95 backdrop-blur-md border border-[#FDE68A] dark:border-amber-700/60 rounded-2xl p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm transition-all">
+            
+            <div class="flex items-start sm:items-center gap-4 flex-1 min-w-0">
+                <!-- Amber Cursor/Hand Icon Badge -->
+                <div class="w-10 h-10 rounded-xl bg-[#F59E0B] text-white flex items-center justify-center flex-shrink-0 shadow-2xs">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/></svg>
+                </div>
+
+                <!-- Default Idle Prompt -->
+                <div id="bannerIdleState" class="min-w-0">
+                    <p class="text-sm sm:text-[15px] font-semibold text-slate-900 dark:text-amber-100 leading-snug">
+                        Click on any German word to see its English and Arabic translation
+                    </p>
+                    <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 mt-0.5 font-arabic" dir="rtl">
+                        انقر على أي كلمة ألمانية لعرض ترجمتها باللغتين الإنجليزية والعربية
+                    </p>
+                </div>
+
+                <!-- Active Word Translation State -->
+                <div id="bannerActiveState" class="hidden flex-1 min-w-0 animate-banner">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="bannerGermanWord" class="text-base sm:text-lg font-extrabold text-slate-950 dark:text-white"></span>
+                        <span id="bannerPos" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-200/80 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200"></span>
+                        <span id="bannerBase" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+                        <button type="button" onclick="speakCurrentWord()" title="Aussprache anhören (de-DE)" class="ml-0.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-200/70 hover:bg-amber-500 hover:text-white dark:bg-slate-800 dark:hover:bg-amber-500 text-amber-900 dark:text-amber-300 text-xs font-semibold transition" aria-label="Wort vorlesen">
+                            <span>🔊 Anhören</span>
+                        </button>
+                    </div>
+                    <div class="mt-1 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3.5 text-sm">
+                        <span class="font-semibold text-slate-800 dark:text-slate-100">
+                            <span class="text-[11px] font-extrabold uppercase text-amber-700 dark:text-amber-400 mr-1">EN:</span>
+                            <span id="bannerEn"></span>
+                        </span>
+                        <span class="hidden sm:inline text-amber-300 dark:text-slate-700">|</span>
+                        <span class="font-bold text-slate-950 dark:text-amber-100 font-arabic text-lg sm:text-xl" dir="rtl">
+                            <span class="text-[11px] font-sans font-extrabold uppercase text-amber-700 dark:text-amber-400 ml-1">AR:</span>
+                            <span id="bannerAr"></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Controls: Clear Button (when active) + "Zu den Fragen ↓" Button -->
+            <div class="flex items-center gap-2 self-end sm:self-center flex-shrink-0">
+                <button type="button" id="bannerClearBtn" onclick="clearWordSelection()" title="Auswahl zurücksetzen" class="hidden w-9 h-9 rounded-xl bg-white/90 dark:bg-slate-800 text-slate-500 hover:text-rose-600 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 flex items-center justify-center text-sm font-bold transition" aria-label="Auswahl schließen">
+                    ✕
+                </button>
+                <a href="#quiz-section" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold border border-slate-200/90 dark:border-slate-700 hover:border-amber-400 transition shadow-2xs">
+                    <span>Zu den Fragen ↓</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Reading Card -->
+        <article class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/90 dark:border-slate-800 overflow-hidden">
+            <!-- Dark Navy Header Bar (#0F172A) -->
+            <div class="bg-[#0F172A] text-white px-6 sm:px-10 py-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider">
+                    <span class="px-3.5 py-1 rounded-full bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/40">
+                        BEZIEHUNGEN & PERSÖNLICHKEIT
+                    </span>
+                    <span class="text-slate-500">•</span>
+                    <span class="text-slate-300 tracking-widest">LESETEXT</span>
+                </div>
+
+                <!-- Friendship & Trust Decorative Badges -->
+                <div class="flex items-center gap-2 select-none">
+                    <span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-base text-amber-300" title="Vertrauen & Zusammenhalt">🤝</span>
+                    <span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-base text-amber-300" title="Offene Gespräche">💬</span>
+                    <span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-base text-amber-300" title="Freundschaft & Empathie">💛</span>
+                </div>
+            </div>
+
+            <!-- Reading Text Content -->
+            <div id="readingContainer" class="p-6 sm:p-10 md:p-12 space-y-6 text-lg sm:text-[1.18rem] text-slate-800 dark:text-slate-200 transition-all">
+                <!-- Large Serif Headline with Clickable Words -->
+                <h2 id="articleTitle" class="font-serif text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white leading-snug pb-5 border-b border-slate-200/80 dark:border-slate-800"></h2>
+                
+                <!-- 3 Clickable Paragraphs -->
+                <div id="articleParagraphs" class="space-y-5 leading-relaxed"></div>
+
+                <div class="pt-2 text-xs font-medium text-slate-400 dark:text-slate-500">
+                    @deinWort
+                </div>
+            </div>
+        </article>
+
+        <!-- Reading Comprehension Quiz Section ("Verständnisfragen", id="quiz-section") -->
+        <section id="quiz-section" class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/90 dark:border-slate-800 p-6 sm:p-10 space-y-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">B1 / B2 Übung</span>
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-0.5">Verständnisfragen</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                        Wählen Sie für jede Frage die passende Antwort auf Grundlage des Textes aus.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Score Counter -->
+                    <div class="px-4 py-2 rounded-xl bg-[#FEF9EC] dark:bg-amber-950/40 border border-[#FDE68A] dark:border-amber-800/60 text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-300">
+                        <span id="scoreDisplay">0</span> / <span id="totalQuestionsDisplay">6</span> Richtig
+                    </div>
+
+                    <!-- Toggle English/Arabic Question Hints -->
+                    <button type="button" onclick="toggleQuestionHints()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-amber-400 transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+                        <span id="hintToggleText">Hinweise EN/AR</span>
+                    </button>
+
+                    <!-- Reset Quiz Button -->
+                    <button type="button" onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-rose-400 hover:text-rose-600 transition">
+                        Quiz zurücksetzen
+                    </button>
+                </div>
+            </div>
+
+            <!-- 6 Multiple-Choice Questions Container -->
+            <div id="questionsList" class="space-y-6"></div>
+
+            <!-- Completion Summary Banner -->
+            <div id="quizSummaryBox" class="hidden rounded-2xl bg-[#FEF9EC] dark:bg-slate-800/80 border border-[#FDE68A] dark:border-amber-700/50 p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <h3 id="summaryHeadline" class="text-lg font-bold text-slate-900 dark:text-white">Ergebnis</h3>
+                    <p id="summarySubtext" class="text-sm text-slate-600 dark:text-slate-300 mt-1"></p>
+                </div>
+                <button type="button" onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 font-semibold text-sm hover:opacity-90 transition shadow-2xs flex-shrink-0">
+                    Quiz zurücksetzen
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. EXACT GERMAN READING TEXT (VERBATIM FROM IMAGE)
+        // =========================================================================
+        const ARTICLE_DATA = {
+            title: "Die Bedeutung enger Freundschaften und Ehrlichkeit",
+            paragraphs: [
+                "Enge Freundschaften gehören zu den wichtigsten Beziehungen im Leben. Gute Freunde sind nicht nur da, wenn alles problemlos läuft, sondern bleiben auch in schwierigen Situationen an unserer Seite. Mit ihnen können wir Freude teilen, über Sorgen sprechen. Diese Sicherheit kann im hektischen Alltag wichtig sein.",
+                "Dabei ist Ehrlichkeit eine wesentliche Grundlage einer echten Freundschaft. Wer seine Gedanken und Gefühle offen ausdrücken kann, muss keine Rolle spielen und kann sich so zeigen, wie er wirklich ist. Allerdings bedeutet Ehrlichkeit nicht, dass man jede Meinung ungefiltert äußern sollte. Aufrichtigkeit sollte mit Respekt und Empathie verbunden sein. Wenn ein Freund einen Fehler macht, kann eine ehrliche Rückmeldung hilfreich sein, solange sie nicht verletzen oder erniedrigen soll.",
+                "Ebenso wichtig ist gegenseitiges Vertrauen. Eine Freundschaft kann nur langfristig bestehen, wenn beide Seiten die Grenzen des anderen akzeptieren und persönliche Dinge vertraulich behandeln. Natürlich verändern sich Menschen, und manchmal entwickeln sich ihre Lebenswege in unterschiedliche Richtungen. Das muss nicht automatisch das Ende einer Freundschaft bedeuten. Entscheidend ist, ob beide bereit sind, miteinander zu reden und Verständnis füreinander aufzubringen. Wahre Nähe entsteht schließlich nicht durch ständige Übereinstimmung, sondern durch Respekt, Vertrauen und die Möglichkeit, ehrlich man selbst zu sein."
+            ]
+        };
+
+        // =========================================================================
+        // 2. COMPLETE WORD-BY-WORD DICTIONARY (100% COVERAGE OF EVERY WORD)
+        // =========================================================================
+        const DICTIONARY = {
+            // Title
+            "die": { en: "the / which / that", ar: "الـ / التي", pos: "Artikel / Relativpronomen", base: "der / die / das" },
+            "bedeutung": { en: "meaning, significance, importance", ar: "أهمية / معنى / قيمة", pos: "Nomen (f.)", base: "die Bedeutung" },
+            "enger": { en: "close, intimate (genitive plural)", ar: "الوثيقة / المقربة", pos: "Adjektiv", base: "eng" },
+            "freundschaften": { en: "friendships", ar: "الصداقات", pos: "Nomen (f., Pl.)", base: "die Freundschaft" },
+            "und": { en: "and", ar: "و", pos: "Konjunktion", base: "und" },
+            "ehrlichkeit": { en: "honesty, truthfulness", ar: "الصدق / الصراحة", pos: "Nomen (f.)", base: "die Ehrlichkeit" },
+
+            // Paragraph 1
+            "enge": { en: "close, tight, intimate", ar: "الوثيقة / المقربة", pos: "Adjektiv", base: "eng" },
+            "gehören": { en: "belong (gehören zu = are among)", ar: "تنتمي إلى / تُعدّ من", pos: "Verb", base: "gehören" },
+            "zu": { en: "to", ar: "إلى / من", pos: "Präposition / Partikel", base: "zu" },
+            "den": { en: "the (dative plural)", ar: "الـ", pos: "Artikel", base: "der / die / das" },
+            "wichtigsten": { en: "most important", ar: "الأهم / الأكثر أهمية", pos: "Adjektiv (Superlativ)", base: "wichtig" },
+            "beziehungen": { en: "relationships", ar: "العلاقات", pos: "Nomen (f., Pl.)", base: "die Beziehung" },
+            "im": { en: "in the (in + dem)", ar: "في الـ", pos: "Präposition + Artikel", base: "in dem" },
+            "leben": { en: "life", ar: "الحياة", pos: "Nomen (n.)", base: "das Leben" },
+            "gute": { en: "good", ar: "الجيدون / الأوفياء", pos: "Adjektiv", base: "gut" },
+            "freunde": { en: "friends", ar: "الأصدقاء", pos: "Nomen (m., Pl.)", base: "der Freund" },
+            "sind": { en: "are", ar: "يكونون / هم", pos: "Verb", base: "sein" },
+            "nicht": { en: "not", ar: "ليس / لا", pos: "Negationspartikel", base: "nicht" },
+            "nur": { en: "only, just", ar: "فقط", pos: "Fokuspartikel", base: "nur" },
+            "da": { en: "there, present", ar: "موجودون / حاضرون", pos: "Adverb", base: "da" },
+            "wenn": { en: "when, whenever, if", ar: "عندما / إذا", pos: "Konjunktion", base: "wenn" },
+            "alles": { en: "everything", ar: "كل شيء", pos: "Indefinitpronomen", base: "alles" },
+            "problemlos": { en: "smoothly, without problems", ar: "بلا مشاكل / بسلاسة", pos: "Adjektiv / Adverb", base: "problemlos" },
+            "läuft": { en: "runs, goes", ar: "يسير / يجري", pos: "Verb", base: "laufen" },
+            "sondern": { en: "but rather (nicht nur ..., sondern auch)", ar: "بل", pos: "Konjunktion", base: "sondern" },
+            "bleiben": { en: "remain, stay", ar: "يبقون / يظلون", pos: "Verb", base: "bleiben" },
+            "auch": { en: "also, too", ar: "أيضاً", pos: "Adverb / Fokuspartikel", base: "auch" },
+            "in": { en: "in", ar: "في", pos: "Präposition", base: "in" },
+            "schwierigen": { en: "difficult, hard", ar: "الصعبة", pos: "Adjektiv", base: "schwierig" },
+            "situationen": { en: "situations", ar: "المواقف / الظروف", pos: "Nomen (f., Pl.)", base: "die Situation" },
+            "an": { en: "at, by (an unserer Seite = by our side)", ar: "إلى / بـ", pos: "Präposition", base: "an" },
+            "unserer": { en: "our (dative feminine)", ar: "ـنا (جانبنا)", pos: "Possessivartikel", base: "unser" },
+            "seite": { en: "side", ar: "جانب", pos: "Nomen (f.)", base: "die Seite" },
+            "mit": { en: "with", ar: "مع", pos: "Präposition", base: "mit" },
+            "ihnen": { en: "them (dative plural)", ar: "ـهم (معهم)", pos: "Personalpronomen", base: "sie / ihnen" },
+            "können": { en: "can, are able to", ar: "نستطيع / يمكننا", pos: "Modalverb", base: "können" },
+            "wir": { en: "we", ar: "نحن", pos: "Personalpronomen", base: "wir" },
+            "freude": { en: "joy, happiness", ar: "الفرح / البهجة", pos: "Nomen (f.)", base: "die Freude" },
+            "teilen": { en: "share", ar: "نتشارك / نتقاسم", pos: "Verb", base: "teilen" },
+            "über": { en: "about, over", ar: "عن / حول", pos: "Präposition", base: "über" },
+            "sorgen": { en: "worries, concerns", ar: "الهموم / المخاوف", pos: "Nomen (f., Pl.)", base: "die Sorge" },
+            "sprechen": { en: "speak, talk", ar: "نتحدث / نتكلم", pos: "Verb", base: "sprechen" },
+            "diese": { en: "this, these", ar: "هذا / هذه", pos: "Demonstrativpronomen", base: "dieser" },
+            "sicherheit": { en: "security, safety, certainty", ar: "الأمان / الطمأنينة", pos: "Nomen (f.)", base: "die Sicherheit" },
+            "kann": { en: "can, may", ar: "يمكن أن", pos: "Modalverb", base: "können" },
+            "hektischen": { en: "hectic, busy", ar: "المزدحم / المتسارع", pos: "Adjektiv", base: "hektisch" },
+            "alltag": { en: "everyday life, daily routine", ar: "الحياة اليومية", pos: "Nomen (m.)", base: "der Alltag" },
+            "wichtig": { en: "important", ar: "مهماً", pos: "Adjektiv", base: "wichtig" },
+            "sein": { en: "to be", ar: "يكون", pos: "Verb (Infinitiv)", base: "sein" },
+
+            // Paragraph 2
+            "dabei": { en: "in doing so, at the same time", ar: "في هذا السياق / وهنا", pos: "Pronominaladverb", base: "dabei" },
+            "ist": { en: "is", ar: "هو / يكون", pos: "Verb", base: "sein" },
+            "eine": { en: "a, an", ar: "أداة تنكير", pos: "Artikel", base: "ein / eine" },
+            "wesentliche": { en: "essential, fundamental", ar: "أساسية / جوهرية", pos: "Adjektiv", base: "wesentlich" },
+            "grundlage": { en: "foundation, basis", ar: "أساس / ركيزة", pos: "Nomen (f.)", base: "die Grundlage" },
+            "einer": { en: "of a (genitive feminine)", ar: "أداة تنكير (مضاف إليه)", pos: "Artikel", base: "ein / eine" },
+            "echten": { en: "real, genuine, true", ar: "الحقيقية", pos: "Adjektiv", base: "echt" },
+            "freundschaft": { en: "friendship", ar: "الصداقة", pos: "Nomen (f.)", base: "die Freundschaft" },
+            "wer": { en: "whoever, anyone who", ar: "مَن", pos: "Relativpronomen", base: "wer" },
+            "seine": { en: "his, one's", ar: "ـه (أفكاره)", pos: "Possessivartikel", base: "sein" },
+            "gedanken": { en: "thoughts", ar: "أفكاره", pos: "Nomen (m., Pl.)", base: "der Gedanke" },
+            "gefühle": { en: "feelings, emotions", ar: "مشاعره", pos: "Nomen (n., Pl.)", base: "das Gefühl" },
+            "offen": { en: "openly, candidly", ar: "بصراحة / بانفتاح", pos: "Adjektiv / Adverb", base: "offen" },
+            "ausdrücken": { en: "express", ar: "يعبّر عن", pos: "Verb", base: "ausdrücken" },
+            "muss": { en: "must, has to", ar: "يجب / يضطر", pos: "Modalverb", base: "müssen" },
+            "keine": { en: "no, not any", ar: "لا / أيّ", pos: "Negationsartikel", base: "kein" },
+            "rolle": { en: "role, part (eine Rolle spielen = act/pretend)", ar: "دوراً / تمثيلاً", pos: "Nomen (f.)", base: "die Rolle" },
+            "spielen": { en: "play, act", ar: "يلعب / يتصنّع", pos: "Verb", base: "spielen" },
+            "sich": { en: "oneself, himself", ar: "نفسه (ضمير انعكاسي)", pos: "Reflexivpronomen", base: "sich" },
+            "so": { en: "so, as", ar: "كما / هكذا", pos: "Adverb", base: "so" },
+            "zeigen": { en: "show", ar: "يُظهر", pos: "Verb", base: "zeigen" },
+            "wie": { en: "how, as", ar: "كما", pos: "Konjunktion / Adverb", base: "wie" },
+            "er": { en: "he, one", ar: "هو", pos: "Personalpronomen", base: "er" },
+            "wirklich": { en: "really, truly", ar: "حقاً / في الواقع", pos: "Adverb / Adjektiv", base: "wirklich" },
+            "allerdings": { en: "however, though", ar: "غير أن / إلا أن", pos: "Adverb / Konjunktion", base: "allerdings" },
+            "bedeutet": { en: "means, signifies", ar: "يعني", pos: "Verb", base: "bedeuten" },
+            "dass": { en: "that", ar: "أنّ", pos: "Konjunktion", base: "dass" },
+            "man": { en: "one, people, you", ar: "المرء / الإنسان", pos: "Indefinitpronomen", base: "man" },
+            "jede": { en: "every, each", ar: "كلّ", pos: "Indefinitpronomen", base: "jeder" },
+            "meinung": { en: "opinion", ar: "رأي", pos: "Nomen (f.)", base: "die Meinung" },
+            "ungefiltert": { en: "unfiltered, blunt", ar: "دون تصفية / بلا مراعاة", pos: "Adjektiv / Adverb", base: "ungefiltert" },
+            "äußern": { en: "express, voice, utter", ar: "يُبدي / يصرّح بـ", pos: "Verb", base: "äußern" },
+            "sollte": { en: "should", ar: "ينبغي أن", pos: "Modalverb (Konjunktiv II)", base: "sollen" },
+            "aufrichtigkeit": { en: "sincerity, candor", ar: "الصراحة / الإخلاص", pos: "Nomen (f.)", base: "die Aufrichtigkeit" },
+            "respekt": { en: "respect", ar: "الاحترام", pos: "Nomen (m.)", base: "der Respekt" },
+            "empathie": { en: "empathy", ar: "التعاطف / التفهم الوجداني", pos: "Nomen (f.)", base: "die Empathie" },
+            "verbunden": { en: "connected, combined", ar: "مقترنة / مرتبطة بـ", pos: "Partizip II", base: "verbinden" },
+            "ein": { en: "a, an", ar: "أداة تنكير", pos: "Artikel", base: "ein" },
+            "freund": { en: "friend", ar: "صديق", pos: "Nomen (m.)", base: "der Freund" },
+            "einen": { en: "a, an (accusative masculine)", ar: "أداة تنكير", pos: "Artikel", base: "ein" },
+            "fehler": { en: "mistake, error", ar: "خطأً", pos: "Nomen (m.)", base: "der Fehler" },
+            "macht": { en: "makes", pos: "Verb", ar: "يرتكب / يفعل", base: "machen" },
+            "ehrliche": { en: "honest", ar: "صادقة / صريحة", pos: "Adjektiv", base: "ehrlich" },
+            "rückmeldung": { en: "feedback, response", ar: "ملاحظة / تغذية راجعة", pos: "Nomen (f.)", base: "die Rückmeldung" },
+            "hilfreich": { en: "helpful", ar: "مفيدة", pos: "Adjektiv", base: "hilfreich" },
+            "solange": { en: "as long as", ar: "طالما / ما دامت", pos: "Konjunktion", base: "solange" },
+            "sie": { en: "she, it, they", ar: "هي (الملاحظة)", pos: "Personalpronomen", base: "sie" },
+            "verletzen": { en: "hurt, offend", ar: "تجرح / تؤذي", pos: "Verb", base: "verletzen" },
+            "oder": { en: "or", ar: "أو", pos: "Konjunktion", base: "oder" },
+            "erniedrigen": { en: "humiliate, degrade", ar: "تُهين / تُذلّ", pos: "Verb", base: "erniedrigen" },
+            "soll": { en: "is meant to, should", ar: "يُقصد بها / ينبغي", pos: "Modalverb", base: "sollen" },
+
+            // Paragraph 3
+            "ebenso": { en: "equally, just as", ar: "بالقدر نفسه / كذلك", pos: "Adverb", base: "ebenso" },
+            "gegenseitiges": { en: "mutual, reciprocal", ar: "المتبادلة", pos: "Adjektiv", base: "gegenseitig" },
+            "vertrauen": { en: "trust", ar: "الثقة", pos: "Nomen (n.)", base: "das Vertrauen" },
+            "langfristig": { en: "long-term, in the long run", ar: "على المدى الطويل", pos: "Adjektiv / Adverb", base: "langfristig" },
+            "bestehen": { en: "exist, endure, last", ar: "تستمر / تدوم", pos: "Verb", base: "bestehen" },
+            "beide": { en: "both", ar: "كلا / كليهما", pos: "Indefinitpronomen", base: "beide" },
+            "seiten": { en: "sides, parties", ar: "الطرفين", pos: "Nomen (f., Pl.)", base: "die Seite" },
+            "grenzen": { en: "boundaries, limits", ar: "حدود", pos: "Nomen (f., Pl.)", base: "die Grenze" },
+            "des": { en: "of the (genitive)", ar: "الـ (مضاف إليه)", pos: "Artikel", base: "der / das" },
+            "anderen": { en: "of the other", ar: "الآخر", pos: "Pronomen / Adjektiv", base: "anderer" },
+            "akzeptieren": { en: "accept", ar: "يقبلان / يحترمان", pos: "Verb", base: "akzeptieren" },
+            "persönliche": { en: "personal", ar: "الشخصية", pos: "Adjektiv", base: "persönlich" },
+            "dinge": { en: "things, matters", ar: "الأمور / الأشياء", pos: "Nomen (n., Pl.)", base: "das Ding" },
+            "vertraulich": { en: "confidentially, in confidence", ar: "بسرّية", pos: "Adjektiv / Adverb", base: "vertraulich" },
+            "behandeln": { en: "treat, handle", ar: "يعاملان / يتعاملان مع", pos: "Verb", base: "behandeln" },
+            "natürlich": { en: "naturally, of course", ar: "بالطبع / طبيعياً", pos: "Adverb / Adjektiv", base: "natürlich" },
+            "verändern": { en: "change (sich verändern)", ar: "يتغيّر", pos: "Verb", base: "verändern" },
+            "menschen": { en: "people, human beings", ar: "الناس / البشر", pos: "Nomen (m., Pl.)", base: "der Mensch" },
+            "manchmal": { en: "sometimes", ar: "أحياناً", pos: "Adverb", base: "manchmal" },
+            "entwickeln": { en: "develop (sich entwickeln)", ar: "تتطوّر / تتجه", pos: "Verb", base: "entwickeln" },
+            "ihre": { en: "their", ar: "ـهم (مسارات حياتهم)", pos: "Possessivartikel", base: "ihr" },
+            "lebenswege": { en: "life paths", ar: "مسارات الحياة", pos: "Nomen (m., Pl.)", base: "der Lebensweg" },
+            "unterschiedliche": { en: "different, diverse", ar: "مختلفة", pos: "Adjektiv", base: "unterschiedlich" },
+            "richtungen": { en: "directions", ar: "اتجاهات", pos: "Nomen (f., Pl.)", base: "die Richtung" },
+            "das": { en: "that, this, the", ar: "هذا / ذلك / الـ", pos: "Demonstrativpronomen / Artikel", base: "das" },
+            "automatisch": { en: "automatically", ar: "تلقائياً", pos: "Adjektiv / Adverb", base: "automatisch" },
+            "ende": { en: "end", ar: "نهاية", pos: "Nomen (n.)", base: "das Ende" },
+            "bedeuten": { en: "mean, signify", ar: "يعني", pos: "Verb", base: "bedeuten" },
+            "entscheidend": { en: "crucial, decisive", ar: "الحاسم / المهم جداً", pos: "Adjektiv", base: "entscheidend" },
+            "ob": { en: "whether, if", ar: "ما إذا / هل", pos: "Konjunktion", base: "ob" },
+            "bereit": { en: "ready, willing", ar: "مستعدّان", pos: "Adjektiv", base: "bereit" },
+            "miteinander": { en: "with each other", ar: "مع بعضهما البعض", pos: "Adverb", base: "miteinander" },
+            "reden": { en: "talk, speak", ar: "التحدث / الكلام", pos: "Verb", base: "reden" },
+            "verständnis": { en: "understanding, sympathy", ar: "التفاهم / التفهّم", pos: "Nomen (n.)", base: "das Verständnis" },
+            "füreinander": { en: "for each other", ar: "تجاه بعضهما البعض", pos: "Pronominaladverb", base: "füreinander" },
+            "aufzubringen": { en: "to muster, show (Verständnis aufbringen)", ar: "إظهار / إبداء (التفاهم)", pos: "Verb (Infinitiv mit zu)", base: "aufbringen" },
+            "wahre": { en: "true, genuine", ar: "الحقيقي", pos: "Adjektiv", base: "wahr" },
+            "nähe": { en: "closeness, intimacy", ar: "القُرب / الأُلفة", pos: "Nomen (f.)", base: "die Nähe" },
+            "entsteht": { en: "arises, develops, emerges", ar: "ينشأ / يتكوّن", pos: "Verb", base: "entstehen" },
+            "schließlich": { en: "after all, ultimately, finally", ar: "في نهاية المطاف / أخيراً", pos: "Adverb", base: "schließlich" },
+            "durch": { en: "through, by", ar: "من خلال / بـ", pos: "Präposition", base: "durch" },
+            "ständige": { en: "constant, permanent", ar: "الدائم / المستمر", pos: "Adjektiv", base: "ständig" },
+            "übereinstimmung": { en: "agreement, accord", ar: "التوافق / الاتفاق", pos: "Nomen (f.)", base: "die Übereinstimmung" },
+            "möglichkeit": { en: "opportunity, possibility", ar: "إمكانية / فرصة", pos: "Nomen (f.)", base: "die Möglichkeit" },
+            "ehrlich": { en: "honestly, honest", ar: "بصدق", pos: "Adjektiv / Adverb", base: "ehrlich" },
+            "selbst": { en: "oneself (man selbst sein = be oneself)", ar: "نفسه (على طبيعته)", pos: "Fokuspartikel", base: "selbst" }
+        };
+
+        // =========================================================================
+        // 3. 6 B1/B2 COMPREHENSION QUESTIONS (4 OPTIONS EACH, COVERING ALL 3 PARAGRAPHS)
+        // =========================================================================
+        const QUIZ_QUESTIONS = [
+            {
+                id: 1,
+                question: "1. Wodurch zeichnen sich gute Freunde laut dem ersten Absatz aus?",
+                hintEn: "What characterizes good friends according to the first paragraph?",
+                hintAr: "بماذا يتميّز الأصدقاء الجيدون وفقاً للفقرة الأولى؟",
+                options: [
+                    "Sie melden sich nur dann, wenn alles im Leben problemlos läuft.",
+                    "Sie bleiben auch in schwierigen Situationen an unserer Seite und teilen Freude wie Sorgen.",
+                    "Sie vermeiden Gespräche über persönliche Sorgen im Alltag.",
+                    "Sie ersetzen vollständig die eigene Familie."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Richtig! Im ersten Absatz steht, dass gute Freunde nicht nur da sind, wenn alles problemlos läuft, sondern auch in schwierigen Situationen an unserer Seite bleiben und wir mit ihnen Freude teilen und über Sorgen sprechen können."
+            },
+            {
+                id: 2,
+                question: "2. Welchen Vorteil hat Ehrlichkeit in einer Freundschaft laut dem zweiten Absatz?",
+                hintEn: "What advantage does honesty have in a friendship according to the second paragraph?",
+                hintAr: "ما الفائدة التي يحققها الصدق في الصداقة وفقاً للفقرة الثانية؟",
+                options: [
+                    "Man kann jede Meinung ohne Rücksicht auf Gefühle äußern.",
+                    "Man muss keine Rolle spielen und kann sich so zeigen, wie man wirklich ist.",
+                    "Man vermeidet dadurch jede Form von Kritik.",
+                    "Man braucht keinen Respekt mehr voreinander zu haben."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Genau! Im zweiten Absatz heißt es: „Wer seine Gedanken und Gefühle offen ausdrücken kann, muss keine Rolle spielen und kann sich so zeigen, wie er wirklich ist.“"
+            },
+            {
+                id: 3,
+                question: "3. Womit sollte Aufrichtigkeit laut dem zweiten Absatz verbunden sein?",
+                hintEn: "What should sincerity be combined with according to the second paragraph?",
+                hintAr: "بماذا ينبغي أن تقترن الصراحة وفقاً للفقرة الثانية؟",
+                options: [
+                    "Mit ungefilterter Kritik und Strenge.",
+                    "Mit Respekt und Empathie.",
+                    "Mit ständiger Zustimmung zu allem.",
+                    "Mit Zurückhaltung bei jedem Fehler."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Korrekt! Der Text betont, dass man nicht jede Meinung ungefiltert äußern sollte, sondern Aufrichtigkeit mit Respekt und Empathie verbunden sein sollte."
+            },
+            {
+                id: 4,
+                question: "4. Wann ist eine ehrliche Rückmeldung bei einem Fehler hilfreich (2. Absatz)?",
+                hintEn: "When is honest feedback helpful when a friend makes a mistake (paragraph 2)?",
+                hintAr: "متى تكون الملاحظة الصادقة مفيدة عند ارتكاب صديق لخطأ (الفقرة الثانية)؟",
+                options: [
+                    "Wenn sie vor anderen Menschen ausgesprochen wird.",
+                    "Solange sie nicht verletzen oder erniedrigen soll.",
+                    "Nur wenn der Freund danach fragt.",
+                    "Wenn sie möglichst hart formuliert ist."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Richtig! Im letzten Satz des zweiten Absatzes steht: „Wenn ein Freund einen Fehler macht, kann eine ehrliche Rückmeldung hilfreich sein, solange sie nicht verletzen oder erniedrigen soll.“"
+            },
+            {
+                id: 5,
+                question: "5. Was ist laut dem dritten Absatz notwendig, damit eine Freundschaft langfristig bestehen kann?",
+                hintEn: "What is necessary according to the third paragraph for a friendship to last long-term?",
+                hintAr: "ما الضروري وفقاً للفقرة الثالثة لكي تستمر الصداقة على المدى الطويل؟",
+                options: [
+                    "Dass beide Freunde immer denselben Lebensweg gehen.",
+                    "Dass beide Seiten die Grenzen des anderen akzeptieren und persönliche Dinge vertraulich behandeln.",
+                    "Dass sich keiner der beiden Freunde im Laufe der Zeit verändert.",
+                    "Dass man niemals über unterschiedliche Meinungen spricht."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Stimmt! Eine Freundschaft kann nur langfristig bestehen, wenn beide Seiten gegenseitiges Vertrauen haben, die Grenzen des anderen akzeptieren und persönliche Dinge vertraulich behandeln."
+            },
+            {
+                id: 6,
+                question: "6. Wodurch entsteht laut dem Schlusssatz wahre Nähe in einer Freundschaft?",
+                hintEn: "According to the final sentence, what creates true closeness in a friendship?",
+                hintAr: "بماذا ينشأ القُرب الحقيقي في الصداقة وفقاً للجملة الأخيرة؟",
+                options: [
+                    "Durch ständige Übereinstimmung in allen Fragen.",
+                    "Durch Respekt, Vertrauen und die Möglichkeit, ehrlich man selbst zu sein.",
+                    "Durch gemeinsame Hobbys und tägliche Treffen.",
+                    "Dadurch, dass man Konflikte komplett verschweigt."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Perfekt! Der Schlusssatz lautet: „Wahre Nähe entsteht schließlich nicht durch ständige Übereinstimmung, sondern durch Respekt, Vertrauen und die Möglichkeit, ehrlich man selbst zu sein.“"
+            }
+        ];
+
+        // =========================================================================
+        // 4. INTERACTIVE RENDERING & WORD LOOKUP STATE
+        // =========================================================================
+        let activeWordEl = null;
+        let currentSpokenWord = "";
+        let userAnswers = {};
+        let showHints = false;
+
+        const FONT_CLASSES = ["text-base sm:text-lg", "text-lg sm:text-[1.18rem]", "text-xl sm:text-2xl"];
+        let fontIndex = 1;
+
+        function createInteractiveTextHTML(text) {
+            const tokens = text.split(/(\s+)/);
+            return tokens.map(token => {
+                if (/^\s+$/.test(token)) return token;
+                const match = token.match(/^([^\wäöüÄÖÜß]*)([\wäöüÄÖÜß-]+)([^\wäöüÄÖÜß]*)$/);
+                if (!match) return `<span>${token}</span>`;
+                const [, leadingPunct, coreWord, trailingPunct] = match;
+                const lookupKey = coreWord.toLowerCase();
+                const safeWordAttr = coreWord.replace(/"/g, '&quot;');
+                return `${leadingPunct}<span class="word-token" data-word="${safeWordAttr}" data-key="${lookupKey}" onclick="handleWordClick(this)">${coreWord}</span>${trailingPunct}`;
+            }).join('');
+        }
+
+        function renderArticle() {
+            document.getElementById('articleTitle').innerHTML = createInteractiveTextHTML(ARTICLE_DATA.title);
+            document.getElementById('articleParagraphs').innerHTML = ARTICLE_DATA.paragraphs
+                .map(p => `<p>${createInteractiveTextHTML(p)}</p>`)
+                .join('');
+        }
+
+        function handleWordClick(el) {
+            if (activeWordEl) {
+                activeWordEl.classList.remove('active-word');
+            }
+            activeWordEl = el;
+            el.classList.add('active-word');
+
+            const surfaceWord = el.getAttribute('data-word');
+            const key = el.getAttribute('data-key');
+            currentSpokenWord = surfaceWord;
+
+            const entry = DICTIONARY[key] || {
+                en: "Translation unavailable",
+                ar: "الترجمة غير متوفرة",
+                pos: "Wort",
+                base: surfaceWord
+            };
+
+            document.getElementById('bannerGermanWord').textContent = surfaceWord;
+            document.getElementById('bannerPos').textContent = entry.pos;
+            document.getElementById('bannerBase').textContent =
+                entry.base && entry.base.toLowerCase() !== surfaceWord.toLowerCase()
+                    ? `(${entry.base})`
+                    : '';
+            document.getElementById('bannerEn').textContent = entry.en;
+            document.getElementById('bannerAr').textContent = entry.ar;
+
+            document.getElementById('bannerIdleState').classList.add('hidden');
+            const activeState = document.getElementById('bannerActiveState');
+            activeState.classList.remove('hidden');
+            activeState.classList.remove('animate-banner');
+            void activeState.offsetWidth;
+            activeState.classList.add('animate-banner');
+
+            document.getElementById('bannerClearBtn').classList.remove('hidden');
+        }
+
+        function clearWordSelection() {
+            if (activeWordEl) {
+                activeWordEl.classList.remove('active-word');
+                activeWordEl = null;
+            }
+            currentSpokenWord = "";
+            document.getElementById('bannerActiveState').classList.add('hidden');
+            document.getElementById('bannerClearBtn').classList.add('hidden');
+            document.getElementById('bannerIdleState').classList.remove('hidden');
+        }
+
+        function speakCurrentWord() {
+            if (!currentSpokenWord || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(currentSpokenWord);
+            utterance.lang = 'de-DE';
+            utterance.rate = 0.92;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // =========================================================================
+        // 5. QUIZ RENDERING & INTERACTION
+        // =========================================================================
+        function renderQuiz() {
+            const container = document.getElementById('questionsList');
+            document.getElementById('totalQuestionsDisplay').textContent = QUIZ_QUESTIONS.length;
+
+            container.innerHTML = QUIZ_QUESTIONS.map(q => {
+                const answeredIdx = userAnswers[q.id];
+                const isAnswered = answeredIdx !== undefined;
+
+                return `
+                    <div class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-5 sm:p-6 space-y-4">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
+                                ${q.question}
+                            </h3>
+                            <div class="quiz-hint ${showHints ? '' : 'hidden'} mt-2.5 space-y-1 text-xs bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                                <p class="text-slate-600 dark:text-slate-300"><strong class="text-amber-600 dark:text-amber-400">EN:</strong> ${q.hintEn}</p>
+                                <p class="text-slate-800 dark:text-amber-200 font-arabic text-base" dir="rtl"><strong class="font-sans text-xs text-amber-600 dark:text-amber-400">AR:</strong> ${q.hintAr}</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            ${q.options.map((opt, optIdx) => {
+                                let btnStyle = "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-amber-400 dark:hover:border-amber-500 text-slate-800 dark:text-slate-200";
+                                let badge = `<span class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs font-bold flex items-center justify-center flex-shrink-0">${String.fromCharCode(65 + optIdx)}</span>`;
+
+                                if (isAnswered) {
+                                    if (optIdx === q.correctIndex) {
+                                        btnStyle = "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-950 dark:text-emerald-100 ring-1 ring-emerald-500";
+                                        badge = `<span class="w-6 h-6 rounded-lg bg-emerald-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">✓</span>`;
+                                    } else if (optIdx === answeredIdx) {
+                                        btnStyle = "bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-950 dark:text-rose-100 ring-1 ring-rose-500";
+                                        badge = `<span class="w-6 h-6 rounded-lg bg-rose-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">✕</span>`;
+                                    } else {
+                                        btnStyle = "bg-white/50 dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800 text-slate-400 dark:text-slate-500 opacity-70";
+                                    }
+                                }
+
+                                return `
+                                    <button type="button" onclick="selectAnswer(${q.id}, ${optIdx})"
+                                        ${isAnswered ? 'disabled' : ''}
+                                        class="w-full text-left p-3.5 sm:p-4 rounded-xl border transition flex items-start gap-3 text-sm sm:text-base ${btnStyle}">
+                                        ${badge}
+                                        <span class="leading-snug">${opt}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${isAnswered ? `
+                            <div class="p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed ${
+                                answeredIdx === q.correctIndex
+                                    ? 'bg-emerald-500/10 text-emerald-900 dark:text-emerald-200 border border-emerald-500/25'
+                                    : 'bg-amber-500/10 text-amber-950 dark:text-amber-200 border border-amber-500/25'
+                            }">
+                                ${q.explanation}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            updateScoreUI();
+        }
+
+        function selectAnswer(questionId, optionIndex) {
+            if (userAnswers[questionId] !== undefined) return;
+            userAnswers[questionId] = optionIndex;
+            renderQuiz();
+        }
+
+        function updateScoreUI() {
+            let score = 0;
+            QUIZ_QUESTIONS.forEach(q => {
+                if (userAnswers[q.id] === q.correctIndex) score++;
+            });
+            document.getElementById('scoreDisplay').textContent = score;
+
+            const answeredCount = Object.keys(userAnswers).length;
+            const summaryBox = document.getElementById('quizSummaryBox');
+            if (answeredCount === QUIZ_QUESTIONS.length) {
+                summaryBox.classList.remove('hidden');
+                const headline = document.getElementById('summaryHeadline');
+                const subtext = document.getElementById('summarySubtext');
+
+                if (score === QUIZ_QUESTIONS.length) {
+                    headline.textContent = `Ausgezeichnet! ${score} von ${QUIZ_QUESTIONS.length} Richtig!`;
+                    subtext.textContent = "Sie haben alle Fragen zum Text fehlerfrei beantwortet.";
+                } else if (score >= 4) {
+                    headline.textContent = `Gut gemacht! ${score} von ${QUIZ_QUESTIONS.length} Richtig.`;
+                    subtext.textContent = "Sie haben die Hauptaussagen des Textes sehr gut verstanden.";
+                } else {
+                    headline.textContent = `Abgeschlossen: ${score} von ${QUIZ_QUESTIONS.length} Richtig.`;
+                    subtext.textContent = "Lesen Sie den Text noch einmal in Ruhe durch und klicken Sie unbekannte Wörter an.";
+                }
+            } else {
+                summaryBox.classList.add('hidden');
+            }
+        }
+
+        function resetQuiz() {
+            userAnswers = {};
+            renderQuiz();
+        }
+
+        function toggleQuestionHints() {
+            showHints = !showHints;
+            document.getElementById('hintToggleText').textContent = showHints
+                ? 'Hinweise ausblenden'
+                : 'Hinweise EN/AR';
+            document.querySelectorAll('.quiz-hint').forEach(el => {
+                el.classList.toggle('hidden', !showHints);
+            });
+        }
+
+        // =========================================================================
+        // 6. FONT SIZE & DARK MODE UTILITIES
+        // =========================================================================
+        function changeFontSize(delta) {
+            const container = document.getElementById('readingContainer');
+            FONT_CLASSES[fontIndex].split(' ').forEach(cls => container.classList.remove(cls));
+            fontIndex = Math.max(0, Math.min(FONT_CLASSES.length - 1, fontIndex + delta));
+            FONT_CLASSES[fontIndex].split(' ').forEach(cls => container.classList.add(cls));
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderArticle();
+            renderQuiz();
+        });
+    </script>
+</body>
+</html>

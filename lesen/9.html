@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="de" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leseverstehen & Wortschatz: Harry Potter – vom Zugabteil zum Welterfolg</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Playfair Display & Amiri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        serif: ['Playfair Display', 'Georgia', 'serif'],
+                        arabic: ['Amiri', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Interactive clickable word styling */
+        .word-token {
+            cursor: pointer;
+            border-radius: 0.35rem;
+            padding: 0.06rem 0.22rem;
+            margin: 0 -0.04rem;
+            transition: all 0.15s ease;
+            display: inline-block;
+            line-height: 1.75;
+            border-bottom: 1.5px dotted rgba(148, 163, 184, 0.55);
+        }
+        .word-token:hover {
+            background-color: rgba(245, 158, 11, 0.16);
+            border-bottom-color: #d97706;
+        }
+        .dark .word-token:hover {
+            background-color: rgba(251, 191, 36, 0.2);
+            border-bottom-color: #fbbf24;
+        }
+        .word-token.active-word {
+            background-color: #f59e0b;
+            color: #ffffff !important;
+            border-bottom-color: transparent;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+            transform: translateY(-1px);
+        }
+        .dark .word-token.active-word {
+            background-color: #d97706;
+            color: #ffffff !important;
+        }
+        @keyframes bannerFadeIn {
+            0% { opacity: 0.35; transform: translateY(3px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-banner {
+            animation: bannerFadeIn 0.18s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-[#F8FAFC] text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-amber-200 dark:selection:bg-amber-900">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+            <!-- Left: DE Amber Badge & Title/Subtitle -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-[#FEF3C7] dark:bg-amber-500/20 text-[#D97706] dark:text-amber-400 border border-[#FDE68A] dark:border-amber-500/30 flex items-center justify-center font-extrabold text-sm sm:text-base flex-shrink-0 shadow-2xs">
+                    DE
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white leading-tight truncate">
+                        Leseverstehen & Wortschatz
+                    </h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                        Niveau B1 / B2 • Deutsch – Englisch – العربية
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right: Font Size Controls (A-, A+) + Theme Toggle -->
+            <div class="flex items-center gap-2.5 flex-shrink-0">
+                <div class="flex items-center bg-slate-50 dark:bg-slate-800 rounded-xl p-1 border border-slate-200/90 dark:border-slate-700">
+                    <button type="button" onclick="changeFontSize(-1)" title="Schrift verkleinern" class="px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-200 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
+                        A-
+                    </button>
+                    <button type="button" onclick="changeFontSize(1)" title="Schrift vergrößern" class="px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-200 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
+                        A+
+                    </button>
+                </div>
+
+                <button type="button" id="themeToggle" onclick="toggleTheme()" class="w-9 h-9 rounded-full bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 flex items-center justify-center transition" aria-label="Farbschema wechseln">
+                    <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8 pb-20">
+
+        <!-- Sticky Warm-Cream Translation Banner (#FEF9EC) -->
+        <div id="translationBanner" class="sticky top-3 z-30 bg-[#FEF9EC]/95 dark:bg-slate-900/95 backdrop-blur-md border border-[#FDE68A] dark:border-amber-700/60 rounded-2xl p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm transition-all">
+            
+            <div class="flex items-start sm:items-center gap-4 flex-1 min-w-0">
+                <!-- Amber Cursor/Hand Icon Badge -->
+                <div class="w-10 h-10 rounded-xl bg-[#F59E0B] text-white flex items-center justify-center flex-shrink-0 shadow-2xs">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/></svg>
+                </div>
+
+                <!-- Default Idle Prompt -->
+                <div id="bannerIdleState" class="min-w-0">
+                    <p class="text-sm sm:text-[15px] font-semibold text-slate-900 dark:text-amber-100 leading-snug">
+                        Click on any German word to see its English and Arabic translation
+                    </p>
+                    <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 mt-0.5 font-arabic" dir="rtl">
+                        انقر على أي كلمة ألمانية لعرض ترجمتها باللغتين الإنجليزية والعربية
+                    </p>
+                </div>
+
+                <!-- Active Word Translation State -->
+                <div id="bannerActiveState" class="hidden flex-1 min-w-0 animate-banner">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="bannerGermanWord" class="text-base sm:text-lg font-extrabold text-slate-950 dark:text-white"></span>
+                        <span id="bannerPos" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-200/80 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200"></span>
+                        <span id="bannerBase" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+                        <button type="button" onclick="speakCurrentWord()" title="Aussprache anhören (de-DE)" class="ml-0.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-200/70 hover:bg-amber-500 hover:text-white dark:bg-slate-800 dark:hover:bg-amber-500 text-amber-900 dark:text-amber-300 text-xs font-semibold transition" aria-label="Wort vorlesen">
+                            <span>🔊 Anhören</span>
+                        </button>
+                    </div>
+                    <div class="mt-1 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3.5 text-sm">
+                        <span class="font-semibold text-slate-800 dark:text-slate-100">
+                            <span class="text-[11px] font-extrabold uppercase text-amber-700 dark:text-amber-400 mr-1">EN:</span>
+                            <span id="bannerEn"></span>
+                        </span>
+                        <span class="hidden sm:inline text-amber-300 dark:text-slate-700">|</span>
+                        <span class="font-bold text-slate-950 dark:text-amber-100 font-arabic text-lg sm:text-xl" dir="rtl">
+                            <span class="text-[11px] font-sans font-extrabold uppercase text-amber-700 dark:text-amber-400 ml-1">AR:</span>
+                            <span id="bannerAr"></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Controls: Clear Button (when active) + "Zu den Fragen ↓" Button -->
+            <div class="flex items-center gap-2 self-end sm:self-center flex-shrink-0">
+                <button type="button" id="bannerClearBtn" onclick="clearWordSelection()" title="Auswahl zurücksetzen" class="hidden w-9 h-9 rounded-xl bg-white/90 dark:bg-slate-800 text-slate-500 hover:text-rose-600 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 flex items-center justify-center text-sm font-bold transition" aria-label="Auswahl schließen">
+                    ✕
+                </button>
+                <a href="#quiz-section" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold border border-slate-200/90 dark:border-slate-700 hover:border-amber-400 transition shadow-2xs">
+                    <span>Zu den Fragen ↓</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Reading Card -->
+        <article class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/90 dark:border-slate-800 overflow-hidden">
+            <!-- Dark Navy Header Bar (#0F172A) -->
+            <div class="bg-[#0F172A] text-white px-6 sm:px-10 py-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider">
+                    <span class="px-3.5 py-1 rounded-full bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/40">
+                        LITERATUR & KULTUR
+                    </span>
+                    <span class="text-slate-500">•</span>
+                    <span class="text-slate-300 tracking-widest">LESETEXT</span>
+                </div>
+
+                <!-- Literature & Magic Decorative Badges -->
+                <div class="flex items-center gap-2 select-none">
+                    <span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-base text-amber-300" title="Zugreise & Idee">🚂</span>
+                    <span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-base text-amber-300" title="Zauberei & Magie">🪄</span>
+                    <span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-base text-amber-300" title="Bücher & Literatur">📚</span>
+                </div>
+            </div>
+
+            <!-- Reading Text Content -->
+            <div id="readingContainer" class="p-6 sm:p-10 md:p-12 space-y-6 text-lg sm:text-[1.18rem] text-slate-800 dark:text-slate-200 transition-all">
+                <!-- Large Serif Headline with Clickable Words -->
+                <h2 id="articleTitle" class="font-serif text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white leading-snug pb-5 border-b border-slate-200/80 dark:border-slate-800"></h2>
+                
+                <!-- 5 Clickable Paragraphs -->
+                <div id="articleParagraphs" class="space-y-5 leading-relaxed"></div>
+
+                <div class="pt-2 text-xs font-medium text-slate-400 dark:text-slate-500">
+                    @deinWort
+                </div>
+            </div>
+        </article>
+
+        <!-- Reading Comprehension Quiz Section ("Verständnisfragen", id="quiz-section") -->
+        <section id="quiz-section" class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/90 dark:border-slate-800 p-6 sm:p-10 space-y-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">B1 / B2 Übung</span>
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-0.5">Verständnisfragen</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                        Wählen Sie für jede Frage die passende Antwort auf Grundlage des Textes aus.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Score Counter -->
+                    <div class="px-4 py-2 rounded-xl bg-[#FEF9EC] dark:bg-amber-950/40 border border-[#FDE68A] dark:border-amber-800/60 text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-300">
+                        <span id="scoreDisplay">0</span> / <span id="totalQuestionsDisplay">6</span> Richtig
+                    </div>
+
+                    <!-- Toggle English/Arabic Question Hints -->
+                    <button type="button" onclick="toggleQuestionHints()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-amber-400 transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+                        <span id="hintToggleText">Hinweise EN/AR</span>
+                    </button>
+
+                    <!-- Reset Quiz Button -->
+                    <button type="button" onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-rose-400 hover:text-rose-600 transition">
+                        Quiz zurücksetzen
+                    </button>
+                </div>
+            </div>
+
+            <!-- 6 Multiple-Choice Questions Container -->
+            <div id="questionsList" class="space-y-6"></div>
+
+            <!-- Completion Summary Banner -->
+            <div id="quizSummaryBox" class="hidden rounded-2xl bg-[#FEF9EC] dark:bg-slate-800/80 border border-[#FDE68A] dark:border-amber-700/50 p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <h3 id="summaryHeadline" class="text-lg font-bold text-slate-900 dark:text-white">Ergebnis</h3>
+                    <p id="summarySubtext" class="text-sm text-slate-600 dark:text-slate-300 mt-1"></p>
+                </div>
+                <button type="button" onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 font-semibold text-sm hover:opacity-90 transition shadow-2xs flex-shrink-0">
+                    Quiz zurücksetzen
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. EXACT GERMAN READING TEXT (VERBATIM FROM IMAGE)
+        // =========================================================================
+        const ARTICLE_DATA = {
+            title: "Harry Potter – vom Zugabteil zum Welterfolg",
+            paragraphs: [
+                "Die Geschichte von Harry Potter begann nicht in einem Schloss, sondern in einem verspäteten Zug. 1990 reiste J. K. Rowling von Manchester nach London, als ihr die Idee eines Jungen kam, der nicht wusste, dass er ein Zauberer war und eine Schule für Magie besuchen sollte. Dabei entstand auch Hogwarts.",
+                "In den folgenden fünf Jahren entwickelte Rowling den Aufbau der Reihe. Sie plante sieben Bände, schrieb überwiegend mit der Hand und sammelte Notizen auf Papierstücken. Dadurch existierten Figuren, Regeln und spätere Ereignisse vor ihrer Veröffentlichung.",
+                "Am 26. Juni 1997 erschien „Harry Potter and the Philosopher's Stone“ beim Verlag Bloomsbury. Die erste gebundene Auflage umfasste lediglich 500 Exemplare. Schon 1998 veröffentlichte Scholastic das Buch in den USA unter dem Titel „Harry Potter and the Sorcerer's Stone“ mit einer Startauflage von 50.000 Exemplaren.",
+                "Die siebenbändige Reihe wurde 2007 mit „Harry Potter and the Deathly Hallows“ abgeschlossen. Nach Angaben des Verlags Scholastic wurden weltweit mehr als 600 Millionen Bücher verkauft; die Geschichten erschienen in 85 Sprachen. Außerdem entstanden acht Kinofilme.",
+                "Aus einem spontanen Einfall entwickelte sich somit über siebzehn Jahre ein sorgfältig geplantes literarisches Universum, das die moderne Kinder- und Jugendliteratur nachhaltig geprägt hat."
+            ]
+        };
+
+        // =========================================================================
+        // 2. COMPLETE WORD-BY-WORD DICTIONARY (100% COVERAGE OF EVERY TOKEN)
+        // =========================================================================
+        const DICTIONARY = {
+            // Title
+            "harry": { en: "Harry (Harry Potter, main character)", ar: "هاري (بطل القصة هاري بوتر)", pos: "Eigenname", base: "Harry Potter" },
+            "potter": { en: "Potter (Harry Potter)", ar: "بوتر (هاري بوتر)", pos: "Eigenname", base: "Harry Potter" },
+            "vom": { en: "from the (von + dem)", ar: "من الـ", pos: "Präposition + Artikel", base: "von dem" },
+            "zugabteil": { en: "train compartment", ar: "مقصورة القطار", pos: "Nomen (n.)", base: "das Zugabteil" },
+            "zum": { en: "to the (zu + dem)", ar: "إلى الـ", pos: "Präposition + Artikel", base: "zu dem" },
+            "welterfolg": { en: "worldwide success, global hit", ar: "نجاح عالمي", pos: "Nomen (m.)", base: "der Welterfolg" },
+
+            // Paragraph 1
+            "die": { en: "the / which / that", ar: "الـ / التي", pos: "Artikel / Relativpronomen", base: "der / die / das" },
+            "geschichte": { en: "story, history", ar: "قصة / تاريخ", pos: "Nomen (f.)", base: "die Geschichte" },
+            "von": { en: "of, from", ar: "من / عن / لـ", pos: "Präposition", base: "von" },
+            "begann": { en: "began, started", ar: "بدأت", pos: "Verb (Präteritum)", base: "beginnen" },
+            "nicht": { en: "not", ar: "ليس / لا", pos: "Negationspartikel", base: "nicht" },
+            "in": { en: "in", ar: "في", pos: "Präposition", base: "in" },
+            "einem": { en: "a, an (dative masc./neut.)", ar: "أداة تنكير", pos: "Artikel", base: "ein" },
+            "schloss": { en: "castle", ar: "قلعة / قصر", pos: "Nomen (n.)", base: "das Schloss" },
+            "sondern": { en: "but rather (nicht ..., sondern = not ..., but)", ar: "بل", pos: "Konjunktion", base: "sondern" },
+            "verspäteten": { en: "delayed, late", ar: "متأخر", pos: "Partizip II / Adjektiv", base: "verspätet" },
+            "zug": { en: "train", ar: "قطار", pos: "Nomen (m.)", base: "der Zug" },
+            "1990": { en: "1990 (year)", ar: "عام ١٩٩٠", pos: "Jahreszahl", base: "1990" },
+            "reiste": { en: "traveled", ar: "سافرت", pos: "Verb (Präteritum)", base: "reisen" },
+            "j.": { en: "J. (Joanne — J. K. Rowling)", ar: "ج. (جوان رولينغ)", pos: "Abkürzung (Vorname)", base: "Joanne (J. K. Rowling)" },
+            "k.": { en: "K. (Kathleen — J. K. Rowling)", ar: "ك. (كاثلين رولينغ)", pos: "Abkürzung (Zwischenname)", base: "Kathleen (J. K. Rowling)" },
+            "rowling": { en: "Rowling (author J. K. Rowling)", ar: "رولينغ (المؤلفة ج. ك. رولينغ)", pos: "Eigenname (Autorin)", base: "J. K. Rowling" },
+            "manchester": { en: "Manchester (English city)", ar: "مانشستر (مدينة بريطانية)", pos: "Eigenname (Stadt)", base: "Manchester" },
+            "nach": { en: "to (cities/countries)", ar: "إلى", pos: "Präposition", base: "nach" },
+            "london": { en: "London (capital of the UK)", ar: "لندن (عاصمة بريطانيا)", pos: "Eigenname (Stadt)", base: "London" },
+            "als": { en: "when, as", ar: "عندما / حين", pos: "Konjunktion", base: "als" },
+            "ihr": { en: "to her (dative feminine)", ar: "لها / خطرت لها", pos: "Personalpronomen", base: "sie / ihr" },
+            "idee": { en: "idea", ar: "فكرة", pos: "Nomen (f.)", base: "die Idee" },
+            "eines": { en: "of a (genitive masc./neut.)", ar: "أداة تنكير (مضاف إليه)", pos: "Artikel", base: "ein" },
+            "jungen": { en: "of a boy (genitive)", ar: "فتى / صبي", pos: "Nomen (m., Genitiv)", base: "der Junge" },
+            "kam": { en: "came (die Idee kam = had the idea)", ar: "خطرت / جاءت", pos: "Verb (Präteritum)", base: "kommen" },
+            "der": { en: "who (relative pronoun) / the", ar: "الذي / الـ", pos: "Relativpronomen / Artikel", base: "der / die / das" },
+            "wusste": { en: "knew", ar: "يعلم / يعرف", pos: "Verb (Präteritum)", base: "wissen" },
+            "dass": { en: "that", ar: "أنّ", pos: "Konjunktion", base: "dass" },
+            "er": { en: "he", ar: "هو", pos: "Personalpronomen", base: "er" },
+            "ein": { en: "a, an", ar: "أداة تنكير", pos: "Artikel", base: "ein" },
+            "zauberer": { en: "wizard, magician", ar: "ساحر", pos: "Nomen (m.)", base: "der Zauberer" },
+            "war": { en: "was", ar: "كان", pos: "Verb (Präteritum)", base: "sein" },
+            "und": { en: "and", ar: "و", pos: "Konjunktion", base: "und" },
+            "eine": { en: "a, an", ar: "أداة تنكير", pos: "Artikel", base: "ein / eine" },
+            "schule": { en: "school", ar: "مدرسة", pos: "Nomen (f.)", base: "die Schule" },
+            "für": { en: "for", ar: "لـ", pos: "Präposition", base: "für" },
+            "magie": { en: "magic", ar: "السحر", pos: "Nomen (f.)", base: "die Magie" },
+            "besuchen": { en: "to attend, visit", ar: "يرتاد / يلتحق بـ", pos: "Verb", base: "besuchen" },
+            "sollte": { en: "was supposed to, should", ar: "ينبغي أن / كان عليه أن", pos: "Modalverb (Präteritum)", base: "sollen" },
+            "dabei": { en: "in the process, at the same time", ar: "في تلك الأثناء / وهنا", pos: "Pronominaladverb", base: "dabei" },
+            "entstand": { en: "came into being, was created", ar: "نشأت / وُلدت فكرة", pos: "Verb (Präteritum)", base: "entstehen" },
+            "auch": { en: "also, too", ar: "أيضاً", pos: "Adverb / Fokuspartikel", base: "auch" },
+            "hogwarts": { en: "Hogwarts (school of witchcraft and wizardry)", ar: "هوغوورتس (مدرسة السحر)", pos: "Eigenname", base: "Hogwarts" },
+
+            // Paragraph 2
+            "den": { en: "the (dative plural / accusative masc.)", ar: "الـ", pos: "Artikel", base: "der / die / das" },
+            "folgenden": { en: "following, next", ar: "التالية", pos: "Adjektiv / Partizip I", base: "folgend" },
+            "fünf": { en: "five", ar: "خمس", pos: "Zahlwort", base: "fünf" },
+            "jahren": { en: "years (dative plural)", ar: "سنوات", pos: "Nomen (n., Pl.)", base: "das Jahr" },
+            "entwickelte": { en: "developed", ar: "طوّرت", pos: "Verb (Präteritum)", base: "entwickeln" },
+            "aufbau": { en: "structure, architecture, outline", ar: "بنية / هيكل", pos: "Nomen (m.)", base: "der Aufbau" },
+            "der": { en: "of the (genitive feminine)", ar: "الـ", pos: "Artikel", base: "die" },
+            "reihe": { en: "series", ar: "السلسلة", pos: "Nomen (f.)", base: "die Reihe" },
+            "sie": { en: "she", ar: "هي", pos: "Personalpronomen", base: "sie" },
+            "plante": { en: "planned", ar: "خطّطت لـ", pos: "Verb (Präteritum)", base: "planen" },
+            "sieben": { en: "seven", ar: "سبعة", pos: "Zahlwort", base: "sieben" },
+            "bände": { en: "volumes, books", ar: "أجزاء / مجلدات", pos: "Nomen (m., Pl.)", base: "der Band" },
+            "schrieb": { en: "wrote", ar: "كتبت", pos: "Verb (Präteritum)", base: "schreiben" },
+            "überwiegend": { en: "predominantly, mostly", ar: "في الغالب / بشكل أساسي", pos: "Adverb / Adjektiv", base: "überwiegend" },
+            "mit": { en: "by, with", ar: "بـ", pos: "Präposition", base: "mit" },
+            "hand": { en: "hand (mit der Hand = by hand)", ar: "اليد (كتابة يدوية)", pos: "Nomen (f.)", base: "die Hand" },
+            "sammelte": { en: "collected, gathered", ar: "جمعت", pos: "Verb (Präteritum)", base: "sammeln" },
+            "notizen": { en: "notes", ar: "ملاحظات", pos: "Nomen (f., Pl.)", base: "die Notiz" },
+            "auf": { en: "on", ar: "على", pos: "Präposition", base: "auf" },
+            "papierstücken": { en: "scraps / pieces of paper", ar: "قصاصات ورق", pos: "Nomen (n., Pl.)", base: "das Papierstück" },
+            "dadurch": { en: "as a result, thereby, through this", ar: "وبذلك / نتيجة لذلك", pos: "Pronominaladverb", base: "dadurch" },
+            "existierten": { en: "existed", ar: "وُجدت / كانت موجودة", pos: "Verb (Präteritum)", base: "existieren" },
+            "figuren": { en: "characters, figures", ar: "الشخصيات", pos: "Nomen (f., Pl.)", base: "die Figur" },
+            "regeln": { en: "rules", ar: "القواعد", pos: "Nomen (f., Pl.)", base: "die Regel" },
+            "spätere": { en: "later", ar: "اللاحقة", pos: "Adjektiv", base: "spät" },
+            "ereignisse": { en: "events, occurrences", ar: "الأحداث", pos: "Nomen (n., Pl.)", base: "das Ereignis" },
+            "vor": { en: "before", ar: "قبل", pos: "Präposition", base: "vor" },
+            "ihrer": { en: "their, its (dative feminine)", ar: "ـها (نشرها)", pos: "Possessivartikel", base: "ihr" },
+            "veröffentlichung": { en: "publication, release", ar: "نشرها / صدورها", pos: "Nomen (f.)", base: "die Veröffentlichung" },
+
+            // Paragraph 3
+            "am": { en: "on the (an + dem)", ar: "في (يوم)", pos: "Präposition + Artikel", base: "an dem" },
+            "26.": { en: "26th (ordinal date)", ar: "السادس والعشرين", pos: "Ordinalzahl", base: "26. (sechsundzwanzigste)" },
+            "juni": { en: "June", ar: "يونيو / حزيران", pos: "Nomen (m.)", base: "der Juni" },
+            "1997": { en: "1997 (year)", ar: "عام ١٩٩٧", pos: "Jahreszahl", base: "1997" },
+            "erschien": { en: "was published, came out, appeared", ar: "صدر / نُشر", pos: "Verb (Präteritum)", base: "erscheinen" },
+            "and": { en: "and (English book title)", ar: "و (ضمن عنوان الكتاب الإنجليزي)", pos: "Englisches Titelwort", base: "and" },
+            "the": { en: "the (English book title)", ar: "الـ (ضمن عنوان الكتاب الإنجليزي)", pos: "Englisches Titelwort", base: "the" },
+            "philosopher's": { en: "Philosopher's (UK title: Philosopher's Stone)", ar: "الفيلسوف (حجر الفيلسوف)", pos: "Englisches Titelwort", base: "Philosopher's Stone" },
+            "stone": { en: "Stone (Philosopher's / Sorcerer's Stone)", ar: "حجر (حجر الفيلسوف / الساحر)", pos: "Englisches Titelwort", base: "Stone" },
+            "beim": { en: "at the, by the (bei + dem)", ar: "لدى / عن", pos: "Präposition + Artikel", base: "bei dem" },
+            "verlag": { en: "publishing house, publisher", ar: "دار النشر", pos: "Nomen (m.)", base: "der Verlag" },
+            "bloomsbury": { en: "Bloomsbury (UK publisher)", ar: "بلومزبري (دار نشر بريطانية)", pos: "Eigenname (Verlag)", base: "Bloomsbury" },
+            "erste": { en: "first", ar: "الأولى", pos: "Ordinalzahl / Adjektiv", base: "erst" },
+            "gebundene": { en: "hardcover, bound", ar: "المجلّدة (غلاف مقوّى)", pos: "Partizip II / Adjektiv", base: "gebunden (binden)" },
+            "auflage": { en: "edition, print run", ar: "طبعة", pos: "Nomen (f.)", base: "die Auflage" },
+            "umfasste": { en: "comprised, included, totaled", ar: "شملت / بلغت", pos: "Verb (Präteritum)", base: "umfassen" },
+            "lediglich": { en: "merely, only, just", ar: "فقط / مجرد", pos: "Adverb", base: "lediglich" },
+            "500": { en: "500 (five hundred)", ar: "٥٠٠ (خمسمائة)", pos: "Zahlwort", base: "500" },
+            "exemplare": { en: "copies", ar: "نسخة", pos: "Nomen (n., Pl.)", base: "das Exemplar" },
+            "schon": { en: "already, as early as", ar: "بالفعل / منذ", pos: "Adverb / Fokuspartikel", base: "schon" },
+            "1998": { en: "1998 (year)", ar: "عام ١٩٩٨", pos: "Jahreszahl", base: "1998" },
+            "veröffentlichte": { en: "published, released", ar: "نشرت", pos: "Verb (Präteritum)", base: "veröffentlichen" },
+            "scholastic": { en: "Scholastic (US publisher)", ar: "سكولاستيك (دار نشر أمريكية)", pos: "Eigenname (Verlag)", base: "Scholastic" },
+            "das": { en: "the / which", ar: "الـ / الذي", pos: "Artikel / Relativpronomen", base: "das" },
+            "buch": { en: "book", ar: "الكتاب", pos: "Nomen (n.)", base: "das Buch" },
+            "usa": { en: "USA (United States of America)", ar: "الولايات المتحدة الأمريكية", pos: "Eigenname (Land, Pl.)", base: "die USA" },
+            "unter": { en: "under", ar: "تحت", pos: "Präposition", base: "unter" },
+            "dem": { en: "the (dative masc./neut.)", ar: "الـ", pos: "Artikel", base: "der / das" },
+            "titel": { en: "title", ar: "عنوان", pos: "Nomen (m.)", base: "der Titel" },
+            "sorcerer's": { en: "Sorcerer's (US title: Sorcerer's Stone)", ar: "الساحر (حجر الساحر)", pos: "Englisches Titelwort", base: "Sorcerer's Stone" },
+            "einer": { en: "a, an (dative feminine)", ar: "أداة تنكير", pos: "Artikel", base: "ein / eine" },
+            "startauflage": { en: "initial print run, first printing", ar: "طبعة أولى / إصدار أولي", pos: "Nomen (f.)", base: "die Startauflage" },
+            "50.000": { en: "50,000 (fifty thousand)", ar: "٥٠,٠٠٠ (خمسون ألف)", pos: "Zahlwort", base: "50.000" },
+            "exemplaren": { en: "copies (dative plural)", ar: "نسخة", pos: "Nomen (n., Pl.)", base: "das Exemplar" },
+
+            // Paragraph 4
+            "siebenbändige": { en: "seven-volume", ar: "المكوّنة من سبعة أجزاء", pos: "Adjektiv", base: "siebenbändig" },
+            "wurde": { en: "was (passive auxiliary)", ar: "تمّ (فعل مساعد للمبني للمجهول)", pos: "Hilfsverb (Präteritum)", base: "werden" },
+            "2007": { en: "2007 (year)", ar: "عام ٢٠٠٧", pos: "Jahreszahl", base: "2007" },
+            "deathly": { en: "Deathly (Harry Potter and the Deathly Hallows)", ar: "المميتة (مقدسات الموت)", pos: "Englisches Titelwort", base: "Deathly Hallows" },
+            "hallows": { en: "Hallows (Deathly Hallows)", ar: "المقدسات (مقدسات الموت)", pos: "Englisches Titelwort", base: "Deathly Hallows" },
+            "abgeschlossen": { en: "completed, concluded", ar: "اختُتمت / أُنجزت", pos: "Partizip II", base: "abschließen" },
+            "angaben": { en: "information, figures, statements (nach Angaben = according to)", ar: "بيانات / إفادة (وفقاً لبيانات)", pos: "Nomen (f., Pl.)", base: "die Angabe" },
+            "des": { en: "of the (genitive)", ar: "الـ (مضاف إليه)", pos: "Artikel", base: "der / das" },
+            "verlags": { en: "of the publishing house (genitive)", ar: "دار النشر", pos: "Nomen (m., Genitiv)", base: "der Verlag" },
+            "wurden": { en: "were (passive auxiliary, plural)", ar: "تمّ (فعل مساعد للجمع)", pos: "Hilfsverb (Präteritum)", base: "werden" },
+            "weltweit": { en: "worldwide, globally", ar: "حول العالم / عالمياً", pos: "Adjektiv / Adverb", base: "weltweit" },
+            "mehr": { en: "more (mehr als = more than)", ar: "أكثر", pos: "Adverb / Indefinitpronomen", base: "mehr" },
+            "600": { en: "600 (six hundred)", ar: "٦٠٠ (ستمائة)", pos: "Zahlwort", base: "600" },
+            "millionen": { en: "million", ar: "مليون", pos: "Nomen (f., Pl.)", base: "die Million" },
+            "bücher": { en: "books", ar: "كتاب", pos: "Nomen (n., Pl.)", base: "das Buch" },
+            "verkauft": { en: "sold", ar: "بيع / تم بيعه", pos: "Partizip II", base: "verkaufen" },
+            "geschichten": { en: "stories", ar: "القصص", pos: "Nomen (f., Pl.)", base: "die Geschichte" },
+            "erschienen": { en: "appeared, were published", ar: "صدرت / نُشرت", pos: "Verb (Präteritum)", base: "erscheinen" },
+            "85": { en: "85 (eighty-five)", ar: "٨٥ (خمس وثمانون)", pos: "Zahlwort", base: "85" },
+            "sprachen": { en: "languages", ar: "لغة", pos: "Nomen (f., Pl.)", base: "die Sprache" },
+            "außerdem": { en: "furthermore, moreover, in addition", ar: "علاوة على ذلك / بالإضافة إلى ذلك", pos: "Adverb", base: "außerdem" },
+            "entstanden": { en: "were made, emerged, came into being", ar: "أُنتجت / نشأت", pos: "Verb (Präteritum)", base: "entstehen" },
+            "acht": { en: "eight", ar: "ثمانية", pos: "Zahlwort", base: "acht" },
+            "kinofilme": { en: "cinema films, movies", ar: "أفلام سينمائية", pos: "Nomen (m., Pl.)", base: "der Kinofilm" },
+
+            // Paragraph 5
+            "aus": { en: "out of, from", ar: "من", pos: "Präposition", base: "aus" },
+            "spontanen": { en: "spontaneous", ar: "عفوية / مفاجئة", pos: "Adjektiv", base: "spontan" },
+            "einfall": { en: "sudden idea, inspiration", ar: "فكرة عابرة / إلهام مفاجئ", pos: "Nomen (m.)", base: "der Einfall" },
+            "entwickelte": { en: "developed (sich entwickeln = develop)", ar: "تطوّر", pos: "Verb (Präteritum)", base: "entwickeln" },
+            "sich": { en: "itself", ar: "نفسه (ضمير انعكاسي)", pos: "Reflexivpronomen", base: "sich" },
+            "somit": { en: "thus, therefore, consequently", ar: "وبالتالي / وهكذا", pos: "Adverb / Konjunktion", base: "somit" },
+            "über": { en: "over, across", ar: "على مدى", pos: "Präposition", base: "über" },
+            "siebzehn": { en: "seventeen", ar: "سبعة عشر", pos: "Zahlwort", base: "siebzehn" },
+            "jahre": { en: "years", ar: "عاماً / سنة", pos: "Nomen (n., Pl.)", base: "das Jahr" },
+            "sorgfältig": { en: "carefully, meticulously", ar: "بعناية فائقة / بدقة", pos: "Adverb / Adjektiv", base: "sorgfältig" },
+            "geplantes": { en: "planned", ar: "مُخطّط له", pos: "Partizip II / Adjektiv", base: "planen" },
+            "literarisches": { en: "literary", ar: "أدبي", pos: "Adjektiv", base: "literarisch" },
+            "universum": { en: "universe", ar: "عالم / كون", pos: "Nomen (n.)", base: "das Universum" },
+            "moderne": { en: "modern", ar: "الحديث", pos: "Adjektiv", base: "modern" },
+            "kinder-": { en: "children's (Kinder- und Jugendliteratur = children's and young adult literature)", ar: "الأطفال (أدب الأطفال واليافعين)", pos: "Kompositum (Kurzwort)", base: "die Kinderliteratur" },
+            "jugendliteratur": { en: "young adult / youth literature", ar: "أدب اليافعين / الشباب", pos: "Nomen (f.)", base: "die Jugendliteratur" },
+            "nachhaltig": { en: "lastingly, profoundly, sustainably", ar: "بشكل عميق ومستدام", pos: "Adverb / Adjektiv", base: "nachhaltig" },
+            "geprägt": { en: "shaped, influenced, marked", ar: "أثّر في / طبع", pos: "Partizip II", base: "prägen" },
+            "hat": { en: "has (auxiliary verb)", ar: "قد (فعل مساعد للماضي)", pos: "Hilfsverb", base: "haben" }
+        };
+
+        // =========================================================================
+        // 3. 6 B1/B2 COMPREHENSION QUESTIONS (4 OPTIONS EACH, COVERING ALL 5 PARAGRAPHS)
+        // =========================================================================
+        const QUIZ_QUESTIONS = [
+            {
+                id: 1,
+                question: "1. Wo und wie entstand laut dem ersten Abschnitt die Idee zu Harry Potter?",
+                hintEn: "Where and how did the idea for Harry Potter originate according to the first paragraph?",
+                hintAr: "أين وكيف نشأت فكرة هاري بوتر وفقاً للفقرة الأولى؟",
+                options: [
+                    "In einem alten Schloss in Schottland während eines Urlaubs.",
+                    "1990 in einem verspäteten Zug auf einer Reise von Manchester nach London.",
+                    "In einem Verlag in London zusammen mit Verlegern.",
+                    "Während eines Besuchs in den USA im Jahr 1998."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Richtig! Im ersten Abschnitt steht, dass J. K. Rowling 1990 in einem verspäteten Zug von Manchester nach London reiste, als ihr die Idee eines Jungen kam, der ein Zauberer war."
+            },
+            {
+                id: 2,
+                question: "2. Wie bereitete J. K. Rowling die Buchreihe in den folgenden fünf Jahren vor (2. Abschnitt)?",
+                hintEn: "How did J. K. Rowling prepare the book series over the following five years (paragraph 2)?",
+                hintAr: "كيف أعدّت ج. ك. رولينغ سلسلة الكتب خلال السنوات الخمس التالية (الفقرة الثانية)؟",
+                options: [
+                    "Sie schrieb alle sieben Bände sofort am Computer und veröffentlichte sie gleichzeitig.",
+                    "Sie plante sieben Bände, schrieb überwiegend mit der Hand und sammelte Notizen auf Papierstücken.",
+                    "Sie erfand die Figuren und Regeln erst nach dem Erscheinen des ersten Bandes.",
+                    "Sie beschränkte die Geschichte ursprünglich auf einen einzigen Band."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Genau! Sie plante sieben Bände, schrieb überwiegend mit der Hand und sammelte Notizen auf Papierstücken, sodass Figuren, Regeln und spätere Ereignisse schon vor der Veröffentlichung existierten."
+            },
+            {
+                id: 3,
+                question: "3. Wie unterschied sich die US-Ausgabe (1998) von der ersten britischen Auflage (1997)?",
+                hintEn: "How did the US edition (1998) differ from the first British edition (1997)?",
+                hintAr: "كيف اختلفت الطبعة الأمريكية (1998) عن الطبعة البريطانية الأولى (1997)؟",
+                options: [
+                    "Die US-Ausgabe hatte einen anderen Titel („Sorcerer's Stone“) und eine Startauflage von 50.000 statt 500 Exemplaren.",
+                    "In den USA erschien das Buch früher als in Großbritannien.",
+                    "Die US-Ausgabe hatte eine kleinere Auflage von nur 500 Exemplaren.",
+                    "Beide Ausgaben erschienen beim selben Verlag Bloomsbury."
+                ],
+                correctIndex: 0,
+                explanation: "Erklärung: Korrekt! In Großbritannien erschien das Buch 1997 bei Bloomsbury mit 500 Exemplaren, während Scholastic es 1998 in den USA als „Harry Potter and the Sorcerer's Stone“ mit 50.000 Exemplaren veröffentlichte."
+            },
+            {
+                id: 4,
+                question: "4. Wann und mit welchem Buch wurde die Reihe abgeschlossen (4. Abschnitt)?",
+                hintEn: "When and with which book was the series concluded (paragraph 4)?",
+                hintAr: "متى وبأي كتاب اختُتمت السلسلة (الفقرة الرابعة)؟",
+                options: [
+                    "1998 mit „Harry Potter and the Sorcerer's Stone“.",
+                    "2007 mit „Harry Potter and the Deathly Hallows“.",
+                    "2008 mit dem achten Kinofilm.",
+                    "1997 mit „Harry Potter and the Philosopher's Stone“."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Richtig! Im vierten Abschnitt heißt es: „Die siebenbändige Reihe wurde 2007 mit ‚Harry Potter and the Deathly Hallows‘ abgeschlossen.“"
+            },
+            {
+                id: 5,
+                question: "5. Welche Zahlen belegen laut dem vierten Abschnitt den weltweiten Erfolg der Reihe?",
+                hintEn: "Which numbers demonstrate the worldwide success of the series according to the fourth paragraph?",
+                hintAr: "ما الأرقام التي تُثبت النجاح العالمي للسلسلة وفقاً للفقرة الرابعة؟",
+                options: [
+                    "Mehr als 600 Millionen verkaufte Bücher, 85 Sprachen und acht Kinofilme.",
+                    "Genau 50.000 verkaufte Bücher in sieben Sprachen.",
+                    "600 Kinofilme und 85 Bände.",
+                    "Mehr als 85 Millionen verkaufte Bücher in 600 Sprachen."
+                ],
+                correctIndex: 0,
+                explanation: "Erklärung: Stimmt! Nach Angaben von Scholastic wurden weltweit mehr als 600 Millionen Bücher verkauft, die Geschichten erschienen in 85 Sprachen und es entstanden acht Kinofilme."
+            },
+            {
+                id: 6,
+                question: "6. Wie fasst der letzte Abschnitt die Bedeutung von Harry Potter zusammen?",
+                hintEn: "How does the last paragraph summarize the significance of Harry Potter?",
+                hintAr: "كيف تُلخّص الفقرة الأخيرة أهمية سلسلة هاري بوتر؟",
+                options: [
+                    "Als kurzfristigen Trend ohne Einfluss auf andere Bücher.",
+                    "Als sorgfältig geplantes literarisches Universum, das die moderne Kinder- und Jugendliteratur nachhaltig geprägt hat.",
+                    "Als eine Reihe, die ausschließlich durch Zufall ohne Planung entstand.",
+                    "Als ein Projekt, das nur in Großbritannien bekannt wurde."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Perfekt! Der Schlusssatz betont, dass sich über siebzehn Jahre ein sorgfältig geplantes literarisches Universum entwickelte, das die moderne Kinder- und Jugendliteratur nachhaltig geprägt hat."
+            }
+        ];
+
+        // =========================================================================
+        // 4. INTERACTIVE RENDERING & SMART WORD LOOKUP STATE
+        // =========================================================================
+        let activeWordEl = null;
+        let currentSpokenWord = "";
+        let userAnswers = {};
+        let showHints = false;
+
+        const FONT_CLASSES = ["text-base sm:text-lg", "text-lg sm:text-[1.18rem]", "text-xl sm:text-2xl"];
+        let fontIndex = 1;
+
+        function createInteractiveTextHTML(text) {
+            const tokens = text.split(/(\s+)/);
+            return tokens.map(token => {
+                if (/^\s+$/.test(token)) return token;
+                // Handles German words, abbreviations (J., K.), ordinal dates (26.), thousands numbers (50.000),
+                // apostrophes (Philosopher's), and trailing hyphens (Kinder-) while keeping quotes/punctuation outside
+                const match = token.match(/^([^\w\däöüÄÖÜß]*)([\w\däöüÄÖÜß]+(?:['’.-][\w\däöüÄÖÜß]+)*[.-]?)([^\w\däöüÄÖÜß]*)$/);
+                if (!match) return `<span>${token}</span>`;
+                let [, leadingPunct, coreWord, trailingPunct] = match;
+
+                // Keep sentence-ending periods/commas/semicolons outside unless the token is a known abbreviation or ordinal date
+                const lowerCore = coreWord.toLowerCase();
+                if (coreWord.endsWith('.') && !DICTIONARY[lowerCore]) {
+                    coreWord = coreWord.slice(0, -1);
+                    trailingPunct = '.' + trailingPunct;
+                }
+
+                const lookupKey = coreWord.toLowerCase();
+                const safeWordAttr = coreWord.replace(/"/g, '&quot;');
+                return `${leadingPunct}<span class="word-token" data-word="${safeWordAttr}" data-key="${lookupKey}" onclick="handleWordClick(this)">${coreWord}</span>${trailingPunct}`;
+            }).join('');
+        }
+
+        function renderArticle() {
+            document.getElementById('articleTitle').innerHTML = createInteractiveTextHTML(ARTICLE_DATA.title);
+            document.getElementById('articleParagraphs').innerHTML = ARTICLE_DATA.paragraphs
+                .map(p => `<p>${createInteractiveTextHTML(p)}</p>`)
+                .join('');
+        }
+
+        function lookupWordEntry(key, surfaceWord) {
+            if (DICTIONARY[key]) return DICTIONARY[key];
+            const cleaned = key.replace(/^[.,;:!?„“"‚‘'()-]+|[.,;:!?„“"‚‘'()-]+$/g, "");
+            if (DICTIONARY[cleaned]) return DICTIONARY[cleaned];
+            return {
+                en: surfaceWord,
+                ar: "كلمة ألمانية",
+                pos: "Wort",
+                base: surfaceWord
+            };
+        }
+
+        function handleWordClick(el) {
+            if (activeWordEl) {
+                activeWordEl.classList.remove('active-word');
+            }
+            activeWordEl = el;
+            el.classList.add('active-word');
+
+            const surfaceWord = el.getAttribute('data-word');
+            const key = el.getAttribute('data-key');
+            currentSpokenWord = surfaceWord;
+
+            const entry = lookupWordEntry(key, surfaceWord);
+
+            document.getElementById('bannerGermanWord').textContent = surfaceWord;
+            document.getElementById('bannerPos').textContent = entry.pos;
+            document.getElementById('bannerBase').textContent =
+                entry.base && entry.base.toLowerCase() !== surfaceWord.toLowerCase()
+                    ? `(${entry.base})`
+                    : '';
+            document.getElementById('bannerEn').textContent = entry.en;
+            document.getElementById('bannerAr').textContent = entry.ar;
+
+            document.getElementById('bannerIdleState').classList.add('hidden');
+            const activeState = document.getElementById('bannerActiveState');
+            activeState.classList.remove('hidden');
+            activeState.classList.remove('animate-banner');
+            void activeState.offsetWidth;
+            activeState.classList.add('animate-banner');
+
+            document.getElementById('bannerClearBtn').classList.remove('hidden');
+        }
+
+        function clearWordSelection() {
+            if (activeWordEl) {
+                activeWordEl.classList.remove('active-word');
+                activeWordEl = null;
+            }
+            currentSpokenWord = "";
+            document.getElementById('bannerActiveState').classList.add('hidden');
+            document.getElementById('bannerClearBtn').classList.add('hidden');
+            document.getElementById('bannerIdleState').classList.remove('hidden');
+        }
+
+        function speakCurrentWord() {
+            if (!currentSpokenWord || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(currentSpokenWord);
+            utterance.lang = 'de-DE';
+            utterance.rate = 0.92;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // =========================================================================
+        // 5. QUIZ RENDERING & INTERACTION
+        // =========================================================================
+        function renderQuiz() {
+            const container = document.getElementById('questionsList');
+            document.getElementById('totalQuestionsDisplay').textContent = QUIZ_QUESTIONS.length;
+
+            container.innerHTML = QUIZ_QUESTIONS.map(q => {
+                const answeredIdx = userAnswers[q.id];
+                const isAnswered = answeredIdx !== undefined;
+
+                return `
+                    <div class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-5 sm:p-6 space-y-4">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
+                                ${q.question}
+                            </h3>
+                            <div class="quiz-hint ${showHints ? '' : 'hidden'} mt-2.5 space-y-1 text-xs bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                                <p class="text-slate-600 dark:text-slate-300"><strong class="text-amber-600 dark:text-amber-400">EN:</strong> ${q.hintEn}</p>
+                                <p class="text-slate-800 dark:text-amber-200 font-arabic text-base" dir="rtl"><strong class="font-sans text-xs text-amber-600 dark:text-amber-400">AR:</strong> ${q.hintAr}</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            ${q.options.map((opt, optIdx) => {
+                                let btnStyle = "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-amber-400 dark:hover:border-amber-500 text-slate-800 dark:text-slate-200";
+                                let badge = `<span class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs font-bold flex items-center justify-center flex-shrink-0">${String.fromCharCode(65 + optIdx)}</span>`;
+
+                                if (isAnswered) {
+                                    if (optIdx === q.correctIndex) {
+                                        btnStyle = "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-950 dark:text-emerald-100 ring-1 ring-emerald-500";
+                                        badge = `<span class="w-6 h-6 rounded-lg bg-emerald-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">✓</span>`;
+                                    } else if (optIdx === answeredIdx) {
+                                        btnStyle = "bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-950 dark:text-rose-100 ring-1 ring-rose-500";
+                                        badge = `<span class="w-6 h-6 rounded-lg bg-rose-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">✕</span>`;
+                                    } else {
+                                        btnStyle = "bg-white/50 dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800 text-slate-400 dark:text-slate-500 opacity-70";
+                                    }
+                                }
+
+                                return `
+                                    <button type="button" onclick="selectAnswer(${q.id}, ${optIdx})"
+                                        ${isAnswered ? 'disabled' : ''}
+                                        class="w-full text-left p-3.5 sm:p-4 rounded-xl border transition flex items-start gap-3 text-sm sm:text-base ${btnStyle}">
+                                        ${badge}
+                                        <span class="leading-snug">${opt}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${isAnswered ? `
+                            <div class="p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed ${
+                                answeredIdx === q.correctIndex
+                                    ? 'bg-emerald-500/10 text-emerald-900 dark:text-emerald-200 border border-emerald-500/25'
+                                    : 'bg-amber-500/10 text-amber-950 dark:text-amber-200 border border-amber-500/25'
+                            }">
+                                ${q.explanation}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            updateScoreUI();
+        }
+
+        function selectAnswer(questionId, optionIndex) {
+            if (userAnswers[questionId] !== undefined) return;
+            userAnswers[questionId] = optionIndex;
+            renderQuiz();
+        }
+
+        function updateScoreUI() {
+            let score = 0;
+            QUIZ_QUESTIONS.forEach(q => {
+                if (userAnswers[q.id] === q.correctIndex) score++;
+            });
+            document.getElementById('scoreDisplay').textContent = score;
+
+            const answeredCount = Object.keys(userAnswers).length;
+            const summaryBox = document.getElementById('quizSummaryBox');
+            if (answeredCount === QUIZ_QUESTIONS.length) {
+                summaryBox.classList.remove('hidden');
+                const headline = document.getElementById('summaryHeadline');
+                const subtext = document.getElementById('summarySubtext');
+
+                if (score === QUIZ_QUESTIONS.length) {
+                    headline.textContent = `Ausgezeichnet! ${score} von ${QUIZ_QUESTIONS.length} Richtig!`;
+                    subtext.textContent = "Sie haben alle Fragen zum Text fehlerfrei beantwortet.";
+                } else if (score >= 4) {
+                    headline.textContent = `Gut gemacht! ${score} von ${QUIZ_QUESTIONS.length} Richtig.`;
+                    subtext.textContent = "Sie haben die Hauptaussagen des Textes sehr gut verstanden.";
+                } else {
+                    headline.textContent = `Abgeschlossen: ${score} von ${QUIZ_QUESTIONS.length} Richtig.`;
+                    subtext.textContent = "Lesen Sie den Text noch einmal in Ruhe durch und klicken Sie unbekannte Wörter an.";
+                }
+            } else {
+                summaryBox.classList.add('hidden');
+            }
+        }
+
+        function resetQuiz() {
+            userAnswers = {};
+            renderQuiz();
+        }
+
+        function toggleQuestionHints() {
+            showHints = !showHints;
+            document.getElementById('hintToggleText').textContent = showHints
+                ? 'Hinweise ausblenden'
+                : 'Hinweise EN/AR';
+            document.querySelectorAll('.quiz-hint').forEach(el => {
+                el.classList.toggle('hidden', !showHints);
+            });
+        }
+
+        // =========================================================================
+        // 6. FONT SIZE & DARK MODE UTILITIES
+        // =========================================================================
+        function changeFontSize(delta) {
+            const container = document.getElementById('readingContainer');
+            FONT_CLASSES[fontIndex].split(' ').forEach(cls => container.classList.remove(cls));
+            fontIndex = Math.max(0, Math.min(FONT_CLASSES.length - 1, fontIndex + delta));
+            FONT_CLASSES[fontIndex].split(' ').forEach(cls => container.classList.add(cls));
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderArticle();
+            renderQuiz();
+        });
+    </script>
+</body>
+</html>

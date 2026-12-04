@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="de" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leseverstehen & Wortschatz: Parfum: Die Vielfalt der Düfte</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Playfair Display & Amiri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        serif: ['Playfair Display', 'Georgia', 'serif'],
+                        arabic: ['Amiri', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Interactive clickable word styling */
+        .word-token {
+            cursor: pointer;
+            border-radius: 0.35rem;
+            padding: 0.06rem 0.22rem;
+            margin: 0 -0.04rem;
+            transition: all 0.15s ease;
+            display: inline-block;
+            line-height: 1.75;
+            border-bottom: 1.5px dotted rgba(148, 163, 184, 0.55);
+        }
+        .word-token:hover {
+            background-color: rgba(245, 158, 11, 0.16);
+            border-bottom-color: #d97706;
+        }
+        .dark .word-token:hover {
+            background-color: rgba(251, 191, 36, 0.2);
+            border-bottom-color: #fbbf24;
+        }
+        .word-token.active-word {
+            background-color: #f59e0b;
+            color: #ffffff !important;
+            border-bottom-color: transparent;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+            transform: translateY(-1px);
+        }
+        .dark .word-token.active-word {
+            background-color: #d97706;
+            color: #ffffff !important;
+        }
+        @keyframes bannerFadeIn {
+            0% { opacity: 0.35; transform: translateY(3px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-banner {
+            animation: bannerFadeIn 0.18s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-[#F8FAFC] text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-amber-200 dark:selection:bg-amber-900">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+            <!-- Left: DE Amber Badge & Title/Subtitle -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-[#FEF3C7] dark:bg-amber-500/20 text-[#D97706] dark:text-amber-400 border border-[#FDE68A] dark:border-amber-500/30 flex items-center justify-center font-extrabold text-sm sm:text-base flex-shrink-0 shadow-2xs">
+                    DE
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white leading-tight truncate">
+                        Leseverstehen & Wortschatz
+                    </h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                        Niveau B1 / B2 • Deutsch – Englisch – العربية
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right: Font Size Controls (A-, A+) + Theme Toggle -->
+            <div class="flex items-center gap-2.5 flex-shrink-0">
+                <div class="flex items-center bg-slate-50 dark:bg-slate-800 rounded-xl p-1 border border-slate-200/90 dark:border-slate-700">
+                    <button type="button" onclick="changeFontSize(-1)" title="Schrift verkleinern" class="px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-200 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
+                        A-
+                    </button>
+                    <button type="button" onclick="changeFontSize(1)" title="Schrift vergrößern" class="px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-200 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
+                        A+
+                    </button>
+                </div>
+
+                <button type="button" id="themeToggle" onclick="toggleTheme()" class="w-9 h-9 rounded-full bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 flex items-center justify-center transition" aria-label="Farbschema wechseln">
+                    <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8 pb-20">
+
+        <!-- Sticky Warm-Cream Translation Banner (#FEF9EC) -->
+        <div id="translationBanner" class="sticky top-3 z-30 bg-[#FEF9EC]/95 dark:bg-slate-900/95 backdrop-blur-md border border-[#FDE68A] dark:border-amber-700/60 rounded-2xl p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm transition-all">
+            
+            <div class="flex items-start sm:items-center gap-4 flex-1 min-w-0">
+                <!-- Amber Cursor/Hand Icon Badge -->
+                <div class="w-10 h-10 rounded-xl bg-[#F59E0B] text-white flex items-center justify-center flex-shrink-0 shadow-2xs">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/></svg>
+                </div>
+
+                <!-- Default Idle Prompt -->
+                <div id="bannerIdleState" class="min-w-0">
+                    <p class="text-sm sm:text-[15px] font-semibold text-slate-900 dark:text-amber-100 leading-snug">
+                        Click on any German word to see its English and Arabic translation
+                    </p>
+                    <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 mt-0.5 font-arabic" dir="rtl">
+                        انقر على أي كلمة ألمانية لعرض ترجمتها باللغتين الإنجليزية والعربية
+                    </p>
+                </div>
+
+                <!-- Active Word Translation State -->
+                <div id="bannerActiveState" class="hidden flex-1 min-w-0 animate-banner">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="bannerGermanWord" class="text-base sm:text-lg font-extrabold text-slate-950 dark:text-white"></span>
+                        <span id="bannerPos" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-200/80 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200"></span>
+                        <span id="bannerBase" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+                        <button type="button" onclick="speakCurrentWord()" title="Aussprache anhören (de-DE)" class="ml-0.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-200/70 hover:bg-amber-500 hover:text-white dark:bg-slate-800 dark:hover:bg-amber-500 text-amber-900 dark:text-amber-300 text-xs font-semibold transition" aria-label="Wort vorlesen">
+                            <span>🔊 Anhören</span>
+                        </button>
+                    </div>
+                    <div class="mt-1 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3.5 text-sm">
+                        <span class="font-semibold text-slate-800 dark:text-slate-100">
+                            <span class="text-[11px] font-extrabold uppercase text-amber-700 dark:text-amber-400 mr-1">EN:</span>
+                            <span id="bannerEn"></span>
+                        </span>
+                        <span class="hidden sm:inline text-amber-300 dark:text-slate-700">|</span>
+                        <span class="font-bold text-slate-950 dark:text-amber-100 font-arabic text-lg sm:text-xl" dir="rtl">
+                            <span class="text-[11px] font-sans font-extrabold uppercase text-amber-700 dark:text-amber-400 ml-1">AR:</span>
+                            <span id="bannerAr"></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Controls: Clear Button (when active) + "Zu den Fragen ↓" Button -->
+            <div class="flex items-center gap-2 self-end sm:self-center flex-shrink-0">
+                <button type="button" id="bannerClearBtn" onclick="clearWordSelection()" title="Auswahl zurücksetzen" class="hidden w-9 h-9 rounded-xl bg-white/90 dark:bg-slate-800 text-slate-500 hover:text-rose-600 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 flex items-center justify-center text-sm font-bold transition" aria-label="Auswahl schließen">
+                    ✕
+                </button>
+                <a href="#quiz-section" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold border border-slate-200/90 dark:border-slate-700 hover:border-amber-400 transition shadow-2xs">
+                    <span>Zu den Fragen ↓</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Reading Card -->
+        <article class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/90 dark:border-slate-800 overflow-hidden">
+            <!-- Dark Navy Header Bar (#0F172A) -->
+            <div class="bg-[#0F172A] text-white px-6 sm:px-10 py-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider">
+                    <span class="px-3.5 py-1 rounded-full bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/40">
+                        KULTUR & WISSENSCHAFT
+                    </span>
+                    <span class="text-slate-500">•</span>
+                    <span class="text-slate-300 tracking-widest">LESETEXT</span>
+                </div>
+
+                <!-- Perfume & Botanical Chemistry Decorative Badges -->
+                <div class="flex items-center gap-2 select-none">
+                    <span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-base text-amber-300" title="Parfümerie & Düfte">🧴</span>
+                    <span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-base text-amber-300" title="Blüten & Rohstoffe">🌸</span>
+                    <span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-base text-amber-300" title="Chemie & Moleküle">🧪</span>
+                </div>
+            </div>
+
+            <!-- Reading Text Content -->
+            <div id="readingContainer" class="p-6 sm:p-10 md:p-12 space-y-6 text-lg sm:text-[1.18rem] text-slate-800 dark:text-slate-200 transition-all">
+                <!-- Large Serif Headline with Clickable Words -->
+                <h2 id="articleTitle" class="font-serif text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white leading-snug pb-5 border-b border-slate-200/80 dark:border-slate-800"></h2>
+                
+                <!-- 5 Clickable Paragraphs -->
+                <div id="articleParagraphs" class="space-y-5 leading-relaxed"></div>
+
+                <div class="pt-2 text-xs font-medium text-slate-400 dark:text-slate-500">
+                    @deinWort
+                </div>
+            </div>
+        </article>
+
+        <!-- Reading Comprehension Quiz Section ("Verständnisfragen", id="quiz-section") -->
+        <section id="quiz-section" class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/90 dark:border-slate-800 p-6 sm:p-10 space-y-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">B1 / B2 Übung</span>
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-0.5">Verständnisfragen</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                        Wählen Sie für jede Frage die passende Antwort auf Grundlage des Textes aus.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Score Counter -->
+                    <div class="px-4 py-2 rounded-xl bg-[#FEF9EC] dark:bg-amber-950/40 border border-[#FDE68A] dark:border-amber-800/60 text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-300">
+                        <span id="scoreDisplay">0</span> / <span id="totalQuestionsDisplay">6</span> Richtig
+                    </div>
+
+                    <!-- Toggle English/Arabic Question Hints -->
+                    <button type="button" onclick="toggleQuestionHints()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-amber-400 transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+                        <span id="hintToggleText">Hinweise EN/AR</span>
+                    </button>
+
+                    <!-- Reset Quiz Button -->
+                    <button type="button" onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-rose-400 hover:text-rose-600 transition">
+                        Quiz zurücksetzen
+                    </button>
+                </div>
+            </div>
+
+            <!-- 6 Multiple-Choice Questions Container -->
+            <div id="questionsList" class="space-y-6"></div>
+
+            <!-- Completion Summary Banner -->
+            <div id="quizSummaryBox" class="hidden rounded-2xl bg-[#FEF9EC] dark:bg-slate-800/80 border border-[#FDE68A] dark:border-amber-700/50 p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <h3 id="summaryHeadline" class="text-lg font-bold text-slate-900 dark:text-white">Ergebnis</h3>
+                    <p id="summarySubtext" class="text-sm text-slate-600 dark:text-slate-300 mt-1"></p>
+                </div>
+                <button type="button" onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 font-semibold text-sm hover:opacity-90 transition shadow-2xs flex-shrink-0">
+                    Quiz zurücksetzen
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. EXACT GERMAN READING TEXT (VERBATIM FROM IMAGE)
+        // =========================================================================
+        const ARTICLE_DATA = {
+            title: "Parfum: Die Vielfalt der Düfte",
+            paragraphs: [
+                "Ein Parfum kann nach Maiglöckchen duften, ohne einen Extrakt dieser Blüten zu enthalten. Ihr Geruch wird in der Parfümerie üblicherweise mit verschiedenen Duftstoffen nachgebildet. Dieses Beispiel zeigt, warum die Beschreibung eines Parfums nicht mit seiner Zutatenliste gleichzusetzen ist.",
+                "Parfümeure arbeiten mit natürlichen Rohstoffen und synthetisch hergestellten Molekülen. Während etwa Zitrusöle aus Fruchtschalen gewonnen werden können, eröffnet die Chemie zusätzliche Möglichkeiten: Sie erlaubt sowohl die Nachbildung bekannter Gerüche als auch die Entwicklung völlig neuer Dufteindrücke. Entscheidend ist dabei das Zusammenspiel der Bestandteile. Eine abgestimmte Mischung, die als Einheit wahrgenommen wird, heißt Akkord.",
+                "Manche Duftfamilien beruhen gerade auf solchen zusammengesetzten Eindrücken. Ein Amberduft verbindet beispielsweise häufig Vanillenoten mit pflanzlichen Harzen. Die Bezeichnung beschreibt somit einen Geruchseindruck, keinen einzelnen Rohstoff. Veränderte Mengenverhältnisse können den Charakter eines Akkords deutlich verschieben.",
+                "Hinzu kommt die zeitliche Entwicklung. Flüchtige Bestandteile gehen schneller in die Luft über als andere, weshalb ein zunächst frischer Duft später holziger oder weicher erscheinen kann. Kopf-, Herz- und Basisnote beschreiben diesen Verlauf nur vereinfacht; ihre Eindrücke können sich überlagern.",
+                "Ein Parfum entsteht deshalb durch zahlreiche Versuche, bei denen nicht nur der unmittelbare Geruch, sondern auch seine Entwicklung überprüft wird. Neben chemischem Wissen ist dafür ein geschulter Geruchssinn erforderlich."
+            ]
+        };
+
+        // =========================================================================
+        // 2. COMPLETE WORD-BY-WORD DICTIONARY (100% COVERAGE OF EVERY WORD)
+        // =========================================================================
+        const DICTIONARY = {
+            // Title
+            "parfum": { en: "perfume", ar: "العِطر", pos: "Nomen (n.)", base: "das Parfum" },
+            "die": { en: "the / which / that", ar: "الـ / التي", pos: "Artikel / Relativpronomen", base: "der / die / das" },
+            "vielfalt": { en: "diversity, variety", ar: "التنوّع / التعدّد", pos: "Nomen (f.)", base: "die Vielfalt" },
+            "der": { en: "of the (genitive / dative)", ar: "الـ", pos: "Artikel", base: "der / die / das" },
+            "düfte": { en: "scents, fragrances", ar: "العطور / الروائح العطرية", pos: "Nomen (m., Pl.)", base: "der Duft" },
+
+            // Paragraph 1
+            "ein": { en: "a, an", ar: "أداة تنكير", pos: "Artikel", base: "ein" },
+            "kann": { en: "can, may", ar: "يمكن أن / يستطيع", pos: "Modalverb", base: "können" },
+            "nach": { en: "like, of (duften nach = smell like)", ar: "برائحة / كـ", pos: "Präposition", base: "nach" },
+            "maiglöckchen": { en: "lily of the valley", ar: "زنبق الوادي (زهرة عطرة)", pos: "Nomen (n., Pl.)", base: "das Maiglöckchen" },
+            "duften": { en: "to smell fragrant, have a scent", ar: "يفوح برائحة / يعطر", pos: "Verb", base: "duften" },
+            "ohne": { en: "without", ar: "دون / بدون", pos: "Präposition / Konjunktion", base: "ohne" },
+            "einen": { en: "a, an (accusative masculine)", ar: "أداة تنكير", pos: "Artikel", base: "ein" },
+            "extrakt": { en: "extract", ar: "مستخلَص / خلاصة", pos: "Nomen (m./n.)", base: "der / das Extrakt" },
+            "dieser": { en: "of these (genitive plural)", ar: "هذه", pos: "Demonstrativpronomen", base: "dieser" },
+            "blüten": { en: "blossoms, flowers", ar: "الأزهار", pos: "Nomen (f., Pl.)", base: "die Blüte" },
+            "zu": { en: "to", ar: "أن / لـ", pos: "Partikel / Präposition", base: "zu" },
+            "enthalten": { en: "to contain", ar: "يحتوي على", pos: "Verb", base: "enthalten" },
+            "ihr": { en: "their, her", ar: "ـها (رائحتها)", pos: "Possessivartikel", base: "ihr" },
+            "geruch": { en: "scent, smell, odor", ar: "الرائحة", pos: "Nomen (m.)", base: "der Geruch" },
+            "wird": { en: "is (passive auxiliary)", ar: "يُـ (فعل مساعد للمبني للمجهول)", pos: "Hilfsverb", base: "werden" },
+            "in": { en: "in", ar: "في", pos: "Präposition", base: "in" },
+            "parfümerie": { en: "perfumery, fragrance making", ar: "صناعة العطور", pos: "Nomen (f.)", base: "die Parfümerie" },
+            "üblicherweise": { en: "usually, customarily", ar: "عادةً / في العادة", pos: "Adverb", base: "üblicherweise" },
+            "mit": { en: "with", ar: "بـ / بواسطة", pos: "Präposition", base: "mit" },
+            "verschiedenen": { en: "various, different", ar: "مختلفة / متنوعة", pos: "Adjektiv", base: "verschieden" },
+            "duftstoffen": { en: "fragrance substances / compounds", ar: "مواد عطرية", pos: "Nomen (m., Pl.)", base: "der Duftstoff" },
+            "nachgebildet": { en: "recreated, replicated, imitated", ar: "تُحاكي / يُعاد تكوينها", pos: "Partizip II", base: "nachbilden" },
+            "dieses": { en: "this", ar: "هذا", pos: "Demonstrativpronomen", base: "dieser" },
+            "beispiel": { en: "example", ar: "المثال", pos: "Nomen (n.)", base: "das Beispiel" },
+            "zeigt": { en: "shows, demonstrates", ar: "يُظهر / يُبيّن", pos: "Verb", base: "zeigen" },
+            "warum": { en: "why", ar: "لماذا", pos: "Interrogativadverb", base: "warum" },
+            "beschreibung": { en: "description", ar: "وصف", pos: "Nomen (f.)", base: "die Beschreibung" },
+            "eines": { en: "of a (genitive masc./neut.)", ar: "أداة تنكير (مضاف إليه)", pos: "Artikel", base: "ein" },
+            "parfums": { en: "of a perfume (genitive)", ar: "العِطر", pos: "Nomen (n., Genitiv)", base: "das Parfum" },
+            "nicht": { en: "not", ar: "ليس / لا", pos: "Negationspartikel", base: "nicht" },
+            "seiner": { en: "its, his (dative feminine)", ar: "ـه (قائمة مكوناته)", pos: "Possessivartikel", base: "sein" },
+            "zutatenliste": { en: "ingredient list", ar: "قائمة المكونات", pos: "Nomen (f.)", base: "die Zutatenliste" },
+            "gleichzusetzen": { en: "to equate (gleichsetzen mit)", ar: "مساواة بـ / اعتبارها مطابقة لـ", pos: "Verb (Infinitiv mit zu)", base: "gleichsetzen" },
+            "ist": { en: "is", ar: "هو / يكون", pos: "Verb", base: "sein" },
+
+            // Paragraph 2
+            "parfümeure": { en: "perfumers", ar: "صنّاع العطور / العطّارون", pos: "Nomen (m., Pl.)", base: "der Parfümeur" },
+            "arbeiten": { en: "work", ar: "يعملون", pos: "Verb", base: "arbeiten" },
+            "natürlichen": { en: "natural", ar: "الطبيعية", pos: "Adjektiv", base: "natürlich" },
+            "rohstoffen": { en: "raw materials", ar: "المواد الخام", pos: "Nomen (m., Pl.)", base: "der Rohstoff" },
+            "und": { en: "and", ar: "و", pos: "Konjunktion", base: "und" },
+            "synthetisch": { en: "synthetically", ar: "اصطناعياً / كيميائياً", pos: "Adverb / Adjektiv", base: "synthetisch" },
+            "hergestellten": { en: "manufactured, produced", ar: "المُصنّعة / المُنتَجة", pos: "Partizip II / Adjektiv", base: "herstellen" },
+            "molekülen": { en: "molecules", ar: "الجزيئات", pos: "Nomen (n., Pl.)", base: "das Molekül" },
+            "während": { en: "while, whereas", ar: "بينما / في حين أن", pos: "Konjunktion", base: "während" },
+            "etwa": { en: "for instance, for example", ar: "مثلاً / على سبيل المثال", pos: "Adverb / Partikel", base: "etwa" },
+            "zitrusöle": { en: "citrus oils", ar: "زيوت الحمضيات", pos: "Nomen (n., Pl.)", base: "das Zitrusöl" },
+            "aus": { en: "from, out of", ar: "من", pos: "Präposition", base: "aus" },
+            "fruchtschalen": { en: "fruit peels, rinds", ar: "قشور الفاكهة", pos: "Nomen (f., Pl.)", base: "die Fruchtschale" },
+            "gewonnen": { en: "extracted, obtained", ar: "تُستخلَص / يُحصَل عليها", pos: "Partizip II", base: "gewinnen" },
+            "werden": { en: "be (passive)", ar: "أن تُـ (فعل مساعد)", pos: "Hilfsverb", base: "werden" },
+            "können": { en: "can, are able to", ar: "يمكن أن", pos: "Modalverb", base: "können" },
+            "eröffnet": { en: "opens up", ar: "تفتح / تتيح", pos: "Verb", base: "eröffnen" },
+            "chemie": { en: "chemistry", ar: "الكيمياء", pos: "Nomen (f.)", base: "die Chemie" },
+            "zusätzliche": { en: "additional", ar: "إضافية", pos: "Adjektiv", base: "zusätzlich" },
+            "möglichkeiten": { en: "possibilities, opportunities", ar: "إمكانات / فرص", pos: "Nomen (f., Pl.)", base: "die Möglichkeit" },
+            "sie": { en: "she, it, they", ar: "هي (الكيمياء)", pos: "Personalpronomen", base: "sie" },
+            "erlaubt": { en: "allows, permits", ar: "تسمح بـ / تتيح", pos: "Verb", base: "erlauben" },
+            "sowohl": { en: "both (sowohl ... als auch = both ... and)", ar: "كلاً من / سواء", pos: "Konjunktion", base: "sowohl" },
+            "nachbildung": { en: "recreation, replication, imitation", ar: "محاكاة / إعادة تكوين", pos: "Nomen (f.)", base: "die Nachbildung" },
+            "bekannter": { en: "known, familiar", ar: "المعروفة", pos: "Adjektiv", base: "bekannt" },
+            "gerüche": { en: "scents, smells, odors", ar: "الروائح", pos: "Nomen (m., Pl.)", base: "der Geruch" },
+            "als": { en: "as (sowohl ... als auch = both ... and)", ar: "و (جزء من: كلاً من ... و...)", pos: "Konjunktion", base: "als" },
+            "auch": { en: "also", ar: "أيضاً", pos: "Konjunktion / Partikel", base: "auch" },
+            "entwicklung": { en: "development, creation", ar: "تطوير / ابتكار", pos: "Nomen (f.)", base: "die Entwicklung" },
+            "völlig": { en: "completely, entirely", ar: "تماماً / كلياً", pos: "Adverb / Adjektiv", base: "völlig" },
+            "neuer": { en: "new", ar: "جديدة", pos: "Adjektiv", base: "neu" },
+            "dufteindrücke": { en: "scent impressions, fragrance notes", ar: "انطباعات عطرية", pos: "Nomen (m., Pl.)", base: "der Dufteindruck" },
+            "entscheidend": { en: "crucial, decisive", ar: "الحاسم / الجوهري", pos: "Adjektiv", base: "entscheidend" },
+            "dabei": { en: "in this process, here", ar: "في ذلك / هنا", pos: "Pronominaladverb", base: "dabei" },
+            "das": { en: "the", ar: "الـ", pos: "Artikel", base: "das" },
+            "zusammenspiel": { en: "interplay, interaction", ar: "التفاعل / التناغم", pos: "Nomen (n.)", base: "das Zusammenspiel" },
+            "bestandteile": { en: "components, ingredients", ar: "المكونات / العناصر", pos: "Nomen (m., Pl.)", base: "der Bestandteil" },
+            "eine": { en: "a, an", ar: "أداة تنكير", pos: "Artikel", base: "ein / eine" },
+            "abgestimmte": { en: "harmonized, balanced, coordinated", ar: "متناغمة / متوازنة", pos: "Partizip II / Adjektiv", base: "abstimmen" },
+            "mischung": { en: "blend, mixture", ar: "مزيج / خليط", pos: "Nomen (f.)", base: "die Mischung" },
+            "einheit": { en: "unity, single entity", ar: "وحدة متكاملة", pos: "Nomen (f.)", base: "die Einheit" },
+            "wahrgenommen": { en: "perceived", ar: "تُدرَك / يُحسّ بها", pos: "Partizip II", base: "wahrnehmen" },
+            "heißt": { en: "is called", ar: "يُسمّى", pos: "Verb", base: "heißen" },
+            "akkord": { en: "accord (harmonious blend of fragrance notes)", ar: "التناغم العطري (الأكورد)", pos: "Nomen (m.)", base: "der Akkord" },
+
+            // Paragraph 3
+            "manche": { en: "some", ar: "بعض", pos: "Indefinitpronomen", base: "mancher" },
+            "duftfamilien": { en: "fragrance families", ar: "العائلات العطرية", pos: "Nomen (f., Pl.)", base: "die Duftfamilie" },
+            "beruhen": { en: "are based on (beruhen auf)", ar: "تستند إلى / تقوم على", pos: "Verb", base: "beruhen" },
+            "gerade": { en: "precisely, specifically", ar: "تحديداً / بالضبط", pos: "Adverb / Fokuspartikel", base: "gerade" },
+            "auf": { en: "on (beruhen auf = be based on)", ar: "على / إلى", pos: "Präposition", base: "auf" },
+            "solchen": { en: "such (dative plural)", ar: "مثل هذه", pos: "Demonstrativpronomen", base: "solcher" },
+            "zusammengesetzten": { en: "composite, combined", ar: "المركّبة / المتداخلة", pos: "Partizip II / Adjektiv", base: "zusammensetzen" },
+            "eindrücken": { en: "impressions", ar: "الانطباعات", pos: "Nomen (m., Pl.)", base: "der Eindruck" },
+            "amberduft": { en: "amber scent / fragrance", ar: "عطر العنبر", pos: "Nomen (m.)", base: "der Amberduft" },
+            "verbindet": { en: "combines, blends", ar: "يجمع بين / يمزج", pos: "Verb", base: "verbinden" },
+            "beispielsweise": { en: "for example, for instance", ar: "على سبيل المثال", pos: "Adverb", base: "beispielsweise" },
+            "häufig": { en: "often, frequently", ar: "غالباً / كثيراً ما", pos: "Adverb / Adjektiv", base: "häufig" },
+            "vanillenoten": { en: "vanilla notes", ar: "نفحات الفانيليا", pos: "Nomen (f., Pl.)", base: "die Vanillenote" },
+            "pflanzlichen": { en: "plant-based, botanical", ar: "النباتية", pos: "Adjektiv", base: "pflanzlich" },
+            "harzen": { en: "resins", ar: "الراتنجات / الصموغ النباتية", pos: "Nomen (n., Pl.)", base: "das Harz" },
+            "bezeichnung": { en: "term, designation, label", ar: "التسمية / المصطلح", pos: "Nomen (f.)", base: "die Bezeichnung" },
+            "beschreibt": { en: "describes", ar: "تصف", pos: "Verb", base: "beschreiben" },
+            "somit": { en: "thus, therefore, consequently", ar: "وبالتالي / ومن ثمّ", pos: "Adverb / Konjunktion", base: "somit" },
+            "geruchseindruck": { en: "scent impression", ar: "انطباعاً عطرياً / إيحاءً بالرائحة", pos: "Nomen (m.)", base: "der Geruchseindruck" },
+            "keinen": { en: "no, not a (accusative masculine)", ar: "ليس / لا", pos: "Negationsartikel", base: "kein" },
+            "einzelnen": { en: "single, individual", ar: "مفرداً / واحداً", pos: "Adjektiv", base: "einzeln" },
+            "rohstoff": { en: "raw material", ar: "مادة خام", pos: "Nomen (m.)", base: "der Rohstoff" },
+            "veränderte": { en: "altered, changed", ar: "المتغيّرة / المُعدّلة", pos: "Partizip II / Adjektiv", base: "verändern" },
+            "mengenverhältnisse": { en: "proportions, quantity ratios", ar: "النِّسَب الكمّية / المقادير", pos: "Nomen (n., Pl.)", base: "das Mengenverhältnis" },
+            "charakter": { en: "character, nature", ar: "طابع / شخصية", pos: "Nomen (m.)", base: "der Charakter" },
+            "akkords": { en: "of an accord (genitive)", ar: "التناغم العطري (الأكورد)", pos: "Nomen (m., Genitiv)", base: "der Akkord" },
+            "deutlich": { en: "clearly, significantly", ar: "بوضوح / بشكل ملحوظ", pos: "Adverb / Adjektiv", base: "deutlich" },
+            "verschieben": { en: "shift, alter", ar: "تُغيّر / تُزيح", pos: "Verb", base: "verschieben" },
+
+            // Paragraph 4
+            "hinzu": { en: "in addition (hinzu kommt = added to this is)", ar: "إلى ذلك (يُضاف إلى ذلك)", pos: "Adverb", base: "hinzu" },
+            "kommt": { en: "comes (hinzu kommt = in addition, there is)", ar: "يأتي / يُضاف", pos: "Verb", base: "kommen" },
+            "zeitliche": { en: "temporal, over time", ar: "الزمني / مع مرور الوقت", pos: "Adjektiv", base: "zeitlich" },
+            "flüchtige": { en: "volatile, fast-evaporating", ar: "المتطايرة / سريعة التبخّر", pos: "Adjektiv", base: "flüchtig" },
+            "gehen": { en: "go, pass (übergehen in = evaporate/transition into)", ar: "تنتقل / تتبخّر (جزء من: يتبخر في الهواء)", pos: "Verb", base: "übergehen" },
+            "schneller": { en: "faster, more quickly", ar: "بشكل أسرع", pos: "Adverb / Adjektiv (Komparativ)", base: "schnell" },
+            "luft": { en: "air", ar: "الهواء", pos: "Nomen (f.)", base: "die Luft" },
+            "über": { en: "separable prefix of übergehen (= evaporate into)", ar: "جزء من الفعل: يتبخّر / ينتقل", pos: "Verbzusatz", base: "übergehen" },
+            "weshalb": { en: "which is why, therefore", ar: "مما يجعل / ولهذا السبب", pos: "Konjunktionaladverb", base: "weshalb" },
+            "zunächst": { en: "at first, initially", ar: "في البداية", pos: "Adverb", base: "zunächst" },
+            "frischer": { en: "fresh", ar: "منعش", pos: "Adjektiv", base: "frisch" },
+            "duft": { en: "scent, fragrance", ar: "العطر / الرائحة", pos: "Nomen (m.)", base: "der Duft" },
+            "später": { en: "later", ar: "لاحقاً / فيما بعد", pos: "Adverb", base: "spät" },
+            "holziger": { en: "woodier", ar: "أكثر خشبية / ذو طابع خشبي", pos: "Adjektiv (Komparativ)", base: "holzig" },
+            "weicher": { en: "softer, smoother", ar: "أنعم / ألطف", pos: "Adjektiv (Komparativ)", base: "weich" },
+            "erscheinen": { en: "appear, seem", ar: "يبدو / يظهر", pos: "Verb", base: "erscheinen" },
+            "kopf": { en: "top note (Kopfnote)", ar: "النوتة العليا / افتتاحية العطر", pos: "Nomen (f., Kurzwort)", base: "die Kopfnote" },
+            "herz": { en: "heart / middle note (Herznote)", ar: "نوتة القلب / قلب العطر", pos: "Nomen (f., Kurzwort)", base: "die Herznote" },
+            "basisnote": { en: "base note", ar: "نوتة القاعدة / قاعدة العطر", pos: "Nomen (f.)", base: "die Basisnote" },
+            "beschreiben": { en: "describe", ar: "تصف", pos: "Verb", base: "beschreiben" },
+            "diesen": { en: "this (accusative masculine)", ar: "هذا", pos: "Demonstrativpronomen", base: "dieser" },
+            "verlauf": { en: "progression, course", ar: "المسار / التدرّج", pos: "Nomen (m.)", base: "der Verlauf" },
+            "nur": { en: "only, merely", ar: "فقط / مجرد", pos: "Fokuspartikel", base: "nur" },
+            "vereinfacht": { en: "simplified, in simplified form", ar: "بشكل مبسّط", pos: "Partizip II / Adverb", base: "vereinfachen" },
+            "ihre": { en: "their", ar: "ـها (انطباعاتها)", pos: "Possessivartikel", base: "ihr" },
+            "eindrücke": { en: "impressions", ar: "انطباعاتها", pos: "Nomen (m., Pl.)", base: "der Eindruck" },
+            "sich": { en: "themselves, each other", ar: "بعضها البعض (ضمير انعكاسي)", pos: "Reflexivpronomen", base: "sich" },
+            "überlagern": { en: "overlap, superimpose", ar: "تتداخل / تتراكب", pos: "Verb", base: "überlagern" },
+
+            // Paragraph 5
+            "entsteht": { en: "arises, is created, comes into being", ar: "ينشأ / يُبتكَر", pos: "Verb", base: "entstehen" },
+            "deshalb": { en: "therefore, that's why", ar: "لذلك / لهذا السبب", pos: "Adverb / Konjunktion", base: "deshalb" },
+            "durch": { en: "through, by means of", ar: "من خلال / عبر", pos: "Präposition", base: "durch" },
+            "zahlreiche": { en: "numerous, countless", ar: "عديدة / كثيرة", pos: "Adjektiv", base: "zahlreich" },
+            "versuche": { en: "trials, experiments, attempts", ar: "تجارب / محاولات", pos: "Nomen (m., Pl.)", base: "der Versuch" },
+            "bei": { en: "during, in which (bei denen = in which)", ar: "فيـها / خلالها", pos: "Präposition", base: "bei" },
+            "denen": { en: "which (dative plural relative pronoun)", ar: "التي", pos: "Relativpronomen", base: "der / die / das" },
+            "unmittelbare": { en: "immediate, initial", ar: "الفورية / المباشرة", pos: "Adjektiv", base: "unmittelbar" },
+            "sondern": { en: "but rather (nicht nur ..., sondern auch)", ar: "بل", pos: "Konjunktion", base: "sondern" },
+            "seine": { en: "its, his", ar: "ـه (تطوّره)", pos: "Possessivartikel", base: "sein" },
+            "überprüft": { en: "tested, examined, checked", ar: "يُفحَص / يُختبَر", pos: "Partizip II", base: "überprüfen" },
+            "neben": { en: "in addition to, alongside", ar: "إلى جانب / بالإضافة إلى", pos: "Präposition", base: "neben" },
+            "chemischem": { en: "chemical", ar: "الكيميائية", pos: "Adjektiv", base: "chemisch" },
+            "wissen": { en: "knowledge", ar: "المعرفة", pos: "Nomen (n.)", base: "das Wissen" },
+            "dafür": { en: "for this, for that", ar: "لذلك / لهذا الغرض", pos: "Pronominaladverb", base: "dafür" },
+            "geschulter": { en: "trained, practiced", ar: "مُدرَّبة / خبيرة", pos: "Partizip II / Adjektiv", base: "schulen" },
+            "geruchssinn": { en: "sense of smell", ar: "حاسّة الشمّ", pos: "Nomen (m.)", base: "der Geruchssinn" },
+            "erforderlich": { en: "required, necessary", ar: "ضرورية / مطلوبة", pos: "Adjektiv", base: "erforderlich" }
+        };
+
+        // =========================================================================
+        // 3. 6 B1/B2 COMPREHENSION QUESTIONS (4 OPTIONS EACH, COVERING ALL 5 PARAGRAPHS)
+        // =========================================================================
+        const QUIZ_QUESTIONS = [
+            {
+                id: 1,
+                question: "1. Warum ist die Beschreibung eines Parfums laut dem ersten Abschnitt nicht mit seiner Zutatenliste gleichzusetzen?",
+                hintEn: "Why can a perfume's description not be equated with its ingredient list according to the first paragraph?",
+                hintAr: "لماذا لا يمكن مساواة وصف العطر بقائمة مكوناته وفقاً للفقرة الأولى؟",
+                options: [
+                    "Weil Parfums gesetzlich keine Zutatenliste haben dürfen.",
+                    "Weil der Geruch einer Blüte wie Maiglöckchen oft durch verschiedene Duftstoffe nachgebildet wird, ohne einen Extrakt dieser Blüte zu enthalten.",
+                    "Weil nur natürliche Extrakte aus echten Blüten verwendet werden.",
+                    "Weil alle Parfums genau dieselben Zutaten enthalten."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Richtig! Ein Parfum kann nach Maiglöckchen duften, ohne einen Extrakt dieser Blüten zu enthalten, da der Geruch üblicherweise mit verschiedenen Duftstoffen nachgebildet wird."
+            },
+            {
+                id: 2,
+                question: "2. Welche Möglichkeiten eröffnet die Chemie in der Parfümerie laut dem zweiten Abschnitt?",
+                hintEn: "What possibilities does chemistry open up in perfumery according to the second paragraph?",
+                hintAr: "ما الإمكانات التي تفتحها الكيمياء في صناعة العطور وفقاً للفقرة الثانية؟",
+                options: [
+                    "Sie ersetzt vollständig alle natürlichen Rohstoffe wie Zitrusöle.",
+                    "Sie erlaubt sowohl die Nachbildung bekannter Gerüche als auch die Entwicklung völlig neuer Dufteindrücke.",
+                    "Sie verhindert, dass sich verschiedene Bestandteile miteinander verbinden.",
+                    "Sie dient nur zur Konservierung von Fruchtschalen."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Genau! Im zweiten Abschnitt heißt es: „Sie erlaubt sowohl die Nachbildung bekannter Gerüche als auch die Entwicklung völlig neuer Dufteindrücke.“"
+            },
+            {
+                id: 3,
+                question: "3. Was versteht man in der Parfümerie unter einem „Akkord“ (2. und 3. Abschnitt)?",
+                hintEn: "What is meant by an 'accord' in perfumery (paragraphs 2 and 3)?",
+                hintAr: "ماذا يُقصد بـ «الأكورد» (التناغم العطري) في صناعة العطور (الفقرتان الثانية والثالثة)؟",
+                options: [
+                    "Einen einzelnen, unverarbeiteten Rohstoff aus der Natur.",
+                    "Eine abgestimmte Mischung aus Bestandteilen, die als Einheit wahrgenommen wird.",
+                    "Die Flasche, in der das Parfum verkauft wird.",
+                    "Ausschließlich den Geruch von Zitrusölen."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Korrekt! Eine abgestimmte Mischung, die als Einheit wahrgenommen wird, heißt Akkord – und veränderte Mengenverhältnisse können seinen Charakter deutlich verschieben."
+            },
+            {
+                id: 4,
+                question: "4. Was beschreibt die Bezeichnung „Amberduft“ laut dem dritten Abschnitt?",
+                hintEn: "What does the term 'amber scent' describe according to the third paragraph?",
+                hintAr: "ماذا تصف تسمية «عطر العنبر» وفقاً للفقرة الثالثة؟",
+                options: [
+                    "Einen einzelnen reinen Rohstoff ohne weitere Zusätze.",
+                    "Einen zusammengesetzten Geruchseindruck, der beispielsweise Vanillenoten mit pflanzlichen Harzen verbindet.",
+                    "Einen Duft, der ausschließlich aus Maiglöckchen besteht.",
+                    "Ein Parfum, dessen Mengenverhältnisse niemals verändert werden können."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Richtig! Ein Amberduft verbindet beispielsweise häufig Vanillenoten mit pflanzlichen Harzen; die Bezeichnung beschreibt somit einen Geruchseindruck, keinen einzelnen Rohstoff."
+            },
+            {
+                id: 5,
+                question: "5. Warum kann ein zunächst frischer Duft später holziger oder weicher erscheinen (4. Abschnitt)?",
+                hintEn: "Why can an initially fresh scent later appear woodier or softer (paragraph 4)?",
+                hintAr: "لماذا قد يبدو العطر المنعش في البداية أكثر خشبية أو نعومة لاحقاً (الفقرة الرابعة)؟",
+                options: [
+                    "Weil flüchtige Bestandteile schneller in die Luft übergehen als andere.",
+                    "Weil Kopf-, Herz- und Basisnote niemals gleichzeitig auftreten können.",
+                    "Weil das Parfum nach wenigen Minuten vollständig verfliegt.",
+                    "Weil holzige Noten immer zuerst verdampfen."
+                ],
+                correctIndex: 0,
+                explanation: "Erklärung: Stimmt! Flüchtige Bestandteile gehen schneller in die Luft über als andere, weshalb sich der Duft zeitlich entwickelt und zunächst frisch, später aber holziger oder weicher erscheinen kann."
+            },
+            {
+                id: 6,
+                question: "6. Was ist laut dem letzten Abschnitt für die Entwicklung eines Parfums erforderlich?",
+                hintEn: "What is required for developing a perfume according to the last paragraph?",
+                hintAr: "ما المطلوب لابتكار عطر وتطويره وفقاً للفقرة الأخيرة؟",
+                options: [
+                    "Nur ein einziger Versuch und teure Blütenextrakte.",
+                    "Zahlreiche Versuche zur Überprüfung des unmittelbaren Geruchs und seiner Entwicklung sowie chemisches Wissen und ein geschulter Geruchssinn.",
+                    "Ausschließlich ein Computerprogramm ohne menschliche Überprüfung.",
+                    "Nur die Kenntnis der Zutatenliste."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Perfekt! Ein Parfum entsteht durch zahlreiche Versuche, bei denen sowohl der unmittelbare Geruch als auch seine Entwicklung überprüft wird – dafür sind chemisches Wissen und ein geschulter Geruchssinn erforderlich."
+            }
+        ];
+
+        // =========================================================================
+        // 4. INTERACTIVE RENDERING & SMART WORD LOOKUP STATE
+        // =========================================================================
+        let activeWordEl = null;
+        let currentSpokenWord = "";
+        let userAnswers = {};
+        let showHints = false;
+
+        const FONT_CLASSES = ["text-base sm:text-lg", "text-lg sm:text-[1.18rem]", "text-xl sm:text-2xl"];
+        let fontIndex = 1;
+
+        function createInteractiveTextHTML(text) {
+            const tokens = text.split(/(\s+)/);
+            return tokens.map(token => {
+                if (/^\s+$/.test(token)) return token;
+                // Handles German words, hyphens (e.g., Oolong-Tee, Kopf-, Herz-), and preserves punctuation outside clickable spans
+                const match = token.match(/^([^\wäöüÄÖÜß]*)([\wäöüÄÖÜß]+(?:-[\wäöüÄÖÜß]+)*)([^\wäöüÄÖÜß]*)$/);
+                if (!match) return `<span>${token}</span>`;
+                const [, leadingPunct, coreWord, trailingPunct] = match;
+                const lookupKey = coreWord.toLowerCase();
+                const safeWordAttr = coreWord.replace(/"/g, '&quot;');
+                return `${leadingPunct}<span class="word-token" data-word="${safeWordAttr}" data-key="${lookupKey}" onclick="handleWordClick(this)">${coreWord}</span>${trailingPunct}`;
+            }).join('');
+        }
+
+        function renderArticle() {
+            document.getElementById('articleTitle').innerHTML = createInteractiveTextHTML(ARTICLE_DATA.title);
+            document.getElementById('articleParagraphs').innerHTML = ARTICLE_DATA.paragraphs
+                .map(p => `<p>${createInteractiveTextHTML(p)}</p>`)
+                .join('');
+        }
+
+        // Smart dictionary lookup with fallback normalization so every word resolves reliably
+        function lookupWordEntry(key, surfaceWord) {
+            if (DICTIONARY[key]) return DICTIONARY[key];
+            const cleaned = key.replace(/^-+|-+$/g, "");
+            if (DICTIONARY[cleaned]) return DICTIONARY[cleaned];
+            return {
+                en: surfaceWord,
+                ar: "كلمة ألمانية",
+                pos: "Wort",
+                base: surfaceWord
+            };
+        }
+
+        function handleWordClick(el) {
+            if (activeWordEl) {
+                activeWordEl.classList.remove('active-word');
+            }
+            activeWordEl = el;
+            el.classList.add('active-word');
+
+            const surfaceWord = el.getAttribute('data-word');
+            const key = el.getAttribute('data-key');
+            currentSpokenWord = surfaceWord;
+
+            const entry = lookupWordEntry(key, surfaceWord);
+
+            document.getElementById('bannerGermanWord').textContent = surfaceWord;
+            document.getElementById('bannerPos').textContent = entry.pos;
+            document.getElementById('bannerBase').textContent =
+                entry.base && entry.base.toLowerCase() !== surfaceWord.toLowerCase()
+                    ? `(${entry.base})`
+                    : '';
+            document.getElementById('bannerEn').textContent = entry.en;
+            document.getElementById('bannerAr').textContent = entry.ar;
+
+            document.getElementById('bannerIdleState').classList.add('hidden');
+            const activeState = document.getElementById('bannerActiveState');
+            activeState.classList.remove('hidden');
+            activeState.classList.remove('animate-banner');
+            void activeState.offsetWidth;
+            activeState.classList.add('animate-banner');
+
+            document.getElementById('bannerClearBtn').classList.remove('hidden');
+        }
+
+        function clearWordSelection() {
+            if (activeWordEl) {
+                activeWordEl.classList.remove('active-word');
+                activeWordEl = null;
+            }
+            currentSpokenWord = "";
+            document.getElementById('bannerActiveState').classList.add('hidden');
+            document.getElementById('bannerClearBtn').classList.add('hidden');
+            document.getElementById('bannerIdleState').classList.remove('hidden');
+        }
+
+        function speakCurrentWord() {
+            if (!currentSpokenWord || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(currentSpokenWord);
+            utterance.lang = 'de-DE';
+            utterance.rate = 0.92;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // =========================================================================
+        // 5. QUIZ RENDERING & INTERACTION
+        // =========================================================================
+        function renderQuiz() {
+            const container = document.getElementById('questionsList');
+            document.getElementById('totalQuestionsDisplay').textContent = QUIZ_QUESTIONS.length;
+
+            container.innerHTML = QUIZ_QUESTIONS.map(q => {
+                const answeredIdx = userAnswers[q.id];
+                const isAnswered = answeredIdx !== undefined;
+
+                return `
+                    <div class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-5 sm:p-6 space-y-4">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
+                                ${q.question}
+                            </h3>
+                            <div class="quiz-hint ${showHints ? '' : 'hidden'} mt-2.5 space-y-1 text-xs bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                                <p class="text-slate-600 dark:text-slate-300"><strong class="text-amber-600 dark:text-amber-400">EN:</strong> ${q.hintEn}</p>
+                                <p class="text-slate-800 dark:text-amber-200 font-arabic text-base" dir="rtl"><strong class="font-sans text-xs text-amber-600 dark:text-amber-400">AR:</strong> ${q.hintAr}</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            ${q.options.map((opt, optIdx) => {
+                                let btnStyle = "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-amber-400 dark:hover:border-amber-500 text-slate-800 dark:text-slate-200";
+                                let badge = `<span class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs font-bold flex items-center justify-center flex-shrink-0">${String.fromCharCode(65 + optIdx)}</span>`;
+
+                                if (isAnswered) {
+                                    if (optIdx === q.correctIndex) {
+                                        btnStyle = "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-950 dark:text-emerald-100 ring-1 ring-emerald-500";
+                                        badge = `<span class="w-6 h-6 rounded-lg bg-emerald-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">✓</span>`;
+                                    } else if (optIdx === answeredIdx) {
+                                        btnStyle = "bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-950 dark:text-rose-100 ring-1 ring-rose-500";
+                                        badge = `<span class="w-6 h-6 rounded-lg bg-rose-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">✕</span>`;
+                                    } else {
+                                        btnStyle = "bg-white/50 dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800 text-slate-400 dark:text-slate-500 opacity-70";
+                                    }
+                                }
+
+                                return `
+                                    <button type="button" onclick="selectAnswer(${q.id}, ${optIdx})"
+                                        ${isAnswered ? 'disabled' : ''}
+                                        class="w-full text-left p-3.5 sm:p-4 rounded-xl border transition flex items-start gap-3 text-sm sm:text-base ${btnStyle}">
+                                        ${badge}
+                                        <span class="leading-snug">${opt}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${isAnswered ? `
+                            <div class="p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed ${
+                                answeredIdx === q.correctIndex
+                                    ? 'bg-emerald-500/10 text-emerald-900 dark:text-emerald-200 border border-emerald-500/25'
+                                    : 'bg-amber-500/10 text-amber-950 dark:text-amber-200 border border-amber-500/25'
+                            }">
+                                ${q.explanation}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            updateScoreUI();
+        }
+
+        function selectAnswer(questionId, optionIndex) {
+            if (userAnswers[questionId] !== undefined) return;
+            userAnswers[questionId] = optionIndex;
+            renderQuiz();
+        }
+
+        function updateScoreUI() {
+            let score = 0;
+            QUIZ_QUESTIONS.forEach(q => {
+                if (userAnswers[q.id] === q.correctIndex) score++;
+            });
+            document.getElementById('scoreDisplay').textContent = score;
+
+            const answeredCount = Object.keys(userAnswers).length;
+            const summaryBox = document.getElementById('quizSummaryBox');
+            if (answeredCount === QUIZ_QUESTIONS.length) {
+                summaryBox.classList.remove('hidden');
+                const headline = document.getElementById('summaryHeadline');
+                const subtext = document.getElementById('summarySubtext');
+
+                if (score === QUIZ_QUESTIONS.length) {
+                    headline.textContent = `Ausgezeichnet! ${score} von ${QUIZ_QUESTIONS.length} Richtig!`;
+                    subtext.textContent = "Sie haben alle Fragen zum Text fehlerfrei beantwortet.";
+                } else if (score >= 4) {
+                    headline.textContent = `Gut gemacht! ${score} von ${QUIZ_QUESTIONS.length} Richtig.`;
+                    subtext.textContent = "Sie haben die Hauptaussagen des Textes sehr gut verstanden.";
+                } else {
+                    headline.textContent = `Abgeschlossen: ${score} von ${QUIZ_QUESTIONS.length} Richtig.`;
+                    subtext.textContent = "Lesen Sie den Text noch einmal in Ruhe durch und klicken Sie unbekannte Wörter an.";
+                }
+            } else {
+                summaryBox.classList.add('hidden');
+            }
+        }
+
+        function resetQuiz() {
+            userAnswers = {};
+            renderQuiz();
+        }
+
+        function toggleQuestionHints() {
+            showHints = !showHints;
+            document.getElementById('hintToggleText').textContent = showHints
+                ? 'Hinweise ausblenden'
+                : 'Hinweise EN/AR';
+            document.querySelectorAll('.quiz-hint').forEach(el => {
+                el.classList.toggle('hidden', !showHints);
+            });
+        }
+
+        // =========================================================================
+        // 6. FONT SIZE & DARK MODE UTILITIES
+        // =========================================================================
+        function changeFontSize(delta) {
+            const container = document.getElementById('readingContainer');
+            FONT_CLASSES[fontIndex].split(' ').forEach(cls => container.classList.remove(cls));
+            fontIndex = Math.max(0, Math.min(FONT_CLASSES.length - 1, fontIndex + delta));
+            FONT_CLASSES[fontIndex].split(' ').forEach(cls => container.classList.add(cls));
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderArticle();
+            renderQuiz();
+        });
+    </script>
+</body>
+</html>

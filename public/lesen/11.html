@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="de" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leseverstehen & Wortschatz: Warum sehen wir in Zufällen oft eine besondere Bedeutung?</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Playfair Display & Amiri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        serif: ['Playfair Display', 'Georgia', 'serif'],
+                        arabic: ['Amiri', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Interactive clickable word styling */
+        .word-token {
+            cursor: pointer;
+            border-radius: 0.35rem;
+            padding: 0.06rem 0.22rem;
+            margin: 0 -0.04rem;
+            transition: all 0.15s ease;
+            display: inline-block;
+            line-height: 1.75;
+            border-bottom: 1.5px dotted rgba(148, 163, 184, 0.55);
+        }
+        .word-token:hover {
+            background-color: rgba(245, 158, 11, 0.16);
+            border-bottom-color: #d97706;
+        }
+        .dark .word-token:hover {
+            background-color: rgba(251, 191, 36, 0.2);
+            border-bottom-color: #fbbf24;
+        }
+        .word-token.active-word {
+            background-color: #f59e0b;
+            color: #ffffff !important;
+            border-bottom-color: transparent;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+            transform: translateY(-1px);
+        }
+        .dark .word-token.active-word {
+            background-color: #d97706;
+            color: #ffffff !important;
+        }
+        @keyframes bannerFadeIn {
+            0% { opacity: 0.35; transform: translateY(3px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-banner {
+            animation: bannerFadeIn 0.18s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-[#F8FAFC] text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-amber-200 dark:selection:bg-amber-900">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+            <!-- Left: DE Amber Badge & Title/Subtitle -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-[#FEF3C7] dark:bg-amber-500/20 text-[#D97706] dark:text-amber-400 border border-[#FDE68A] dark:border-amber-500/30 flex items-center justify-center font-extrabold text-sm sm:text-base flex-shrink-0 shadow-2xs">
+                    DE
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white leading-tight truncate">
+                        Leseverstehen & Wortschatz
+                    </h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                        Niveau B1 / B2 • Deutsch – Englisch – العربية
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right: Font Size Controls (A-, A+) + Theme Toggle -->
+            <div class="flex items-center gap-2.5 flex-shrink-0">
+                <div class="flex items-center bg-slate-50 dark:bg-slate-800 rounded-xl p-1 border border-slate-200/90 dark:border-slate-700">
+                    <button type="button" onclick="changeFontSize(-1)" title="Schrift verkleinern" class="px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-200 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
+                        A-
+                    </button>
+                    <button type="button" onclick="changeFontSize(1)" title="Schrift vergrößern" class="px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-200 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
+                        A+
+                    </button>
+                </div>
+
+                <button type="button" id="themeToggle" onclick="toggleTheme()" class="w-9 h-9 rounded-full bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 flex items-center justify-center transition" aria-label="Farbschema wechseln">
+                    <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8 pb-20">
+
+        <!-- Sticky Warm-Cream Translation Banner (#FEF9EC) -->
+        <div id="translationBanner" class="sticky top-3 z-30 bg-[#FEF9EC]/95 dark:bg-slate-900/95 backdrop-blur-md border border-[#FDE68A] dark:border-amber-700/60 rounded-2xl p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm transition-all">
+            
+            <div class="flex items-start sm:items-center gap-4 flex-1 min-w-0">
+                <!-- Amber Cursor/Hand Icon Badge -->
+                <div class="w-10 h-10 rounded-xl bg-[#F59E0B] text-white flex items-center justify-center flex-shrink-0 shadow-2xs">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/></svg>
+                </div>
+
+                <!-- Default Idle Prompt -->
+                <div id="bannerIdleState" class="min-w-0">
+                    <p class="text-sm sm:text-[15px] font-semibold text-slate-900 dark:text-amber-100 leading-snug">
+                        Click on any German word to see its English and Arabic translation
+                    </p>
+                    <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 mt-0.5 font-arabic" dir="rtl">
+                        انقر على أي كلمة ألمانية لعرض ترجمتها باللغتين الإنجليزية والعربية
+                    </p>
+                </div>
+
+                <!-- Active Word Translation State -->
+                <div id="bannerActiveState" class="hidden flex-1 min-w-0 animate-banner">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="bannerGermanWord" class="text-base sm:text-lg font-extrabold text-slate-950 dark:text-white"></span>
+                        <span id="bannerPos" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-200/80 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200"></span>
+                        <span id="bannerBase" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+                        <button type="button" onclick="speakCurrentWord()" title="Aussprache anhören (de-DE)" class="ml-0.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-200/70 hover:bg-amber-500 hover:text-white dark:bg-slate-800 dark:hover:bg-amber-500 text-amber-900 dark:text-amber-300 text-xs font-semibold transition" aria-label="Wort vorlesen">
+                            <span>🔊 Anhören</span>
+                        </button>
+                    </div>
+                    <div class="mt-1 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3.5 text-sm">
+                        <span class="font-semibold text-slate-800 dark:text-slate-100">
+                            <span class="text-[11px] font-extrabold uppercase text-amber-700 dark:text-amber-400 mr-1">EN:</span>
+                            <span id="bannerEn"></span>
+                        </span>
+                        <span class="hidden sm:inline text-amber-300 dark:text-slate-700">|</span>
+                        <span class="font-bold text-slate-950 dark:text-amber-100 font-arabic text-lg sm:text-xl" dir="rtl">
+                            <span class="text-[11px] font-sans font-extrabold uppercase text-amber-700 dark:text-amber-400 ml-1">AR:</span>
+                            <span id="bannerAr"></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Controls: Clear Button (when active) + "Zu den Fragen ↓" Button -->
+            <div class="flex items-center gap-2 self-end sm:self-center flex-shrink-0">
+                <button type="button" id="bannerClearBtn" onclick="clearWordSelection()" title="Auswahl zurücksetzen" class="hidden w-9 h-9 rounded-xl bg-white/90 dark:bg-slate-800 text-slate-500 hover:text-rose-600 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 flex items-center justify-center text-sm font-bold transition" aria-label="Auswahl schließen">
+                    ✕
+                </button>
+                <a href="#quiz-section" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold border border-slate-200/90 dark:border-slate-700 hover:border-amber-400 transition shadow-2xs">
+                    <span>Zu den Fragen ↓</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Reading Card -->
+        <article class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/90 dark:border-slate-800 overflow-hidden">
+            <!-- Dark Navy Header Bar (#0F172A) -->
+            <div class="bg-[#0F172A] text-white px-6 sm:px-10 py-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider">
+                    <span class="px-3.5 py-1 rounded-full bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/40">
+                        PSYCHOLOGIE & WAHRNEHMUNG
+                    </span>
+                    <span class="text-slate-500">•</span>
+                    <span class="text-slate-300 tracking-widest">LESETEXT</span>
+                </div>
+
+                <!-- Perception & Patterns SVG Icon Badges -->
+                <div class="flex items-center gap-2 select-none">
+                    <span class="px-2.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-amber-300 flex items-center justify-center" title="Wahrnehmung & Mustererkennung">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                    </span>
+                    <span class="px-2.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-amber-300 flex items-center justify-center" title="Zufall & Möglichkeiten">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                        </svg>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Reading Text Content -->
+            <div id="readingContainer" class="p-6 sm:p-10 md:p-12 space-y-6 text-lg sm:text-[1.18rem] text-slate-800 dark:text-slate-200 transition-all">
+                <!-- Large Serif Headline with Clickable Words -->
+                <h2 id="articleTitle" class="font-serif text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white leading-snug pb-5 border-b border-slate-200/80 dark:border-slate-800"></h2>
+                
+                <!-- 4 Clickable Paragraphs -->
+                <div id="articleParagraphs" class="space-y-5 leading-relaxed"></div>
+
+                <div class="pt-2 text-xs font-medium text-slate-400 dark:text-slate-500">
+                    @deinWort
+                </div>
+            </div>
+        </article>
+
+        <!-- Reading Comprehension Quiz Section ("Verständnisfragen", id="quiz-section") -->
+        <section id="quiz-section" class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/90 dark:border-slate-800 p-6 sm:p-10 space-y-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">B1 / B2 Übung</span>
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-0.5">Verständnisfragen</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                        Wählen Sie für jede Frage die passende Antwort auf Grundlage des Textes aus.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Score Counter -->
+                    <div class="px-4 py-2 rounded-xl bg-[#FEF9EC] dark:bg-amber-950/40 border border-[#FDE68A] dark:border-amber-800/60 text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-300">
+                        <span id="scoreDisplay">0</span> / <span id="totalQuestionsDisplay">6</span> Richtig
+                    </div>
+
+                    <!-- Toggle English/Arabic Question Hints -->
+                    <button type="button" onclick="toggleQuestionHints()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-amber-400 transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+                        <span id="hintToggleText">Hinweise EN/AR</span>
+                    </button>
+
+                    <!-- Reset Quiz Button -->
+                    <button type="button" onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-rose-400 hover:text-rose-600 transition">
+                        Quiz zurücksetzen
+                    </button>
+                </div>
+            </div>
+
+            <!-- 6 Multiple-Choice Questions Container -->
+            <div id="questionsList" class="space-y-6"></div>
+
+            <!-- Completion Summary Banner -->
+            <div id="quizSummaryBox" class="hidden rounded-2xl bg-[#FEF9EC] dark:bg-slate-800/80 border border-[#FDE68A] dark:border-amber-700/50 p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <h3 id="summaryHeadline" class="text-lg font-bold text-slate-900 dark:text-white">Ergebnis</h3>
+                    <p id="summarySubtext" class="text-sm text-slate-600 dark:text-slate-300 mt-1"></p>
+                </div>
+                <button type="button" onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 font-semibold text-sm hover:opacity-90 transition shadow-2xs flex-shrink-0">
+                    Quiz zurücksetzen
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. EXACT GERMAN READING TEXT (VERBATIM FROM PROMPT & IMAGE)
+        // =========================================================================
+        const ARTICLE_DATA = {
+            title: "Warum sehen wir in Zufällen oft eine besondere Bedeutung?",
+            paragraphs: [
+                "Ein verspäteter Zug führt zu einer unerwarteten Begegnung, eine zufällig geöffnete Buchseite beantwortet eine persönliche Frage: In solchen Momenten glauben viele Menschen, das Leben wolle ihnen etwas mitteilen. Obwohl wir wissen, dass Zufälle vorkommen, erscheinen manche von ihnen zu passend, um bedeutungslos zu sein.",
+                "Der Grund dafür liegt teilweise in unserer Wahrnehmung. Das menschliche Gehirn sucht ständig nach Mustern, weil diese Fähigkeit früher dabei half, Gefahren schneller zu erkennen. Deshalb verbinden wir auch Ereignisse miteinander, die möglicherweise keinen tatsächlichen Zusammenhang haben. Zudem erinnern wir uns besonders gut an erstaunliche Übereinstimmungen, während wir zahllose unauffällige Zufälle sofort vergessen.",
+                "Dennoch wäre es zu einfach, jede besondere Bedeutung als Irrtum abzulehnen. Ein Zufall kann einen Menschen dazu bringen, seine Situation aus einer neuen Perspektive zu betrachten. Nicht das Ereignis selbst verändert dann sein Leben, sondern die Entscheidung, die er anschließend trifft. Auf diese Weise kann eine zufällige Begegnung tatsächlich Folgen haben, ohne dass sie vom Schicksal geplant worden sein muss.",
+                "Vielleicht brauchen wir solche Bedeutungen, um eine unübersichtliche Welt verständlicher zu machen. Entscheidend ist jedoch, Zufälle nicht mit sicheren Zeichen zu verwechseln. Sie können uns inspirieren und neue Möglichkeiten zeigen, sollten aber weder vernünftiges Denken noch persönliche Verantwortung ersetzen."
+            ]
+        };
+
+        // =========================================================================
+        // 2. COMPLETE WORD-BY-WORD DICTIONARY (100% COVERAGE OF EVERY WORD)
+        // =========================================================================
+        const DICTIONARY = {
+            // Title
+            "warum": { en: "why", ar: "لماذا", pos: "Interrogativadverb", base: "warum" },
+            "sehen": { en: "see", ar: "نرى", pos: "Verb", base: "sehen" },
+            "wir": { en: "we", ar: "نحن", pos: "Personalpronomen", base: "wir" },
+            "in": { en: "in", ar: "في", pos: "Präposition", base: "in" },
+            "zufällen": { en: "coincidences, random events (dative plural)", ar: "المصادفات / الصُّدَف", pos: "Nomen (m., Pl.)", base: "der Zufall" },
+            "oft": { en: "often, frequently", ar: "غالباً / كثيراً ما", pos: "Adverb", base: "oft" },
+            "eine": { en: "a, an", ar: "أداة تنكير", pos: "Artikel", base: "ein / eine" },
+            "besondere": { en: "special, particular", ar: "خاصة / مميّزة", pos: "Adjektiv", base: "besonder" },
+            "bedeutung": { en: "meaning, significance", ar: "معنى / دلالة / أهمية", pos: "Nomen (f.)", base: "die Bedeutung" },
+
+            // Paragraph 1
+            "ein": { en: "a, an", ar: "أداة تنكير", pos: "Artikel", base: "ein" },
+            "verspäteter": { en: "delayed, late", ar: "متأخّر", pos: "Adjektiv / Partizip II", base: "verspätet" },
+            "zug": { en: "train", ar: "قطار", pos: "Nomen (m.)", base: "der Zug" },
+            "führt": { en: "leads (führen zu = lead to)", ar: "يؤدّي (إلى)", pos: "Verb", base: "führen" },
+            "zu": { en: "to / too (zu passend = too fitting)", ar: "إلى / جداً", pos: "Präposition / Partikel", base: "zu" },
+            "einer": { en: "a, an (dative feminine)", ar: "أداة تنكير", pos: "Artikel", base: "ein / eine" },
+            "unerwarteten": { en: "unexpected", ar: "غير متوقّع", pos: "Adjektiv", base: "unerwartet" },
+            "begegnung": { en: "encounter, meeting", ar: "لقاء / مصادفة", pos: "Nomen (f.)", base: "die Begegnung" },
+            "zufällig": { en: "randomly, by chance, accidentally", ar: "بالصدفة / بشكل عشوائي", pos: "Adverb / Adjektiv", base: "zufällig" },
+            "geöffnete": { en: "opened", ar: "مفتوحة", pos: "Partizip II / Adjektiv", base: "geöffnet (öffnen)" },
+            "buchseite": { en: "page of a book", ar: "صفحة كتاب", pos: "Nomen (f.)", base: "die Buchseite" },
+            "beantwortet": { en: "answers", ar: "تُجيب عن", pos: "Verb", base: "beantworten" },
+            "persönliche": { en: "personal", ar: "شخصي / شخصية", pos: "Adjektiv", base: "persönlich" },
+            "frage": { en: "question", ar: "سؤال", pos: "Nomen (f.)", base: "die Frage" },
+            "solchen": { en: "such (dative plural)", ar: "مثل هذه", pos: "Demonstrativpronomen", base: "solcher" },
+            "momenten": { en: "moments (dative plural)", ar: "اللحظات", pos: "Nomen (m., Pl.)", base: "der Moment" },
+            "glauben": { en: "believe", ar: "يعتقد / يؤمن", pos: "Verb", base: "glauben" },
+            "viele": { en: "many", ar: "كثير من / العديد من", pos: "Indefinitpronomen", base: "viel" },
+            "menschen": { en: "people, human beings", ar: "الناس / البشر", pos: "Nomen (m., Pl.)", base: "der Mensch" },
+            "das": { en: "the / that / this", ar: "الـ / هذا", pos: "Artikel / Demonstrativpronomen", base: "das" },
+            "leben": { en: "life", ar: "الحياة", pos: "Nomen (n.)", base: "das Leben" },
+            "wolle": { en: "wants to (Konjunktiv I = allegedly wants to)", ar: "تريد أن (صيغة النقل غير المباشر)", pos: "Modalverb (Konjunktiv I)", base: "wollen" },
+            "ihnen": { en: "to them (dative plural)", ar: "لهم", pos: "Personalpronomen", base: "sie / ihnen" },
+            "etwas": { en: "something", ar: "شيئاً ما", pos: "Indefinitpronomen", base: "etwas" },
+            "mitteilen": { en: "tell, communicate, convey", ar: "يُبلغ / يُخبر / يوصِل", pos: "Verb", base: "mitteilen" },
+            "obwohl": { en: "although, even though", ar: "على الرغم من أن / رغم أن", pos: "Konjunktion", base: "obwohl" },
+            "wissen": { en: "know", ar: "نعلم / نعرف", pos: "Verb", base: "wissen" },
+            "dass": { en: "that", ar: "أنّ", pos: "Konjunktion", base: "dass" },
+            "zufälle": { en: "coincidences, random events", ar: "المصادفات / الصُّدَف", pos: "Nomen (m., Pl.)", base: "der Zufall" },
+            "vorkommen": { en: "occur, happen", ar: "تحدث / تقع", pos: "Verb", base: "vorkommen" },
+            "erscheinen": { en: "appear, seem", ar: "تبدو / تظهر", pos: "Verb", base: "erscheinen" },
+            "manche": { en: "some", ar: "بعضها", pos: "Indefinitpronomen", base: "mancher" },
+            "von": { en: "of, from", ar: "من", pos: "Präposition", base: "von" },
+            "passend": { en: "fitting, apt, suitable", ar: "مناسبة / متطابقة", pos: "Adjektiv", base: "passend" },
+            "um": { en: "in order to (um ... zu)", ar: "لكي / لأن", pos: "Konjunktion", base: "um" },
+            "bedeutungslos": { en: "meaningless, insignificant", ar: "بلا معنى / عديمة الدلالة", pos: "Adjektiv", base: "bedeutungslos" },
+            "sein": { en: "to be / his, its", ar: "تكون / ـه (حياته)", pos: "Verb / Possessivartikel", base: "sein" },
+
+            // Paragraph 2
+            "der": { en: "the", ar: "الـ", pos: "Artikel", base: "der" },
+            "grund": { en: "reason, cause", ar: "السبب", pos: "Nomen (m.)", base: "der Grund" },
+            "dafür": { en: "for this, for that", ar: "لذلك / وراء ذلك", pos: "Pronominaladverb", base: "dafür" },
+            "liegt": { en: "lies, consists (liegen in)", ar: "يكمن / يقع", pos: "Verb", base: "liegen" },
+            "teilweise": { en: "partly, partially", ar: "جزئياً", pos: "Adverb", base: "teilweise" },
+            "unserer": { en: "our (dative feminine)", ar: "ـنا (إدراكنا)", pos: "Possessivartikel", base: "unser" },
+            "wahrnehmung": { en: "perception", ar: "إدراكنا / تصوّرنا", pos: "Nomen (f.)", base: "die Wahrnehmung" },
+            "menschliche": { en: "human", ar: "البشري / الإنساني", pos: "Adjektiv", base: "menschlich" },
+            "gehirn": { en: "brain", ar: "الدماغ / العقل", pos: "Nomen (n.)", base: "das Gehirn" },
+            "sucht": { en: "searches, looks for (suchen nach)", ar: "يبحث", pos: "Verb", base: "suchen" },
+            "ständig": { en: "constantly, continuously", ar: "باستمرار / دائماً", pos: "Adverb / Adjektiv", base: "ständig" },
+            "nach": { en: "for (suchen nach = search for)", ar: "عن", pos: "Präposition", base: "nach" },
+            "mustern": { en: "patterns (dative plural)", ar: "أنماط / نماذج متكررة", pos: "Nomen (n., Pl.)", base: "das Muster" },
+            "weil": { en: "because", ar: "لأنّ", pos: "Konjunktion", base: "weil" },
+            "diese": { en: "this", ar: "هذه", pos: "Demonstrativpronomen", base: "dieser" },
+            "fähigkeit": { en: "ability, capability", ar: "القدرة / المهارة", pos: "Nomen (f.)", base: "die Fähigkeit" },
+            "früher": { en: "formerly, in the past, earlier", ar: "سابقاً / في الماضي", pos: "Adverb", base: "früher" },
+            "dabei": { en: "in doing so, with that", ar: "في ذلك", pos: "Pronominaladverb", base: "dabei" },
+            "half": { en: "helped", ar: "ساعدت", pos: "Verb (Präteritum)", base: "helfen" },
+            "gefahren": { en: "dangers, threats", ar: "المخاطر / الأخطار", pos: "Nomen (f., Pl.)", base: "die Gefahr" },
+            "schneller": { en: "faster, more quickly", ar: "بشكل أسرع", pos: "Adverb (Komparativ)", base: "schnell" },
+            "erkennen": { en: "recognize, detect, identify", ar: "اكتشاف / التعرّف على", pos: "Verb", base: "erkennen" },
+            "deshalb": { en: "therefore, that's why", ar: "لذلك / لهذا السبب", pos: "Adverb / Konjunktion", base: "deshalb" },
+            "verbinden": { en: "connect, link", ar: "نربط", pos: "Verb", base: "verbinden" },
+            "auch": { en: "also, too", ar: "أيضاً", pos: "Adverb / Fokuspartikel", base: "auch" },
+            "ereignisse": { en: "events, occurrences", ar: "أحداث / وقائع", pos: "Nomen (n., Pl.)", base: "das Ereignis" },
+            "miteinander": { en: "with each other, with one another", ar: "ببعضها البعض", pos: "Adverb", base: "miteinander" },
+            "die": { en: "which, that / the", ar: "التي / الـ", pos: "Relativpronomen / Artikel", base: "der / die / das" },
+            "möglicherweise": { en: "possibly, perhaps", ar: "ربما / من المحتمل", pos: "Adverb", base: "möglicherweise" },
+            "keinen": { en: "no, not any (accusative masculine)", ar: "لا / أيّ", pos: "Negationsartikel", base: "kein" },
+            "tatsächlichen": { en: "actual, real", ar: "حقيقي / فعلي", pos: "Adjektiv", base: "tatsächlich" },
+            "zusammenhang": { en: "connection, correlation, link", ar: "ترابط / صلة / علاقة", pos: "Nomen (m.)", base: "der Zusammenhang" },
+            "haben": { en: "have", ar: "تملك / يوجد بينها", pos: "Verb", base: "haben" },
+            "zudem": { en: "moreover, furthermore, in addition", ar: "علاوة على ذلك / بالإضافة إلى ذلك", pos: "Adverb", base: "zudem" },
+            "erinnern": { en: "remember (sich erinnern an)", ar: "نتذكّر", pos: "Verb", base: "erinnern" },
+            "uns": { en: "ourselves, us", ar: "أنفسنا / ـنا", pos: "Reflexivpronomen / Personalpronomen", base: "wir / uns" },
+            "besonders": { en: "especially, particularly", ar: "بشكل خاص", pos: "Adverb", base: "besonders" },
+            "gut": { en: "well, good", ar: "جيداً", pos: "Adverb / Adjektiv", base: "gut" },
+            "an": { en: "at, on (sich erinnern an = remember)", ar: "بـ / في", pos: "Präposition", base: "an" },
+            "erstaunliche": { en: "astonishing, amazing, remarkable", ar: "مدهشة / مذهلة", pos: "Adjektiv", base: "erstaunlich" },
+            "übereinstimmungen": { en: "coincidences, matches, agreements", ar: "التطابقات / التوافقات", pos: "Nomen (f., Pl.)", base: "die Übereinstimmung" },
+            "während": { en: "while, whereas", ar: "بينما / في حين أن", pos: "Konjunktion", base: "während" },
+            "zahllose": { en: "countless, innumerable", ar: "لا تُحصى / لا تُعدّ", pos: "Adjektiv", base: "zahllos" },
+            "unauffällige": { en: "inconspicuous, unremarkable, ordinary", ar: "عادية / غير لافتة للنظر", pos: "Adjektiv", base: "unauffällig" },
+            "sofort": { en: "immediately, right away", ar: "فوراً / على الفور", pos: "Adverb", base: "sofort" },
+            "vergessen": { en: "forget", ar: "ننسى", pos: "Verb", base: "vergessen" },
+
+            // Paragraph 3
+            "dennoch": { en: "nevertheless, yet, still", ar: "مع ذلك / رغم ذلك", pos: "Adverb / Konjunktion", base: "dennoch" },
+            "wäre": { en: "would be", ar: "سيكون (صيغة الافتراض)", pos: "Verb (Konjunktiv II)", base: "sein" },
+            "es": { en: "it", ar: "الأمر (ضمير غير شخصي)", pos: "Personalpronomen", base: "es" },
+            "einfach": { en: "simple, easy", ar: "بسيطاً / سهلاً", pos: "Adjektiv", base: "einfach" },
+            "jede": { en: "every, each", ar: "كلّ", pos: "Indefinitpronomen", base: "jeder" },
+            "als": { en: "as", ar: "كـ / باعتباره", pos: "Konjunktion / Partikel", base: "als" },
+            "irrtum": { en: "error, mistake, fallacy", ar: "خطأً / وهماً", pos: "Nomen (m.)", base: "der Irrtum" },
+            "abzulehnen": { en: "to reject, dismiss", ar: "رفض / استبعاد", pos: "Verb (Infinitiv mit zu)", base: "ablehnen" },
+            "zufall": { en: "coincidence, chance", ar: "الصدفة / المصادفة", pos: "Nomen (m.)", base: "der Zufall" },
+            "kann": { en: "can, may", ar: "يمكن أن / يستطيع", pos: "Modalverb", base: "können" },
+            "einen": { en: "a, an (accusative masculine)", ar: "أداة تنكير", pos: "Artikel", base: "ein" },
+            "dazu": { en: "to it (dazu bringen = prompt/lead someone to)", ar: "إلى ذلك (تدفع إنساناً إلى)", pos: "Pronominaladverb", base: "dazu" },
+            "bringen": { en: "bring, prompt (dazu bringen = make someone do)", ar: "تدفع / تحمل", pos: "Verb", base: "bringen" },
+            "seine": { en: "his, one's", ar: "ـه (وضعه)", pos: "Possessivartikel", base: "sein" },
+            "situation": { en: "situation", ar: "وضعه / موقفه", pos: "Nomen (f.)", base: "die Situation" },
+            "aus": { en: "from", ar: "من", pos: "Präposition", base: "aus" },
+            "neuen": { en: "new", ar: "جديدة", pos: "Adjektiv", base: "neu" },
+            "perspektive": { en: "perspective, viewpoint", ar: "زاوية نظر / منظور", pos: "Nomen (f.)", base: "die Perspektive" },
+            "betrachten": { en: "to view, look at, consider", ar: "تأمّل / النظر إلى", pos: "Verb", base: "betrachten" },
+            "nicht": { en: "not", ar: "ليس / لا", pos: "Negationspartikel", base: "nicht" },
+            "ereignis": { en: "event, occurrence", ar: "الحدث", pos: "Nomen (n.)", base: "das Ereignis" },
+            "selbst": { en: "itself", ar: "نفسه / بحد ذاته", pos: "Fokuspartikel", base: "selbst" },
+            "verändert": { en: "changes", ar: "يُغيّر", pos: "Verb", base: "verändern" },
+            "dann": { en: "then", ar: "حينئذٍ / عندها", pos: "Adverb", base: "dann" },
+            "sondern": { en: "but rather (nicht ..., sondern = not ..., but)", ar: "بل", pos: "Konjunktion", base: "sondern" },
+            "entscheidung": { en: "decision", ar: "القرار", pos: "Nomen (f.)", base: "die Entscheidung" },
+            "er": { en: "he, one", ar: "هو (الإنسان)", pos: "Personalpronomen", base: "er" },
+            "anschließend": { en: "subsequently, afterwards", ar: "بعد ذلك / لاحقاً", pos: "Adverb / Adjektiv", base: "anschließend" },
+            "trifft": { en: "makes (eine Entscheidung treffen = make a decision)", ar: "يتّخذه", pos: "Verb", base: "treffen" },
+            "auf": { en: "in, on (auf diese Weise = in this way)", ar: "على / بـ", pos: "Präposition", base: "auf" },
+            "weise": { en: "way, manner", ar: "نحو / طريقة", pos: "Nomen (f.)", base: "die Weise" },
+            "zufällige": { en: "accidental, chance, random", ar: "عابرة / بالصدفة", pos: "Adjektiv", base: "zufällig" },
+            "tatsächlich": { en: "actually, indeed, really", ar: "بالفعل / حقاً", pos: "Adverb / Adjektiv", base: "tatsächlich" },
+            "folgen": { en: "consequences, results", ar: "نتائج / تبعات", pos: "Nomen (f., Pl.)", base: "die Folge" },
+            "ohne": { en: "without (ohne dass = without)", ar: "دون / بدون", pos: "Präposition / Konjunktion", base: "ohne" },
+            "sie": { en: "she, it, they", ar: "هي (المصادفة)", pos: "Personalpronomen", base: "sie" },
+            "vom": { en: "by the (von + dem)", ar: "من قِبَل الـ", pos: "Präposition + Artikel", base: "von dem" },
+            "schicksal": { en: "fate, destiny", ar: "القَدَر", pos: "Nomen (n.)", base: "das Schicksal" },
+            "geplant": { en: "planned", ar: "مُخطَّطاً لها", pos: "Partizip II", base: "planen" },
+            "worden": { en: "been (passive perfect auxiliary)", ar: "تمّ (فعل مساعد للمبني للمجهول)", pos: "Hilfsverb (Partizip II)", base: "werden" },
+            "muss": { en: "must, has to", ar: "يجب / يلزم", pos: "Modalverb", base: "müssen" },
+
+            // Paragraph 4
+            "vielleicht": { en: "perhaps, maybe", ar: "ربما / لعلّ", pos: "Adverb", base: "vielleicht" },
+            "brauchen": { en: "need, require", ar: "نحتاج", pos: "Verb", base: "brauchen" },
+            "solche": { en: "such", ar: "مثل هذه", pos: "Demonstrativpronomen", base: "solcher" },
+            "bedeutungen": { en: "meanings, significances", ar: "الدلالات / المعاني", pos: "Nomen (f., Pl.)", base: "die Bedeutung" },
+            "unübersichtliche": { en: "complex, confusing, hard-to-grasp", ar: "معقّد / متشابك / يصعب الإحاطة به", pos: "Adjektiv", base: "unübersichtlich" },
+            "welt": { en: "world", ar: "العالم", pos: "Nomen (f.)", base: "die Welt" },
+            "verständlicher": { en: "more understandable, clearer", ar: "أكثر وضوحاً وقابلية للفهم", pos: "Adjektiv (Komparativ)", base: "verständlich" },
+            "machen": { en: "make", ar: "جعل", pos: "Verb", base: "machen" },
+            "entscheidend": { en: "crucial, decisive", ar: "الحاسم / الجوهري", pos: "Adjektiv", base: "entscheidend" },
+            "ist": { en: "is", ar: "هو / يكون", pos: "Verb", base: "sein" },
+            "jedoch": { en: "however, though", ar: "إلا أن / غير أن", pos: "Adverb / Konjunktion", base: "jedoch" },
+            "mit": { en: "with (verwechseln mit = confuse with)", ar: "بـ / مع", pos: "Präposition", base: "mit" },
+            "sicheren": { en: "certain, sure, reliable", ar: "أكيدة / يقينية", pos: "Adjektiv", base: "sicher" },
+            "zeichen": { en: "signs, omens", ar: "علامات / إشارات", pos: "Nomen (n., Pl.)", base: "das Zeichen" },
+            "verwechseln": { en: "to confuse, mistake for", ar: "الخلط بين", pos: "Verb", base: "verwechseln" },
+            "können": { en: "can, are able to", ar: "تستطيع / يمكنها", pos: "Modalverb", base: "können" },
+            "inspirieren": { en: "inspire", ar: "تُلهمنا", pos: "Verb", base: "inspirieren" },
+            "und": { en: "and", ar: "و", pos: "Konjunktion", base: "und" },
+            "neue": { en: "new", ar: "جديدة", pos: "Adjektiv", base: "neu" },
+            "möglichkeiten": { en: "possibilities, opportunities", ar: "إمكانات / فرصاً", pos: "Nomen (f., Pl.)", base: "die Möglichkeit" },
+            "zeigen": { en: "show", ar: "تُرينا / تُظهر لنا", pos: "Verb", base: "zeigen" },
+            "sollten": { en: "should", ar: "ينبغي ألا", pos: "Modalverb (Konjunktiv II)", base: "sollen" },
+            "aber": { en: "but, however", ar: "ولكن", pos: "Konjunktion", base: "aber" },
+            "weder": { en: "neither (weder ... noch = neither ... nor)", ar: "لا (جزء من: لا ... ولا)", pos: "Konjunktion", base: "weder" },
+            "vernünftiges": { en: "reasonable, rational, sound", ar: "العقلاني / المنطقي", pos: "Adjektiv", base: "vernünftig" },
+            "denken": { en: "thinking, thought", ar: "التفكير", pos: "Nomen (n.)", base: "das Denken" },
+            "noch": { en: "nor (weder ... noch = neither ... nor)", ar: "ولا", pos: "Konjunktion", base: "noch" },
+            "verantwortung": { en: "responsibility", ar: "المسؤولية", pos: "Nomen (f.)", base: "die Verantwortung" },
+            "ersetzen": { en: "replace, substitute", ar: "تحلّ محلّ / تُغني عن", pos: "Verb", base: "ersetzen" }
+        };
+
+        // =========================================================================
+        // 3. 6 B1/B2 COMPREHENSION QUESTIONS (4 OPTIONS EACH, COVERING ALL 4 PARAGRAPHS)
+        // =========================================================================
+        const QUIZ_QUESTIONS = [
+            {
+                id: 1,
+                question: "1. Was glauben viele Menschen in besonderen Momenten wie einer unerwarteten Begegnung (1. Abschnitt)?",
+                hintEn: "What do many people believe in special moments like an unexpected encounter (paragraph 1)?",
+                hintAr: "ماذا يعتقد الكثير من الناس في لحظات خاصة مثل لقاء غير متوقّع (الفقرة الأولى)؟",
+                options: [
+                    "Dass alle Zufälle völlig bedeutungslos und langweilig sind.",
+                    "Dass das Leben ihnen etwas mitteilen wolle.",
+                    "Dass verspätete Züge niemals vorkommen.",
+                    "Dass Bücher keine Antworten auf persönliche Fragen geben können."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Richtig! Im ersten Abschnitt steht: „In solchen Momenten glauben viele Menschen, das Leben wolle ihnen etwas mitteilen.“"
+            },
+            {
+                id: 2,
+                question: "2. Warum sucht das menschliche Gehirn laut dem zweiten Abschnitt ständig nach Mustern?",
+                hintEn: "Why does the human brain constantly search for patterns according to the second paragraph?",
+                hintAr: "لماذا يبحث الدماغ البشري باستمرار عن أنماط متكررة وفقاً للفقرة الثانية؟",
+                options: [
+                    "Weil diese Fähigkeit früher dabei half, Gefahren schneller zu erkennen.",
+                    "Weil das Gehirn unauffällige Zufälle besonders lange speichern möchte.",
+                    "Weil alle Ereignisse immer einen tatsächlichen Zusammenhang haben.",
+                    "Weil wir erstaunliche Übereinstimmungen sofort vergessen."
+                ],
+                correctIndex: 0,
+                explanation: "Erklärung: Genau! Im zweiten Abschnitt wird erklärt, dass das menschliche Gehirn ständig nach Mustern sucht, weil diese Fähigkeit früher dabei half, Gefahren schneller zu erkennen."
+            },
+            {
+                id: 3,
+                question: "3. Wie geht unser Gedächtnis laut dem zweiten Abschnitt mit verschiedenen Zufällen um?",
+                hintEn: "How does our memory deal with different coincidences according to the second paragraph?",
+                hintAr: "كيف تتعامل ذاكرتنا مع المصادفات المختلفة وفقاً للفقرة الثانية؟",
+                options: [
+                    "Wir merken uns ausnahmslos jeden einzelnen Zufall des Alltags.",
+                    "Wir erinnern uns besonders gut an erstaunliche Übereinstimmungen und vergessen zahllose unauffällige Zufälle sofort.",
+                    "Wir vergessen erstaunliche Übereinstimmungen schneller als normale Ereignisse.",
+                    "Wir verbinden nur Ereignisse, die wissenschaftlich zusammenhängen."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Korrekt! Im zweiten Abschnitt heißt es: „Zudem erinnern wir uns besonders gut an erstaunliche Übereinstimmungen, während wir zahllose unauffällige Zufälle sofort vergessen.“"
+            },
+            {
+                id: 4,
+                question: "4. Was verändert laut dem dritten Abschnitt tatsächlich das Leben eines Menschen nach einem Zufall?",
+                hintEn: "What actually changes a person's life after a coincidence according to the third paragraph?",
+                hintAr: "ما الذي يُغيّر حياة الإنسان فعلياً بعد حدوث مصادفة وفقاً للفقرة الثالثة؟",
+                options: [
+                    "Ausschließlich das Schicksal, das alles im Voraus geplant hat.",
+                    "Nicht das Ereignis selbst, sondern die Entscheidung, die der Mensch anschließend trifft.",
+                    "Die Tatsache, dass man seine Situation aus keiner neuen Perspektive betrachtet.",
+                    "Dass zufällige Begegnungen niemals Folgen haben."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Richtig! Ein Zufall kann einen Menschen dazu bringen, seine Situation neu zu betrachten: „Nicht das Ereignis selbst verändert dann sein Leben, sondern die Entscheidung, die er anschließend trifft.“"
+            },
+            {
+                id: 5,
+                question: "5. Wozu können uns solche Bedeutungen laut dem vierten Abschnitt dienen?",
+                hintEn: "What purpose can such meanings serve for us according to the fourth paragraph?",
+                hintAr: "فيمَ يمكن أن تفيدنا هذه الدلالات والمعاني وفقاً للفقرة الرابعة؟",
+                options: [
+                    "Um eine unübersichtliche Welt verständlicher zu machen.",
+                    "Um vernünftiges Denken komplett überflüssig zu machen.",
+                    "Um sichere Vorhersagen über die Zukunft zu treffen.",
+                    "Um persönliche Verantwortung abzugeben."
+                ],
+                correctIndex: 0,
+                explanation: "Erklärung: Stimmt! Im ersten Satz des vierten Abschnitts steht: „Vielleicht brauchen wir solche Bedeutungen, um eine unübersichtliche Welt verständlicher zu machen.“"
+            },
+            {
+                id: 6,
+                question: "6. Was betont der Schlusssatz über den richtigen Umgang mit Zufällen?",
+                hintEn: "What does the final sentence emphasize about the right way to deal with coincidences?",
+                hintAr: "ما الذي تؤكده الجملة الأخيرة بشأن التعامل السليم مع المصادفات؟",
+                options: [
+                    "Zufälle sollten als sichere Zeichen betrachtet werden, denen man blind folgt.",
+                    "Zufälle können inspirieren und neue Möglichkeiten zeigen, sollten aber weder vernünftiges Denken noch persönliche Verantwortung ersetzen.",
+                    "Man sollte Zufälle weder zum Nachdenken noch zur Inspiration nutzen.",
+                    "Vernünftiges Denken ist bei wichtigen Entscheidungen unwichtig."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Perfekt! Der Schlusssatz lautet: „Sie können uns inspirieren und neue Möglichkeiten zeigen, sollten aber weder vernünftiges Denken noch persönliche Verantwortung ersetzen.“"
+            }
+        ];
+
+        // =========================================================================
+        // 4. INTERACTIVE RENDERING & SMART WORD LOOKUP STATE
+        // =========================================================================
+        let activeWordEl = null;
+        let currentSpokenWord = "";
+        let userAnswers = {};
+        let showHints = false;
+
+        const FONT_CLASSES = ["text-base sm:text-lg", "text-lg sm:text-[1.18rem]", "text-xl sm:text-2xl"];
+        let fontIndex = 1;
+
+        function createInteractiveTextHTML(text) {
+            const tokens = text.split(/(\s+)/);
+            return tokens.map(token => {
+                if (/^\s+$/.test(token)) return token;
+                const match = token.match(/^([^\w\däöüÄÖÜß]*)([\w\däöüÄÖÜß]+(?:['’.-][\w\däöüÄÖÜß]+)*[.-]?)([^\w\däöüÄÖÜß]*)$/);
+                if (!match) return `<span>${token}</span>`;
+                let [, leadingPunct, coreWord, trailingPunct] = match;
+
+                const lowerCore = coreWord.toLowerCase();
+                if (coreWord.endsWith('.') && !DICTIONARY[lowerCore]) {
+                    coreWord = coreWord.slice(0, -1);
+                    trailingPunct = '.' + trailingPunct;
+                }
+
+                const lookupKey = coreWord.toLowerCase();
+                const safeWordAttr = coreWord.replace(/"/g, '&quot;');
+                return `${leadingPunct}<span class="word-token" data-word="${safeWordAttr}" data-key="${lookupKey}" onclick="handleWordClick(this)">${coreWord}</span>${trailingPunct}`;
+            }).join('');
+        }
+
+        function renderArticle() {
+            document.getElementById('articleTitle').innerHTML = createInteractiveTextHTML(ARTICLE_DATA.title);
+            document.getElementById('articleParagraphs').innerHTML = ARTICLE_DATA.paragraphs
+                .map(p => `<p>${createInteractiveTextHTML(p)}</p>`)
+                .join('');
+        }
+
+        function lookupWordEntry(key, surfaceWord) {
+            if (DICTIONARY[key]) return DICTIONARY[key];
+            const cleaned = key.replace(/^[.,;:!?„“"‚‘'()-]+|[.,;:!?„“"‚‘'()-]+$/g, "");
+            if (DICTIONARY[cleaned]) return DICTIONARY[cleaned];
+            return {
+                en: surfaceWord,
+                ar: "كلمة ألمانية",
+                pos: "Wort",
+                base: surfaceWord
+            };
+        }
+
+        function handleWordClick(el) {
+            if (activeWordEl) {
+                activeWordEl.classList.remove('active-word');
+            }
+            activeWordEl = el;
+            el.classList.add('active-word');
+
+            const surfaceWord = el.getAttribute('data-word');
+            const key = el.getAttribute('data-key');
+            currentSpokenWord = surfaceWord;
+
+            const entry = lookupWordEntry(key, surfaceWord);
+
+            document.getElementById('bannerGermanWord').textContent = surfaceWord;
+            document.getElementById('bannerPos').textContent = entry.pos;
+            document.getElementById('bannerBase').textContent =
+                entry.base && entry.base.toLowerCase() !== surfaceWord.toLowerCase()
+                    ? `(${entry.base})`
+                    : '';
+            document.getElementById('bannerEn').textContent = entry.en;
+            document.getElementById('bannerAr').textContent = entry.ar;
+
+            document.getElementById('bannerIdleState').classList.add('hidden');
+            const activeState = document.getElementById('bannerActiveState');
+            activeState.classList.remove('hidden');
+            activeState.classList.remove('animate-banner');
+            void activeState.offsetWidth;
+            activeState.classList.add('animate-banner');
+
+            document.getElementById('bannerClearBtn').classList.remove('hidden');
+        }
+
+        function clearWordSelection() {
+            if (activeWordEl) {
+                activeWordEl.classList.remove('active-word');
+                activeWordEl = null;
+            }
+            currentSpokenWord = "";
+            document.getElementById('bannerActiveState').classList.add('hidden');
+            document.getElementById('bannerClearBtn').classList.add('hidden');
+            document.getElementById('bannerIdleState').classList.remove('hidden');
+        }
+
+        function speakCurrentWord() {
+            if (!currentSpokenWord || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(currentSpokenWord);
+            utterance.lang = 'de-DE';
+            utterance.rate = 0.92;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // =========================================================================
+        // 5. QUIZ RENDERING & INTERACTION
+        // =========================================================================
+        function renderQuiz() {
+            const container = document.getElementById('questionsList');
+            document.getElementById('totalQuestionsDisplay').textContent = QUIZ_QUESTIONS.length;
+
+            container.innerHTML = QUIZ_QUESTIONS.map(q => {
+                const answeredIdx = userAnswers[q.id];
+                const isAnswered = answeredIdx !== undefined;
+
+                return `
+                    <div class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-5 sm:p-6 space-y-4">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
+                                ${q.question}
+                            </h3>
+                            <div class="quiz-hint ${showHints ? '' : 'hidden'} mt-2.5 space-y-1 text-xs bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                                <p class="text-slate-600 dark:text-slate-300"><strong class="text-amber-600 dark:text-amber-400">EN:</strong> ${q.hintEn}</p>
+                                <p class="text-slate-800 dark:text-amber-200 font-arabic text-base" dir="rtl"><strong class="font-sans text-xs text-amber-600 dark:text-amber-400">AR:</strong> ${q.hintAr}</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            ${q.options.map((opt, optIdx) => {
+                                let btnStyle = "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-amber-400 dark:hover:border-amber-500 text-slate-800 dark:text-slate-200";
+                                let badge = `<span class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs font-bold flex items-center justify-center flex-shrink-0">${String.fromCharCode(65 + optIdx)}</span>`;
+
+                                if (isAnswered) {
+                                    if (optIdx === q.correctIndex) {
+                                        btnStyle = "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-950 dark:text-emerald-100 ring-1 ring-emerald-500";
+                                        badge = `<span class="w-6 h-6 rounded-lg bg-emerald-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">✓</span>`;
+                                    } else if (optIdx === answeredIdx) {
+                                        btnStyle = "bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-950 dark:text-rose-100 ring-1 ring-rose-500";
+                                        badge = `<span class="w-6 h-6 rounded-lg bg-rose-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">✕</span>`;
+                                    } else {
+                                        btnStyle = "bg-white/50 dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800 text-slate-400 dark:text-slate-500 opacity-70";
+                                    }
+                                }
+
+                                return `
+                                    <button type="button" onclick="selectAnswer(${q.id}, ${optIdx})"
+                                        ${isAnswered ? 'disabled' : ''}
+                                        class="w-full text-left p-3.5 sm:p-4 rounded-xl border transition flex items-start gap-3 text-sm sm:text-base ${btnStyle}">
+                                        ${badge}
+                                        <span class="leading-snug">${opt}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${isAnswered ? `
+                            <div class="p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed ${
+                                answeredIdx === q.correctIndex
+                                    ? 'bg-emerald-500/10 text-emerald-900 dark:text-emerald-200 border border-emerald-500/25'
+                                    : 'bg-amber-500/10 text-amber-950 dark:text-amber-200 border border-amber-500/25'
+                            }">
+                                ${q.explanation}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            updateScoreUI();
+        }
+
+        function selectAnswer(questionId, optionIndex) {
+            if (userAnswers[questionId] !== undefined) return;
+            userAnswers[questionId] = optionIndex;
+            renderQuiz();
+        }
+
+        function updateScoreUI() {
+            let score = 0;
+            QUIZ_QUESTIONS.forEach(q => {
+                if (userAnswers[q.id] === q.correctIndex) score++;
+            });
+            document.getElementById('scoreDisplay').textContent = score;
+
+            const answeredCount = Object.keys(userAnswers).length;
+            const summaryBox = document.getElementById('quizSummaryBox');
+            if (answeredCount === QUIZ_QUESTIONS.length) {
+                summaryBox.classList.remove('hidden');
+                const headline = document.getElementById('summaryHeadline');
+                const subtext = document.getElementById('summarySubtext');
+
+                if (score === QUIZ_QUESTIONS.length) {
+                    headline.textContent = `Ausgezeichnet! ${score} von ${QUIZ_QUESTIONS.length} Richtig!`;
+                    subtext.textContent = "Sie haben alle Fragen zum Text fehlerfrei beantwortet.";
+                } else if (score >= 4) {
+                    headline.textContent = `Gut gemacht! ${score} von ${QUIZ_QUESTIONS.length} Richtig.`;
+                    subtext.textContent = "Sie haben die Hauptaussagen des Textes sehr gut verstanden.";
+                } else {
+                    headline.textContent = `Abgeschlossen: ${score} von ${QUIZ_QUESTIONS.length} Richtig.`;
+                    subtext.textContent = "Lesen Sie den Text noch einmal in Ruhe durch und klicken Sie unbekannte Wörter an.";
+                }
+            } else {
+                summaryBox.classList.add('hidden');
+            }
+        }
+
+        function resetQuiz() {
+            userAnswers = {};
+            renderQuiz();
+        }
+
+        function toggleQuestionHints() {
+            showHints = !showHints;
+            document.getElementById('hintToggleText').textContent = showHints
+                ? 'Hinweise ausblenden'
+                : 'Hinweise EN/AR';
+            document.querySelectorAll('.quiz-hint').forEach(el => {
+                el.classList.toggle('hidden', !showHints);
+            });
+        }
+
+        // =========================================================================
+        // 6. FONT SIZE & DARK MODE UTILITIES
+        // =========================================================================
+        function changeFontSize(delta) {
+            const container = document.getElementById('readingContainer');
+            FONT_CLASSES[fontIndex].split(' ').forEach(cls => container.classList.remove(cls));
+            fontIndex = Math.max(0, Math.min(FONT_CLASSES.length - 1, fontIndex + delta));
+            FONT_CLASSES[fontIndex].split(' ').forEach(cls => container.classList.add(cls));
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderArticle();
+            renderQuiz();
+        });
+    </script>
+</body>
+</html>

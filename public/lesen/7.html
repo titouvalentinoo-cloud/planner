@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="de" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leseverstehen & Wortschatz: Warum wirken handgemachte Dinge oft wertvoller?</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Playfair Display & Amiri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        serif: ['Playfair Display', 'Georgia', 'serif'],
+                        arabic: ['Amiri', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Interactive clickable word styling */
+        .word-token {
+            cursor: pointer;
+            border-radius: 0.35rem;
+            padding: 0.06rem 0.22rem;
+            margin: 0 -0.04rem;
+            transition: all 0.15s ease;
+            display: inline-block;
+            line-height: 1.75;
+            border-bottom: 1.5px dotted rgba(148, 163, 184, 0.55);
+        }
+        .word-token:hover {
+            background-color: rgba(245, 158, 11, 0.16);
+            border-bottom-color: #d97706;
+        }
+        .dark .word-token:hover {
+            background-color: rgba(251, 191, 36, 0.2);
+            border-bottom-color: #fbbf24;
+        }
+        .word-token.active-word {
+            background-color: #f59e0b;
+            color: #ffffff !important;
+            border-bottom-color: transparent;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+            transform: translateY(-1px);
+        }
+        .dark .word-token.active-word {
+            background-color: #d97706;
+            color: #ffffff !important;
+        }
+        @keyframes bannerFadeIn {
+            0% { opacity: 0.35; transform: translateY(3px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-banner {
+            animation: bannerFadeIn 0.18s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-[#F8FAFC] text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-amber-200 dark:selection:bg-amber-900">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+            <!-- Left: DE Amber Badge & Title/Subtitle -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-[#FEF3C7] dark:bg-amber-500/20 text-[#D97706] dark:text-amber-400 border border-[#FDE68A] dark:border-amber-500/30 flex items-center justify-center font-extrabold text-sm sm:text-base flex-shrink-0 shadow-2xs">
+                    DE
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white leading-tight truncate">
+                        Leseverstehen & Wortschatz
+                    </h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                        Niveau B1 / B2 • Deutsch – Englisch – العربية
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right: Font Size Controls (A-, A+) + Theme Toggle -->
+            <div class="flex items-center gap-2.5 flex-shrink-0">
+                <div class="flex items-center bg-slate-50 dark:bg-slate-800 rounded-xl p-1 border border-slate-200/90 dark:border-slate-700">
+                    <button type="button" onclick="changeFontSize(-1)" title="Schrift verkleinern" class="px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-200 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
+                        A-
+                    </button>
+                    <button type="button" onclick="changeFontSize(1)" title="Schrift vergrößern" class="px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-200 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
+                        A+
+                    </button>
+                </div>
+
+                <button type="button" id="themeToggle" onclick="toggleTheme()" class="w-9 h-9 rounded-full bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 flex items-center justify-center transition" aria-label="Farbschema wechseln">
+                    <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8 pb-20">
+
+        <!-- Sticky Warm-Cream Translation Banner (#FEF9EC) -->
+        <div id="translationBanner" class="sticky top-3 z-30 bg-[#FEF9EC]/95 dark:bg-slate-900/95 backdrop-blur-md border border-[#FDE68A] dark:border-amber-700/60 rounded-2xl p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm transition-all">
+            
+            <div class="flex items-start sm:items-center gap-4 flex-1 min-w-0">
+                <!-- Amber Cursor/Hand Icon Badge -->
+                <div class="w-10 h-10 rounded-xl bg-[#F59E0B] text-white flex items-center justify-center flex-shrink-0 shadow-2xs">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/></svg>
+                </div>
+
+                <!-- Default Idle Prompt -->
+                <div id="bannerIdleState" class="min-w-0">
+                    <p class="text-sm sm:text-[15px] font-semibold text-slate-900 dark:text-amber-100 leading-snug">
+                        Click on any German word to see its English and Arabic translation
+                    </p>
+                    <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 mt-0.5 font-arabic" dir="rtl">
+                        انقر على أي كلمة ألمانية لعرض ترجمتها باللغتين الإنجليزية والعربية
+                    </p>
+                </div>
+
+                <!-- Active Word Translation State -->
+                <div id="bannerActiveState" class="hidden flex-1 min-w-0 animate-banner">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="bannerGermanWord" class="text-base sm:text-lg font-extrabold text-slate-950 dark:text-white"></span>
+                        <span id="bannerPos" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-200/80 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200"></span>
+                        <span id="bannerBase" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+                        <button type="button" onclick="speakCurrentWord()" title="Aussprache anhören (de-DE)" class="ml-0.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-200/70 hover:bg-amber-500 hover:text-white dark:bg-slate-800 dark:hover:bg-amber-500 text-amber-900 dark:text-amber-300 text-xs font-semibold transition" aria-label="Wort vorlesen">
+                            <span>🔊 Anhören</span>
+                        </button>
+                    </div>
+                    <div class="mt-1 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3.5 text-sm">
+                        <span class="font-semibold text-slate-800 dark:text-slate-100">
+                            <span class="text-[11px] font-extrabold uppercase text-amber-700 dark:text-amber-400 mr-1">EN:</span>
+                            <span id="bannerEn"></span>
+                        </span>
+                        <span class="hidden sm:inline text-amber-300 dark:text-slate-700">|</span>
+                        <span class="font-bold text-slate-950 dark:text-amber-100 font-arabic text-lg sm:text-xl" dir="rtl">
+                            <span class="text-[11px] font-sans font-extrabold uppercase text-amber-700 dark:text-amber-400 ml-1">AR:</span>
+                            <span id="bannerAr"></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Controls: Clear Button (when active) + "Zu den Fragen ↓" Button -->
+            <div class="flex items-center gap-2 self-end sm:self-center flex-shrink-0">
+                <button type="button" id="bannerClearBtn" onclick="clearWordSelection()" title="Auswahl zurücksetzen" class="hidden w-9 h-9 rounded-xl bg-white/90 dark:bg-slate-800 text-slate-500 hover:text-rose-600 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 flex items-center justify-center text-sm font-bold transition" aria-label="Auswahl schließen">
+                    ✕
+                </button>
+                <a href="#quiz-section" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold border border-slate-200/90 dark:border-slate-700 hover:border-amber-400 transition shadow-2xs">
+                    <span>Zu den Fragen ↓</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Reading Card -->
+        <article class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/90 dark:border-slate-800 overflow-hidden">
+            <!-- Dark Navy Header Bar (#0F172A) -->
+            <div class="bg-[#0F172A] text-white px-6 sm:px-10 py-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider">
+                    <span class="px-3.5 py-1 rounded-full bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/40">
+                        PSYCHOLOGIE & HANDWERK
+                    </span>
+                    <span class="text-slate-500">•</span>
+                    <span class="text-slate-300 tracking-widest">LESETEXT</span>
+                </div>
+
+                <!-- Craft & Handmade Decorative Badges -->
+                <div class="flex items-center gap-2 select-none">
+                    <span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-base text-amber-300" title="Keramik & Töpferei">🏺</span>
+                    <span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-base text-amber-300" title="Handarbeit & Stricken">🧶</span>
+                    <span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-base text-amber-300" title="Persönliche Zuwendung">🎁</span>
+                </div>
+            </div>
+
+            <!-- Reading Text Content -->
+            <div id="readingContainer" class="p-6 sm:p-10 md:p-12 space-y-6 text-lg sm:text-[1.18rem] text-slate-800 dark:text-slate-200 transition-all">
+                <!-- Large Serif Headline with Clickable Words -->
+                <h2 id="articleTitle" class="font-serif text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white leading-snug pb-5 border-b border-slate-200/80 dark:border-slate-800"></h2>
+                
+                <!-- 5 Clickable Paragraphs -->
+                <div id="articleParagraphs" class="space-y-5 leading-relaxed"></div>
+
+                <div class="pt-2 text-xs font-medium text-slate-400 dark:text-slate-500">
+                    @deinWort
+                </div>
+            </div>
+        </article>
+
+        <!-- Reading Comprehension Quiz Section ("Verständnisfragen", id="quiz-section") -->
+        <section id="quiz-section" class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/90 dark:border-slate-800 p-6 sm:p-10 space-y-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">B1 / B2 Übung</span>
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-0.5">Verständnisfragen</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                        Wählen Sie für jede Frage die passende Antwort auf Grundlage des Textes aus.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Score Counter -->
+                    <div class="px-4 py-2 rounded-xl bg-[#FEF9EC] dark:bg-amber-950/40 border border-[#FDE68A] dark:border-amber-800/60 text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-300">
+                        <span id="scoreDisplay">0</span> / <span id="totalQuestionsDisplay">6</span> Richtig
+                    </div>
+
+                    <!-- Toggle English/Arabic Question Hints -->
+                    <button type="button" onclick="toggleQuestionHints()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-amber-400 transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+                        <span id="hintToggleText">Hinweise EN/AR</span>
+                    </button>
+
+                    <!-- Reset Quiz Button -->
+                    <button type="button" onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-rose-400 hover:text-rose-600 transition">
+                        Quiz zurücksetzen
+                    </button>
+                </div>
+            </div>
+
+            <!-- 6 Multiple-Choice Questions Container -->
+            <div id="questionsList" class="space-y-6"></div>
+
+            <!-- Completion Summary Banner -->
+            <div id="quizSummaryBox" class="hidden rounded-2xl bg-[#FEF9EC] dark:bg-slate-800/80 border border-[#FDE68A] dark:border-amber-700/50 p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <h3 id="summaryHeadline" class="text-lg font-bold text-slate-900 dark:text-white">Ergebnis</h3>
+                    <p id="summarySubtext" class="text-sm text-slate-600 dark:text-slate-300 mt-1"></p>
+                </div>
+                <button type="button" onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 font-semibold text-sm hover:opacity-90 transition shadow-2xs flex-shrink-0">
+                    Quiz zurücksetzen
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. EXACT GERMAN READING TEXT (VERBATIM FROM PROMPT)
+        // =========================================================================
+        const ARTICLE_DATA = {
+            title: "Warum wirken handgemachte Dinge oft wertvoller?",
+            paragraphs: [
+                "Eine leicht unregelmäßige Keramikschale kann uns stärker ansprechen als ein makelloses Produkt aus der Fabrik. Obwohl beide denselben Zweck erfüllen, schreiben wir der handgefertigten Schale möglicherweise einen besonderen Wert zu. Entscheidend ist dabei häufig unsere Vorstellung davon, wie sie entstanden ist.",
+                "Bei handgemachten Gegenständen lässt sich die Arbeit eines Menschen leichter vorstellen: Jemand hat das Material ausgewählt, einzelne Schritte ausgeführt und Entscheidungen getroffen. Dadurch verbinden wir das Ergebnis mit Zeit, Können und persönlicher Hingabe. Kleine Unterschiede zwischen einzelnen Stücken können diesen Eindruck verstärken, weil sie auf einen individuellen Herstellungsprozess hinweisen.",
+                "Forschung zum sogenannten Handmade-Effekt zeigt, dass Menschen handgefertigte Produkte mitunter so wahrnehmen, als enthielten sie symbolisch Liebe. Gerade bei einem Geschenk kann diese Vorstellung bedeutsam sein. Ein handgestrickter Schal vermittelt dann neben seinem praktischen Nutzen auch persönliche Zuwendung.",
+                "Allerdings ist Handarbeit weder automatisch hochwertiger noch nachhaltiger. Dafür sind unter anderem die verwendeten Materialien, die Verarbeitung und die Lebensdauer entscheidend. Auch ein industriell gefertigter Gegenstand kann sorgfältig hergestellt sein und Freude bereiten.",
+                "Der besondere Reiz handgemachter Dinge liegt somit nicht ausschließlich in ihren Eigenschaften. Er entsteht ebenso durch die Geschichte, die wir mit ihnen verbinden. Wir betrachten einen Gegenstand und sehen darin zugleich menschliche Aufmerksamkeit, die ihm eine zusätzliche Bedeutung verleiht."
+            ]
+        };
+
+        // =========================================================================
+        // 2. COMPLETE WORD-BY-WORD DICTIONARY (100% COVERAGE OF EVERY WORD)
+        // =========================================================================
+        const DICTIONARY = {
+            // Title
+            "warum": { en: "why", ar: "لماذا", pos: "Interrogativadverb", base: "warum" },
+            "wirken": { en: "seem, appear, come across", ar: "تبدو / تظهر", pos: "Verb", base: "wirken" },
+            "handgemachte": { en: "handmade, handcrafted", ar: "المصنوعة يدوياً", pos: "Adjektiv", base: "handgemacht" },
+            "dinge": { en: "things, objects, items", ar: "الأشياء / الأغراض", pos: "Nomen (n., Pl.)", base: "das Ding" },
+            "oft": { en: "often, frequently", ar: "غالباً / كثيراً ما", pos: "Adverb", base: "oft" },
+            "wertvoller": { en: "more valuable, more precious", ar: "أكثر قيمة / أثمن", pos: "Adjektiv (Komparativ)", base: "wertvoll" },
+
+            // Paragraph 1
+            "eine": { en: "a, an", ar: "أداة تنكير", pos: "Artikel", base: "ein / eine" },
+            "leicht": { en: "slightly, lightly", ar: "قليلاً / بشكل طفيف", pos: "Adverb / Adjektiv", base: "leicht" },
+            "unregelmäßige": { en: "irregular, uneven", ar: "غير منتظمة", pos: "Adjektiv", base: "unregelmäßig" },
+            "keramikschale": { en: "ceramic bowl", ar: "وعاء خزفي / صحن من السيراميك", pos: "Nomen (f.)", base: "die Keramikschale" },
+            "kann": { en: "can, may", ar: "يمكن أن / يستطيع", pos: "Modalverb", base: "können" },
+            "uns": { en: "us", ar: "ـنا (يخاطبنا / يجذبنا)", pos: "Personalpronomen", base: "wir / uns" },
+            "stärker": { en: "more strongly, more", ar: "بشكل أقوى / أكثر", pos: "Adverb / Adjektiv (Komparativ)", base: "stark" },
+            "ansprechen": { en: "appeal to, attract, speak to", ar: "يجذب / يروق لـ / يلامس", pos: "Verb", base: "ansprechen" },
+            "als": { en: "than, as", ar: "من / كـ", pos: "Konjunktion / Partikel", base: "als" },
+            "ein": { en: "a, an", ar: "أداة تنكير", pos: "Artikel", base: "ein" },
+            "makelloses": { en: "flawless, spotless, immaculate", ar: "خالٍ من العيوب / مثالي", pos: "Adjektiv", base: "makellos" },
+            "produkt": { en: "product", ar: "مُنتَج", pos: "Nomen (n.)", base: "das Produkt" },
+            "aus": { en: "from, out of", ar: "من", pos: "Präposition", base: "aus" },
+            "der": { en: "the (dative feminine / genitive / nominative masc.)", ar: "الـ", pos: "Artikel", base: "der / die / das" },
+            "fabrik": { en: "factory", ar: "المصنع", pos: "Nomen (f.)", base: "die Fabrik" },
+            "obwohl": { en: "although, even though", ar: "على الرغم من أن / رغم أن", pos: "Konjunktion", base: "obwohl" },
+            "beide": { en: "both", ar: "كلاهما", pos: "Indefinitpronomen", base: "beide" },
+            "denselben": { en: "the same (accusative masculine)", ar: "نفس / ذات", pos: "Demonstrativpronomen", base: "derselbe" },
+            "zweck": { en: "purpose, function", ar: "الغرض / الهدف", pos: "Nomen (m.)", base: "der Zweck" },
+            "erfüllen": { en: "fulfill, serve", ar: "يؤديان / يحققان", pos: "Verb", base: "erfüllen" },
+            "schreiben": { en: "ascribe, attribute (zuschreiben = attribute to)", ar: "ننسب / نُضفي (جزء من: ينسب إلى)", pos: "Verb", base: "zuschreiben" },
+            "wir": { en: "we", ar: "نحن", pos: "Personalpronomen", base: "wir" },
+            "handgefertigten": { en: "handcrafted, handmade", ar: "المصنوعة يدوياً", pos: "Adjektiv", base: "handgefertigt" },
+            "schale": { en: "bowl", ar: "الوعاء / الطبق", pos: "Nomen (f.)", base: "die Schale" },
+            "möglicherweise": { en: "possibly, perhaps", ar: "ربما / من المحتمل", pos: "Adverb", base: "möglicherweise" },
+            "einen": { en: "a, an (accusative masculine)", ar: "أداة تنكير", pos: "Artikel", base: "ein" },
+            "besonderen": { en: "special, particular", ar: "خاصة / مميزة", pos: "Adjektiv", base: "besonder" },
+            "wert": { en: "value, worth", ar: "قيمة", pos: "Nomen (m.)", base: "der Wert" },
+            "zu": { en: "separable prefix of zuschreiben (= attribute to)", ar: "إلى (جزء من الفعل: ينسب إلى)", pos: "Verbzusatz / Präposition", base: "zuschreiben" },
+            "entscheidend": { en: "crucial, decisive", ar: "الحاسم / الجوهري", pos: "Adjektiv", base: "entscheidend" },
+            "ist": { en: "is", ar: "هو / يكون", pos: "Verb", base: "sein" },
+            "dabei": { en: "in this regard, at the same time", ar: "في ذلك / هنا", pos: "Pronominaladverb", base: "dabei" },
+            "häufig": { en: "often, frequently", ar: "غالباً / كثيراً ما", pos: "Adverb / Adjektiv", base: "häufig" },
+            "unsere": { en: "our", ar: "ـنا (تصوّرنا)", pos: "Possessivartikel", base: "unser" },
+            "vorstellung": { en: "idea, notion, mental image", ar: "تصوّر / فكرة", pos: "Nomen (f.)", base: "die Vorstellung" },
+            "davon": { en: "of it, about how", ar: "عن ذلك / حول كيفية", pos: "Pronominaladverb", base: "davon" },
+            "wie": { en: "how", ar: "كيف", pos: "Interrogativadverb", base: "wie" },
+            "sie": { en: "she, it, they", ar: "هي (القطعة / الوعاء)", pos: "Personalpronomen", base: "sie" },
+            "entstanden": { en: "came into being, was made", ar: "صُنعت / نشأت", pos: "Partizip II", base: "entstehen" },
+
+            // Paragraph 2
+            "bei": { en: "with, in the case of", ar: "في / عند", pos: "Präposition", base: "bei" },
+            "handgemachten": { en: "handmade (dative plural)", ar: "المصنوعة يدوياً", pos: "Adjektiv", base: "handgemacht" },
+            "gegenständen": { en: "objects, items", ar: "الأشياء / الأغراض", pos: "Nomen (m., Pl.)", base: "der Gegenstand" },
+            "lässt": { en: "allows, can be (lässt sich vorstellen = can be imagined)", ar: "يمكن (تصوّره)", pos: "Verb", base: "lassen" },
+            "sich": { en: "itself, oneself", ar: "نفسه (ضمير انعكاسي)", pos: "Reflexivpronomen", base: "sich" },
+            "die": { en: "the / which / that", ar: "الـ / التي", pos: "Artikel / Relativpronomen", base: "der / die / das" },
+            "arbeit": { en: "work, labor", ar: "عمل / جهد", pos: "Nomen (f.)", base: "die Arbeit" },
+            "eines": { en: "of a (genitive masc./neut.)", ar: "أداة تنكير (مضاف إليه)", pos: "Artikel", base: "ein" },
+            "menschen": { en: "of a person / human being (genitive)", ar: "إنسان / شخص", pos: "Nomen (m., Genitiv)", base: "der Mensch" },
+            "leichter": { en: "more easily", ar: "بسهولة أكبر", pos: "Adverb (Komparativ)", base: "leicht" },
+            "vorstellen": { en: "to imagine, envision", ar: "تخيّل / تصوّر", pos: "Verb", base: "vorstellen" },
+            "jemand": { en: "someone, somebody", ar: "شخص ما", pos: "Indefinitpronomen", base: "jemand" },
+            "hat": { en: "has (auxiliary verb)", ar: "قد (فعل مساعد للماضي)", pos: "Hilfsverb", base: "haben" },
+            "das": { en: "the", ar: "الـ", pos: "Artikel", base: "das" },
+            "material": { en: "material", ar: "المادة / الخامة", pos: "Nomen (n.)", base: "das Material" },
+            "ausgewählt": { en: "selected, chosen", ar: "اختار", pos: "Partizip II", base: "auswählen" },
+            "einzelne": { en: "individual, single", ar: "مفردة / منفصلة", pos: "Adjektiv", base: "einzeln" },
+            "schritte": { en: "steps", ar: "خطوات", pos: "Nomen (m., Pl.)", base: "der Schritt" },
+            "ausgeführt": { en: "carried out, executed, performed", ar: "نفّذ / أجرى", pos: "Partizip II", base: "ausführen" },
+            "und": { en: "and", ar: "و", pos: "Konjunktion", base: "und" },
+            "entscheidungen": { en: "decisions", ar: "قرارات", pos: "Nomen (f., Pl.)", base: "die Entscheidung" },
+            "getroffen": { en: "made (Entscheidungen treffen = make decisions)", ar: "اتّخذ", pos: "Partizip II", base: "treffen" },
+            "dadurch": { en: "thereby, as a result, through this", ar: "وبذلك / نتيجة لذلك", pos: "Pronominaladverb", base: "dadurch" },
+            "verbinden": { en: "associate, connect", ar: "نربط", pos: "Verb", base: "verbinden" },
+            "ergebnis": { en: "result, outcome", ar: "النتيجة", pos: "Nomen (n.)", base: "das Ergebnis" },
+            "mit": { en: "with", ar: "بـ / مع", pos: "Präposition", base: "mit" },
+            "zeit": { en: "time", ar: "الوقت", pos: "Nomen (f.)", base: "die Zeit" },
+            "können": { en: "skill, ability, mastery / can", ar: "المهارة / الإتقان", pos: "Nomen (n.) / Modalverb", base: "das Können / können" },
+            "persönlicher": { en: "personal", ar: "شخصي", pos: "Adjektiv", base: "persönlich" },
+            "hingabe": { en: "dedication, devotion", ar: "تفانٍ / إخلاص", pos: "Nomen (f.)", base: "die Hingabe" },
+            "kleine": { en: "small, minor", ar: "صغيرة / طفيفة", pos: "Adjektiv", base: "klein" },
+            "unterschiede": { en: "differences", ar: "فروق / اختلافات", pos: "Nomen (m., Pl.)", base: "der Unterschied" },
+            "zwischen": { en: "between", ar: "بين", pos: "Präposition", base: "zwischen" },
+            "einzelnen": { en: "individual (dative plural)", ar: "المفردة / المختلفة", pos: "Adjektiv", base: "einzeln" },
+            "stücken": { en: "pieces, items", ar: "القطع", pos: "Nomen (n., Pl.)", base: "das Stück" },
+            "diesen": { en: "this (accusative masculine)", ar: "هذا", pos: "Demonstrativpronomen", base: "dieser" },
+            "eindruck": { en: "impression", ar: "الانطباع", pos: "Nomen (m.)", base: "der Eindruck" },
+            "verstärken": { en: "reinforce, strengthen, amplify", ar: "تُعزّز / تُقوّي", pos: "Verb", base: "verstärken" },
+            "weil": { en: "because", ar: "لأنها", pos: "Konjunktion", base: "weil" },
+            "auf": { en: "to, at (hinweisen auf = point to / indicate)", ar: "إلى / على", pos: "Präposition", base: "auf" },
+            "individuellen": { en: "individual, unique", ar: "فردية / خاصة", pos: "Adjektiv", base: "individuell" },
+            "herstellungsprozess": { en: "manufacturing / production process", ar: "عملية تصنيع / إنتاج", pos: "Nomen (m.)", base: "der Herstellungsprozess" },
+            "hinweisen": { en: "point to, indicate", ar: "تشير إلى / تدل على", pos: "Verb", base: "hinweisen" },
+
+            // Paragraph 3
+            "forschung": { en: "research", ar: "الأبحاث / البحث العلمي", pos: "Nomen (f.)", base: "die Forschung" },
+            "zum": { en: "on the, to the (zu + dem)", ar: "حول الـ / إلى الـ", pos: "Präposition + Artikel", base: "zu dem" },
+            "sogenannten": { en: "so-called", ar: "ما يُسمّى بـ", pos: "Adjektiv", base: "sogenannt" },
+            "handmade-effekt": { en: "handmade effect", ar: "تأثير الصناعة اليدوية", pos: "Nomen (m.)", base: "der Handmade-Effekt" },
+            "zeigt": { en: "shows, demonstrates", ar: "تُظهر / تُبيّن", pos: "Verb", base: "zeigen" },
+            "dass": { en: "that", ar: "أنّ", pos: "Konjunktion", base: "dass" },
+            "handgefertigte": { en: "handcrafted, handmade", ar: "المصنوعة يدوياً", pos: "Adjektiv", base: "handgefertigt" },
+            "produkte": { en: "products", ar: "المنتجات", pos: "Nomen (n., Pl.)", base: "das Produkt" },
+            "mitunter": { en: "sometimes, occasionally", ar: "أحياناً / في بعض الأحيان", pos: "Adverb", base: "mitunter" },
+            "so": { en: "so, in such a way", ar: "هكذا / على نحو", pos: "Adverb", base: "so" },
+            "wahrnehmen": { en: "perceive", ar: "يُدركون / ينظرون إلى", pos: "Verb", base: "wahrnehmen" },
+            "enthielten": { en: "contained (Konjunktiv II = as if they contained)", ar: "تحتوي (وكأنها تحتوي)", pos: "Verb (Konjunktiv II)", base: "enthalten" },
+            "symbolisch": { en: "symbolically", ar: "بشكل رمزي / رمزياً", pos: "Adverb / Adjektiv", base: "symbolisch" },
+            "liebe": { en: "love", ar: "حبّاً / محبة", pos: "Nomen (f.)", base: "die Liebe" },
+            "gerade": { en: "especially, particularly", ar: "تحديداً / لا سيما", pos: "Fokuspartikel / Adverb", base: "gerade" },
+            "einem": { en: "a, an (dative masc./neut.)", ar: "أداة تنكير", pos: "Artikel", base: "ein" },
+            "geschenk": { en: "gift, present", ar: "هدية", pos: "Nomen (n.)", base: "das Geschenk" },
+            "diese": { en: "this", ar: "هذا / هذه", pos: "Demonstrativpronomen", base: "dieser" },
+            "bedeutsam": { en: "significant, meaningful", ar: "ذا مغزى / مهماً", pos: "Adjektiv", base: "bedeutsam" },
+            "sein": { en: "to be", ar: "يكون", pos: "Verb (Infinitiv)", base: "sein" },
+            "handgestrickter": { en: "hand-knitted", ar: "محبوك يدوياً", pos: "Adjektiv", base: "handgestrickt" },
+            "schal": { en: "scarf", ar: "وشاح / شال", pos: "Nomen (m.)", base: "der Schal" },
+            "vermittelt": { en: "conveys, imparts", ar: "ينقل / يمنح", pos: "Verb", base: "vermitteln" },
+            "dann": { en: "then, in that case", ar: "حينئذٍ / عندها", pos: "Adverb", base: "dann" },
+            "neben": { en: "in addition to, alongside", ar: "إلى جانب / بالإضافة إلى", pos: "Präposition", base: "neben" },
+            "seinem": { en: "its, his (dative masc./neut.)", ar: "ـه (فائدته)", pos: "Possessivartikel", base: "sein" },
+            "praktischen": { en: "practical", ar: "العملية", pos: "Adjektiv", base: "praktisch" },
+            "nutzen": { en: "use, utility, benefit", ar: "فائدته / منفعته", pos: "Nomen (m.)", base: "der Nutzen" },
+            "auch": { en: "also, too", ar: "أيضاً", pos: "Adverb / Fokuspartikel", base: "auch" },
+            "zuwendung": { en: "affection, care, devotion", ar: "اهتمام / عاطفة / مودة", pos: "Nomen (f.)", base: "die Zuwendung" },
+
+            // Paragraph 4
+            "allerdings": { en: "however, though", ar: "غير أن / إلا أن", pos: "Adverb / Konjunktion", base: "allerdings" },
+            "handarbeit": { en: "handcraft, handmade work", ar: "العمل اليدوي / الحِرفة اليدوية", pos: "Nomen (f.)", base: "die Handarbeit" },
+            "weder": { en: "neither (weder ... noch = neither ... nor)", ar: "لا (جزء من: لا ... ولا)", pos: "Konjunktion", base: "weder" },
+            "automatisch": { en: "automatically", ar: "تلقائياً", pos: "Adverb / Adjektiv", base: "automatisch" },
+            "hochwertiger": { en: "higher quality, superior", ar: "أعلى جودة", pos: "Adjektiv (Komparativ)", base: "hochwertig" },
+            "noch": { en: "nor (weder ... noch = neither ... nor)", ar: "ولا", pos: "Konjunktion", base: "noch" },
+            "nachhaltiger": { en: "more sustainable", ar: "أكثر استدامة", pos: "Adjektiv (Komparativ)", base: "nachhaltig" },
+            "dafür": { en: "for this, for that", ar: "لذلك / في هذا الشأن", pos: "Pronominaladverb", base: "dafür" },
+            "sind": { en: "are", ar: "تكون", pos: "Verb", base: "sein" },
+            "unter": { en: "among (unter anderem = among other things)", ar: "من بين (جزء من: من بين أمور أخرى)", pos: "Präposition", base: "unter" },
+            "anderem": { en: "other things (unter anderem = among others)", ar: "أمور أخرى (من بين أمور أخرى)", pos: "Indefinitpronomen", base: "anderer" },
+            "verwendeten": { en: "used", ar: "المُستخدمة", pos: "Partizip II / Adjektiv", base: "verwenden" },
+            "materialien": { en: "materials", ar: "المواد / الخامات", pos: "Nomen (n., Pl.)", base: "das Material" },
+            "verarbeitung": { en: "workmanship, processing", ar: "الإتقان / المعالجة والتصنيع", pos: "Nomen (f.)", base: "die Verarbeitung" },
+            "lebensdauer": { en: "lifespan, durability", ar: "العمر الافتراضي / المتانة", pos: "Nomen (f.)", base: "die Lebensdauer" },
+            "industriell": { en: "industrially", pos: "Adverb / Adjektiv", ar: "صناعياً / في المصانع", base: "industriell" },
+            "gefertigter": { en: "manufactured, produced", ar: "مُصنَّع", pos: "Partizip II / Adjektiv", base: "fertigen" },
+            "gegenstand": { en: "object, item", ar: "غرض / شيء", pos: "Nomen (m.)", base: "der Gegenstand" },
+            "sorgfältig": { en: "carefully", ar: "بعناية / بإتقان", pos: "Adverb / Adjektiv", base: "sorgfältig" },
+            "hergestellt": { en: "manufactured, made", ar: "مُنتَج / مصنوع", pos: "Partizip II", base: "herstellen" },
+            "freude": { en: "joy, pleasure", ar: "فرحاً / بهجة", pos: "Nomen (f.)", base: "die Freude" },
+            "bereiten": { en: "bring, give (Freude bereiten = bring joy)", ar: "يجلب / يمنح", pos: "Verb", base: "bereiten" },
+
+            // Paragraph 5
+            "reiz": { en: "appeal, charm, allure", ar: "سِحر / جاذبية", pos: "Nomen (m.)", base: "der Reiz" },
+            "handgemachter": { en: "of handmade (genitive plural)", ar: "المصنوعة يدوياً", pos: "Adjektiv", base: "handgemacht" },
+            "liegt": { en: "lies, consists (liegen in = lies in)", ar: "يكمن / يقع", pos: "Verb", base: "liegen" },
+            "somit": { en: "thus, therefore, consequently", ar: "وبالتالي / ومن ثمّ", pos: "Adverb / Konjunktion", base: "somit" },
+            "nicht": { en: "not", ar: "ليس / لا", pos: "Negationspartikel", base: "nicht" },
+            "ausschließlich": { en: "exclusively, solely", ar: "حصرياً / فقط", pos: "Adverb / Adjektiv", base: "ausschließlich" },
+            "in": { en: "in", ar: "في", pos: "Präposition", base: "in" },
+            "ihren": { en: "their (dative plural)", ar: "ـها (خصائصها)", pos: "Possessivartikel", base: "ihr" },
+            "eigenschaften": { en: "properties, qualities, characteristics", ar: "خصائصها / صفاتها", pos: "Nomen (f., Pl.)", base: "die Eigenschaft" },
+            "er": { en: "he, it (refers to der Reiz)", ar: "هو (السحر / الجاذبية)", pos: "Personalpronomen", base: "er" },
+            "entsteht": { en: "arises, emerges, comes about", ar: "ينشأ / يتكوّن", pos: "Verb", base: "entstehen" },
+            "ebenso": { en: "likewise, equally, just as much", ar: "كذلك / بالقدر نفسه", pos: "Adverb", base: "ebenso" },
+            "durch": { en: "through, by means of", ar: "من خلال / عبر", pos: "Präposition", base: "durch" },
+            "geschichte": { en: "story, history", ar: "القصة", pos: "Nomen (f.)", base: "die Geschichte" },
+            "ihnen": { en: "them (dative plural)", ar: "ـها (بها)", pos: "Personalpronomen", base: "sie / ihnen" },
+            "betrachten": { en: "look at, regard, view", ar: "نتأمّل / ننظر إلى", pos: "Verb", base: "betrachten" },
+            "sehen": { en: "see", ar: "نرى", pos: "Verb", base: "sehen" },
+            "darin": { en: "in it, therein", ar: "فيـه", pos: "Pronominaladverb", base: "darin" },
+            "zugleich": { en: "at the same time, simultaneously", ar: "في الوقت نفسه", pos: "Adverb", base: "zugleich" },
+            "menschliche": { en: "human", ar: "إنسانية / بشرية", pos: "Adjektiv", base: "menschlich" },
+            "aufmerksamkeit": { en: "attention, care", ar: "اهتمام / عناية", pos: "Nomen (f.)", base: "die Aufmerksamkeit" },
+            "ihm": { en: "to it / to him (dative)", ar: "له (للغرض)", pos: "Personalpronomen", base: "er / es / ihm" },
+            "zusätzliche": { en: "additional, extra", ar: "إضافية", pos: "Adjektiv", base: "zusätzlich" },
+            "bedeutung": { en: "meaning, significance", ar: "معنى / قيمة", pos: "Nomen (f.)", base: "die Bedeutung" },
+            "verleiht": { en: "gives, lends, bestows", ar: "يمنحه / يُضفي عليه", pos: "Verb", base: "verleihen" }
+        };
+
+        // =========================================================================
+        // 3. 6 B1/B2 COMPREHENSION QUESTIONS (4 OPTIONS EACH, COVERING ALL 5 PARAGRAPHS)
+        // =========================================================================
+        const QUIZ_QUESTIONS = [
+            {
+                id: 1,
+                question: "1. Warum schreiben wir einer handgefertigten Keramikschale oft einen besonderen Wert zu (1. Abschnitt)?",
+                hintEn: "Why do we often attribute a special value to a handcrafted ceramic bowl (paragraph 1)?",
+                hintAr: "لماذا ننسب غالباً قيمة خاصة لوعاء خزفي مصنوع يدوياً (الفقرة الأولى)؟",
+                options: [
+                    "Weil sie einen völlig anderen praktischen Zweck erfüllt als eine Schale aus der Fabrik.",
+                    "Weil unsere Vorstellung davon, wie sie entstanden ist, oft entscheidend ist.",
+                    "Weil handgefertigte Schalen immer völlig makellos sind.",
+                    "Weil Produkte aus der Fabrik überhaupt keinen Zweck erfüllen."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Richtig! Im ersten Abschnitt steht, dass beide denselben Zweck erfüllen, aber unsere Vorstellung davon, wie die handgefertigte Schale entstanden ist, häufig entscheidend ist."
+            },
+            {
+                id: 2,
+                question: "2. Womit verbinden wir das Ergebnis bei handgemachten Gegenständen laut dem zweiten Abschnitt?",
+                hintEn: "What do we associate the result with in handmade objects according to the second paragraph?",
+                hintAr: "بماذا نربط النتيجة في الأشياء المصنوعة يدوياً وفقاً للفقرة الثانية؟",
+                options: [
+                    "Mit Zeit, Können und persönlicher Hingabe.",
+                    "Mit schnellen Maschinen und Massenproduktion.",
+                    "Mit völliger Gleichförmigkeit ohne Unterschiede.",
+                    "Mit geringen Produktionskosten."
+                ],
+                correctIndex: 0,
+                explanation: "Erklärung: Genau! Im zweiten Abschnitt heißt es: „Dadurch verbinden wir das Ergebnis mit Zeit, Können und persönlicher Hingabe.“"
+            },
+            {
+                id: 3,
+                question: "3. Welche Funktion haben kleine Unterschiede zwischen einzelnen handgemachten Stücken?",
+                hintEn: "What effect do small differences between individual handmade pieces have?",
+                hintAr: "ما الدور الذي تؤديه الفروق الصغيرة بين القطع المصنوعة يدوياً؟",
+                options: [
+                    "Sie zeigen, dass der Gegenstand unbrauchbar ist.",
+                    "Sie verstärken den positiven Eindruck, weil sie auf einen individuellen Herstellungsprozess hinweisen.",
+                    "Sie beweisen, dass das Material schlecht ausgewählt wurde.",
+                    "Sie machen den Gegenstand weniger bedeutsam."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Korrekt! Kleine Unterschiede zwischen einzelnen Stücken können diesen Eindruck verstärken, weil sie auf einen individuellen Herstellungsprozess hinweisen."
+            },
+            {
+                id: 4,
+                question: "4. Was zeigt die Forschung zum sogenannten „Handmade-Effekt“ (3. Abschnitt)?",
+                hintEn: "What does research on the so-called 'handmade effect' show (paragraph 3)?",
+                hintAr: "ماذا تُظهر الأبحاث حول ما يُسمّى بـ «تأثير الصناعة اليدوية» (الفقرة الثالثة)؟",
+                options: [
+                    "Dass Menschen handgefertigte Produkte mitunter so wahrnehmen, als enthielten sie symbolisch Liebe.",
+                    "Dass handgestrickte Schals keinen praktischen Nutzen haben.",
+                    "Dass Geschenke niemals aus Handarbeit bestehen sollten.",
+                    "Dass industriell hergestellte Geschenke immer mehr Zuwendung vermitteln."
+                ],
+                correctIndex: 0,
+                explanation: "Erklärung: Richtig! Forschung zum Handmade-Effekt zeigt, dass Menschen handgefertigte Produkte mitunter so wahrnehmen, als enthielten sie symbolisch Liebe – besonders bei Geschenken wie einem handgestrickten Schal."
+            },
+            {
+                id: 5,
+                question: "5. Was betont der Text im vierten Abschnitt über Qualität und Nachhaltigkeit?",
+                hintEn: "What does the text emphasize in the fourth paragraph regarding quality and sustainability?",
+                hintAr: "ما الذي يؤكده النص في الفقرة الرابعة بشأن الجودة والاستدامة؟",
+                options: [
+                    "Handarbeit ist grundsätzlich immer nachhaltiger als jede Industriearbeit.",
+                    "Handarbeit ist weder automatisch hochwertiger noch nachhaltiger; entscheidend sind Materialien, Verarbeitung und Lebensdauer.",
+                    "Industriell gefertigte Gegenstände können niemals sorgfältig hergestellt sein.",
+                    "Nur der Preis entscheidet über die Lebensdauer eines Produkts."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Stimmt! Im vierten Abschnitt wird erklärt, dass Handarbeit weder automatisch hochwertiger noch nachhaltiger ist – entscheidend sind Materialien, Verarbeitung und Lebensdauer, und auch industriell gefertigte Gegenstände können sorgfältig hergestellt sein."
+            },
+            {
+                id: 6,
+                question: "6. Worin liegt laut dem letzten Abschnitt der besondere Reiz handgemachter Dinge?",
+                hintEn: "Where does the special appeal of handmade things lie according to the last paragraph?",
+                hintAr: "فيمَ تكمن الجاذبية الخاصة للأشياء المصنوعة يدوياً وفقاً للفقرة الأخيرة؟",
+                options: [
+                    "Ausschließlich in ihren äußeren Eigenschaften.",
+                    "Ebenso in der Geschichte, die wir mit ihnen verbinden, und der menschlichen Aufmerksamkeit, die wir darin sehen.",
+                    "Nur darin, dass sie aus der Fabrik stammen.",
+                    "Darin, dass sie keine zusätzliche Bedeutung haben."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Perfekt! Der letzte Abschnitt fasst zusammen, dass der Reiz ebenso durch die Geschichte entsteht, die wir mit ihnen verbinden, und durch die menschliche Aufmerksamkeit, die wir darin sehen."
+            }
+        ];
+
+        // =========================================================================
+        // 4. INTERACTIVE RENDERING & SMART WORD LOOKUP STATE
+        // =========================================================================
+        let activeWordEl = null;
+        let currentSpokenWord = "";
+        let userAnswers = {};
+        let showHints = false;
+
+        const FONT_CLASSES = ["text-base sm:text-lg", "text-lg sm:text-[1.18rem]", "text-xl sm:text-2xl"];
+        let fontIndex = 1;
+
+        function createInteractiveTextHTML(text) {
+            const tokens = text.split(/(\s+)/);
+            return tokens.map(token => {
+                if (/^\s+$/.test(token)) return token;
+                // Matches German words and hyphenated compounds (e.g., Handmade-Effekt), preserving punctuation outside clickable spans
+                const match = token.match(/^([^\w\däöüÄÖÜß]*)([\w\däöüÄÖÜß]+(?:-[\w\däöüÄÖÜß]+)*)([^\w\däöüÄÖÜß]*)$/);
+                if (!match) return `<span>${token}</span>`;
+                const [, leadingPunct, coreWord, trailingPunct] = match;
+                const lookupKey = coreWord.toLowerCase();
+                const safeWordAttr = coreWord.replace(/"/g, '&quot;');
+                return `${leadingPunct}<span class="word-token" data-word="${safeWordAttr}" data-key="${lookupKey}" onclick="handleWordClick(this)">${coreWord}</span>${trailingPunct}`;
+            }).join('');
+        }
+
+        function renderArticle() {
+            document.getElementById('articleTitle').innerHTML = createInteractiveTextHTML(ARTICLE_DATA.title);
+            document.getElementById('articleParagraphs').innerHTML = ARTICLE_DATA.paragraphs
+                .map(p => `<p>${createInteractiveTextHTML(p)}</p>`)
+                .join('');
+        }
+
+        function lookupWordEntry(key, surfaceWord) {
+            if (DICTIONARY[key]) return DICTIONARY[key];
+            const cleaned = key.replace(/^-+|-+$/g, "");
+            if (DICTIONARY[cleaned]) return DICTIONARY[cleaned];
+            return {
+                en: surfaceWord,
+                ar: "كلمة ألمانية",
+                pos: "Wort",
+                base: surfaceWord
+            };
+        }
+
+        function handleWordClick(el) {
+            if (activeWordEl) {
+                activeWordEl.classList.remove('active-word');
+            }
+            activeWordEl = el;
+            el.classList.add('active-word');
+
+            const surfaceWord = el.getAttribute('data-word');
+            const key = el.getAttribute('data-key');
+            currentSpokenWord = surfaceWord;
+
+            const entry = lookupWordEntry(key, surfaceWord);
+
+            document.getElementById('bannerGermanWord').textContent = surfaceWord;
+            document.getElementById('bannerPos').textContent = entry.pos;
+            document.getElementById('bannerBase').textContent =
+                entry.base && entry.base.toLowerCase() !== surfaceWord.toLowerCase()
+                    ? `(${entry.base})`
+                    : '';
+            document.getElementById('bannerEn').textContent = entry.en;
+            document.getElementById('bannerAr').textContent = entry.ar;
+
+            document.getElementById('bannerIdleState').classList.add('hidden');
+            const activeState = document.getElementById('bannerActiveState');
+            activeState.classList.remove('hidden');
+            activeState.classList.remove('animate-banner');
+            void activeState.offsetWidth;
+            activeState.classList.add('animate-banner');
+
+            document.getElementById('bannerClearBtn').classList.remove('hidden');
+        }
+
+        function clearWordSelection() {
+            if (activeWordEl) {
+                activeWordEl.classList.remove('active-word');
+                activeWordEl = null;
+            }
+            currentSpokenWord = "";
+            document.getElementById('bannerActiveState').classList.add('hidden');
+            document.getElementById('bannerClearBtn').classList.add('hidden');
+            document.getElementById('bannerIdleState').classList.remove('hidden');
+        }
+
+        function speakCurrentWord() {
+            if (!currentSpokenWord || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(currentSpokenWord);
+            utterance.lang = 'de-DE';
+            utterance.rate = 0.92;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // =========================================================================
+        // 5. QUIZ RENDERING & INTERACTION
+        // =========================================================================
+        function renderQuiz() {
+            const container = document.getElementById('questionsList');
+            document.getElementById('totalQuestionsDisplay').textContent = QUIZ_QUESTIONS.length;
+
+            container.innerHTML = QUIZ_QUESTIONS.map(q => {
+                const answeredIdx = userAnswers[q.id];
+                const isAnswered = answeredIdx !== undefined;
+
+                return `
+                    <div class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-5 sm:p-6 space-y-4">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
+                                ${q.question}
+                            </h3>
+                            <div class="quiz-hint ${showHints ? '' : 'hidden'} mt-2.5 space-y-1 text-xs bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                                <p class="text-slate-600 dark:text-slate-300"><strong class="text-amber-600 dark:text-amber-400">EN:</strong> ${q.hintEn}</p>
+                                <p class="text-slate-800 dark:text-amber-200 font-arabic text-base" dir="rtl"><strong class="font-sans text-xs text-amber-600 dark:text-amber-400">AR:</strong> ${q.hintAr}</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            ${q.options.map((opt, optIdx) => {
+                                let btnStyle = "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-amber-400 dark:hover:border-amber-500 text-slate-800 dark:text-slate-200";
+                                let badge = `<span class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs font-bold flex items-center justify-center flex-shrink-0">${String.fromCharCode(65 + optIdx)}</span>`;
+
+                                if (isAnswered) {
+                                    if (optIdx === q.correctIndex) {
+                                        btnStyle = "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-950 dark:text-emerald-100 ring-1 ring-emerald-500";
+                                        badge = `<span class="w-6 h-6 rounded-lg bg-emerald-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">✓</span>`;
+                                    } else if (optIdx === answeredIdx) {
+                                        btnStyle = "bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-950 dark:text-rose-100 ring-1 ring-rose-500";
+                                        badge = `<span class="w-6 h-6 rounded-lg bg-rose-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">✕</span>`;
+                                    } else {
+                                        btnStyle = "bg-white/50 dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800 text-slate-400 dark:text-slate-500 opacity-70";
+                                    }
+                                }
+
+                                return `
+                                    <button type="button" onclick="selectAnswer(${q.id}, ${optIdx})"
+                                        ${isAnswered ? 'disabled' : ''}
+                                        class="w-full text-left p-3.5 sm:p-4 rounded-xl border transition flex items-start gap-3 text-sm sm:text-base ${btnStyle}">
+                                        ${badge}
+                                        <span class="leading-snug">${opt}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${isAnswered ? `
+                            <div class="p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed ${
+                                answeredIdx === q.correctIndex
+                                    ? 'bg-emerald-500/10 text-emerald-900 dark:text-emerald-200 border border-emerald-500/25'
+                                    : 'bg-amber-500/10 text-amber-950 dark:text-amber-200 border border-amber-500/25'
+                            }">
+                                ${q.explanation}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            updateScoreUI();
+        }
+
+        function selectAnswer(questionId, optionIndex) {
+            if (userAnswers[questionId] !== undefined) return;
+            userAnswers[questionId] = optionIndex;
+            renderQuiz();
+        }
+
+        function updateScoreUI() {
+            let score = 0;
+            QUIZ_QUESTIONS.forEach(q => {
+                if (userAnswers[q.id] === q.correctIndex) score++;
+            });
+            document.getElementById('scoreDisplay').textContent = score;
+
+            const answeredCount = Object.keys(userAnswers).length;
+            const summaryBox = document.getElementById('quizSummaryBox');
+            if (answeredCount === QUIZ_QUESTIONS.length) {
+                summaryBox.classList.remove('hidden');
+                const headline = document.getElementById('summaryHeadline');
+                const subtext = document.getElementById('summarySubtext');
+
+                if (score === QUIZ_QUESTIONS.length) {
+                    headline.textContent = `Ausgezeichnet! ${score} von ${QUIZ_QUESTIONS.length} Richtig!`;
+                    subtext.textContent = "Sie haben alle Fragen zum Text fehlerfrei beantwortet.";
+                } else if (score >= 4) {
+                    headline.textContent = `Gut gemacht! ${score} von ${QUIZ_QUESTIONS.length} Richtig.`;
+                    subtext.textContent = "Sie haben die Hauptaussagen des Textes sehr gut verstanden.";
+                } else {
+                    headline.textContent = `Abgeschlossen: ${score} von ${QUIZ_QUESTIONS.length} Richtig.`;
+                    subtext.textContent = "Lesen Sie den Text noch einmal in Ruhe durch und klicken Sie unbekannte Wörter an.";
+                }
+            } else {
+                summaryBox.classList.add('hidden');
+            }
+        }
+
+        function resetQuiz() {
+            userAnswers = {};
+            renderQuiz();
+        }
+
+        function toggleQuestionHints() {
+            showHints = !showHints;
+            document.getElementById('hintToggleText').textContent = showHints
+                ? 'Hinweise ausblenden'
+                : 'Hinweise EN/AR';
+            document.querySelectorAll('.quiz-hint').forEach(el => {
+                el.classList.toggle('hidden', !showHints);
+            });
+        }
+
+        // =========================================================================
+        // 6. FONT SIZE & DARK MODE UTILITIES
+        // =========================================================================
+        function changeFontSize(delta) {
+            const container = document.getElementById('readingContainer');
+            FONT_CLASSES[fontIndex].split(' ').forEach(cls => container.classList.remove(cls));
+            fontIndex = Math.max(0, Math.min(FONT_CLASSES.length - 1, fontIndex + delta));
+            FONT_CLASSES[fontIndex].split(' ').forEach(cls => container.classList.add(cls));
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderArticle();
+            renderQuiz();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="de" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leseverstehen & Wortschatz: Schokolade – vom bitteren Getränk zum süßen Genuss</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Playfair Display & Amiri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        serif: ['Playfair Display', 'Georgia', 'serif'],
+                        arabic: ['Amiri', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Interactive clickable word styling */
+        .word-token {
+            cursor: pointer;
+            border-radius: 0.35rem;
+            padding: 0.06rem 0.22rem;
+            margin: 0 -0.04rem;
+            transition: all 0.15s ease;
+            display: inline-block;
+            line-height: 1.75;
+            border-bottom: 1.5px dotted rgba(148, 163, 184, 0.55);
+        }
+        .word-token:hover {
+            background-color: rgba(245, 158, 11, 0.16);
+            border-bottom-color: #d97706;
+        }
+        .dark .word-token:hover {
+            background-color: rgba(251, 191, 36, 0.2);
+            border-bottom-color: #fbbf24;
+        }
+        .word-token.active-word {
+            background-color: #FDE68A;
+            color: #78350F !important;
+            border: 1.5px solid #92400E;
+            box-shadow: 0 2px 8px rgba(146, 64, 14, 0.2);
+            transform: translateY(-1px);
+            font-weight: 700;
+        }
+        .dark .word-token.active-word {
+            background-color: #92400E;
+            color: #FEF3C7 !important;
+            border: 1.5px solid #FDE68A;
+        }
+        @keyframes bannerFadeIn {
+            0% { opacity: 0.35; transform: translateY(3px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-banner {
+            animation: bannerFadeIn 0.18s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-[#F8FAFC] text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-amber-200 dark:selection:bg-amber-900">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+            <!-- Left: DE Amber Badge & Title/Subtitle -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-[#FEF3C7] dark:bg-amber-500/20 text-[#D97706] dark:text-amber-400 border border-[#FDE68A] dark:border-amber-500/30 flex items-center justify-center font-extrabold text-sm sm:text-base flex-shrink-0 shadow-2xs">
+                    DE
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white leading-tight truncate">
+                        Leseverstehen & Wortschatz
+                    </h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                        Niveau B1 / B2 • Deutsch – Englisch – العربية
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right: Font Size Controls (A-, A+) + Theme Toggle -->
+            <div class="flex items-center gap-2.5 flex-shrink-0">
+                <div class="flex items-center bg-slate-50 dark:bg-slate-800 rounded-xl p-1 border border-slate-200/90 dark:border-slate-700">
+                    <button type="button" onclick="changeFontSize(-1)" title="Schrift verkleinern" class="px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-200 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
+                        A-
+                    </button>
+                    <button type="button" onclick="changeFontSize(1)" title="Schrift vergrößern" class="px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-200 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
+                        A+
+                    </button>
+                </div>
+
+                <button type="button" id="themeToggle" onclick="toggleTheme()" class="w-9 h-9 rounded-full bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 flex items-center justify-center transition" aria-label="Farbschema wechseln">
+                    <span class="hidden dark:inline text-sm leading-none" aria-hidden="true">☀️</span>
+                    <span class="inline dark:hidden text-sm leading-none" aria-hidden="true">🌙</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8 pb-20">
+
+        <!-- Sticky Warm-Cream Translation Banner (#FEF9EC) -->
+        <div id="translationBanner" class="sticky top-3 z-30 bg-[#FEF9EC]/95 dark:bg-slate-900/95 backdrop-blur-md border border-[#FDE68A] dark:border-amber-700/60 rounded-2xl p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm transition-all">
+            
+            <div class="flex items-start sm:items-center gap-4 flex-1 min-w-0">
+                <!-- Amber Cursor/Pointer Badge (#F59E0B) -->
+                <div class="w-10 h-10 rounded-xl bg-[#F59E0B] text-white flex items-center justify-center flex-shrink-0 shadow-2xs text-lg">
+                    <span aria-hidden="true">👆</span>
+                </div>
+
+                <!-- Default Idle Prompt -->
+                <div id="bannerIdleState" class="min-w-0">
+                    <p class="text-sm sm:text-[15px] font-semibold text-slate-900 dark:text-amber-100 leading-snug">
+                        Click on any German word to see its English and Arabic translation
+                    </p>
+                    <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 mt-0.5 font-arabic" dir="rtl">
+                        انقر على أي كلمة ألمانية لعرض ترجمتها باللغتين الإنجليزية والعربية
+                    </p>
+                </div>
+
+                <!-- Active Word Translation State -->
+                <div id="bannerActiveState" class="hidden flex-1 min-w-0 animate-banner">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="bannerGermanWord" class="text-base sm:text-lg font-extrabold text-slate-950 dark:text-white"></span>
+                        <span id="bannerPosBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-amber-200/85 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200"></span>
+                        <button type="button" onclick="speakCurrentWord()" title="Aussprache anhören (de-DE)" class="ml-0.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-200/70 hover:bg-amber-500 hover:text-white dark:bg-slate-800 dark:hover:bg-amber-500 text-amber-900 dark:text-amber-300 text-xs font-semibold transition" aria-label="Wort vorlesen">
+                            <span>🔊 Anhören</span>
+                        </button>
+                    </div>
+                    <div class="mt-1 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3.5 text-sm">
+                        <span class="font-semibold text-slate-800 dark:text-slate-100">
+                            <span class="text-[11px] font-extrabold uppercase text-amber-700 dark:text-amber-400 mr-1">EN:</span>
+                            <span id="bannerEn"></span>
+                        </span>
+                        <span class="hidden sm:inline text-amber-300 dark:text-slate-700">|</span>
+                        <span class="font-bold text-slate-950 dark:text-amber-100 font-arabic text-lg sm:text-xl" dir="rtl">
+                            <span class="text-[11px] font-sans font-extrabold uppercase text-amber-700 dark:text-amber-400 ml-1">AR:</span>
+                            <span id="bannerAr"></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Controls: Clear Button (when active) + "Zu den Fragen ↓" Button -->
+            <div class="flex items-center gap-2 self-end sm:self-center flex-shrink-0">
+                <button type="button" id="bannerClearBtn" onclick="clearWordSelection()" title="Auswahl zurücksetzen" class="hidden w-9 h-9 rounded-xl bg-white/90 dark:bg-slate-800 text-slate-500 hover:text-rose-600 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 flex items-center justify-center text-sm font-bold transition" aria-label="Auswahl schließen">
+                    ✕
+                </button>
+                <a href="#quiz-section" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold border border-slate-200/90 dark:border-slate-700 hover:border-amber-400 transition shadow-2xs">
+                    <span>Zu den Fragen ↓</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Reading Card -->
+        <article class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/90 dark:border-slate-800 overflow-hidden">
+            <!-- Dark Navy Header Bar (#0F172A) -->
+            <div class="bg-[#0F172A] text-white px-6 sm:px-10 py-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider">
+                    <span class="px-3.5 py-1 rounded-full bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/40">
+                        GESCHICHTE & GENUSS
+                    </span>
+                    <span class="text-slate-500">•</span>
+                    <span class="text-slate-300 tracking-widest">LESETEXT</span>
+                </div>
+
+                <!-- Chocolate & Cocoa Decorative Icon Badges -->
+                <div class="flex items-center gap-2 select-none">
+                    <span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-base text-amber-300" title="Schokoladentafel">🍫</span>
+                    <span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-base text-amber-300" title="Heißer Kakao">☕</span>
+                    <span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-base text-amber-300" title="Kakaobohne & Natur">🌱</span>
+                </div>
+            </div>
+
+            <!-- Reading Text Content -->
+            <div id="readingContainer" class="p-6 sm:p-10 md:p-12 space-y-6 text-lg sm:text-[1.18rem] text-slate-800 dark:text-slate-200 transition-all">
+                <!-- Large Serif Headline with Clickable Words -->
+                <h2 id="articleTitle" class="font-serif text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white leading-snug pb-5 border-b border-slate-200/80 dark:border-slate-800"></h2>
+                
+                <!-- 5 Clickable Paragraphs -->
+                <div id="articleParagraphs" class="space-y-5 leading-relaxed"></div>
+
+                <div class="pt-2 text-xs font-medium text-slate-400 dark:text-slate-500">
+                    @deinWort
+                </div>
+            </div>
+        </article>
+
+        <!-- Reading Comprehension Quiz Section ("Verständnisfragen", id="quiz-section") -->
+        <section id="quiz-section" class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/90 dark:border-slate-800 p-6 sm:p-10 space-y-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">B1 / B2 Übung</span>
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-0.5">Verständnisfragen</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                        Wählen Sie für jede Frage die passende Antwort auf Grundlage des Textes aus.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Score Counter -->
+                    <div class="px-4 py-2 rounded-xl bg-[#FEF9EC] dark:bg-amber-950/40 border border-[#FDE68A] dark:border-amber-800/60 text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-300">
+                        <span id="scoreDisplay">0</span> / <span id="totalQuestionsDisplay">6</span> Richtig
+                    </div>
+
+                    <!-- Toggle English/Arabic Question Hints -->
+                    <button type="button" onclick="toggleQuestionHints()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-amber-400 transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+                        <span id="hintToggleText">Hinweise EN/AR</span>
+                    </button>
+
+                    <!-- Reset Quiz Button -->
+                    <button type="button" onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-rose-400 hover:text-rose-600 transition">
+                        Quiz zurücksetzen
+                    </button>
+                </div>
+            </div>
+
+            <!-- 6 Multiple-Choice Questions Container -->
+            <div id="questionsList" class="space-y-6"></div>
+
+            <!-- Completion Summary Banner -->
+            <div id="quizSummaryBox" class="hidden rounded-2xl bg-[#FEF9EC] dark:bg-slate-800/80 border border-[#FDE68A] dark:border-amber-700/50 p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <h3 id="summaryHeadline" class="text-lg font-bold text-slate-900 dark:text-white">Ergebnis</h3>
+                    <p id="summarySubtext" class="text-sm text-slate-600 dark:text-slate-300 mt-1"></p>
+                </div>
+                <button type="button" onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 font-semibold text-sm hover:opacity-90 transition shadow-2xs flex-shrink-0">
+                    Quiz zurücksetzen
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. EXACT GERMAN READING TEXT (VERBATIM FROM PROMPT & IMAGE)
+        // =========================================================================
+        const ARTICLE_DATA = {
+            title: "Schokolade – vom bitteren Getränk zum süßen Genuss",
+            paragraphs: [
+                "Kaum ein Lebensmittel weckt so viele positive Gefühle wie Schokolade. Ihr Duft erinnert an Feste, gemütliche Abende oder kleine Belohnungen im Alltag. Hinter einer einfachen Tafel verbirgt sich jedoch eine lange Geschichte, die auf einem ganz anderen Geschmack beruht.",
+                "Bereits die Maya und später die Azteken stellten aus Kakaobohnen ein bitteres Getränk her. Sie mischten den Kakao häufig mit Wasser und Gewürzen und schätzten ihn nicht nur als Genussmittel, sondern auch wegen seiner besonderen Bedeutung. Im 16. Jahrhundert gelangte Kakao nach Europa. Dort wurde das Getränk mit Zucker verfeinert und zunächst vor allem von wohlhabenden Menschen getrunken.",
+                "Erst im 19. Jahrhundert ermöglichten neue Maschinen eine günstigere Herstellung. Dadurch wurde Schokolade für größere Teile der Bevölkerung erschwinglich. Gleichzeitig entstanden zahlreiche Sorten: von dunkler Schokolade mit hohem Kakaoanteil bis zur milden Milchschokolade. Heute experimentieren Hersteller sogar mit Salz, Chili oder ungewöhnlichen Früchten.",
+                "Doch der süße Genuss besitzt auch eine ernste Seite. Der Kakaoanbau ist oft mit niedrigen Löhnen, schwierigen Arbeitsbedingungen und Umweltproblemen verbunden. Deshalb achten immer mehr Käufer auf fair gehandelte Produkte.",
+                "Schokolade ist somit mehr als eine Süßigkeit. Sie verbindet Geschichte, Handwerk und Genuss miteinander und zeigt zugleich, dass selbst eine kleine Tafel Teil weltweiter wirtschaftlicher Zusammenhänge ist."
+            ]
+        };
+
+        // =========================================================================
+        // 2. COMPLETE WORD-BY-WORD DICTIONARY (100% COVERAGE OF EVERY TOKEN)
+        // =========================================================================
+        const DICTIONARY = {
+            // Title
+            "schokolade": { en: "chocolate", ar: "الشوكولاتة", pos: "Nomen (die)", base: "die Schokolade" },
+            "vom": { en: "from the (von + dem)", ar: "من الـ", pos: "Präposition + Artikel", base: "von dem" },
+            "bitteren": { en: "bitter (dative masculine/neuter)", ar: "المُرّ", pos: "Adjektiv", base: "bitter" },
+            "getränk": { en: "drink, beverage", ar: "مشروب", pos: "Nomen (das)", base: "das Getränk" },
+            "zum": { en: "to the (zu + dem)", ar: "إلى الـ", pos: "Präposition + Artikel", base: "zu dem" },
+            "süßen": { en: "sweet (dative masculine)", ar: "الحلو", pos: "Adjektiv", base: "süß" },
+            "genuss": { en: "pleasure, enjoyment, treat", ar: "متعة / لذّة", pos: "Nomen (der)", base: "der Genuss" },
+
+            // Paragraph 1
+            "kaum": { en: "hardly, scarcely", ar: "قلّما / بالكاد", pos: "Adverb", base: "kaum" },
+            "ein": { en: "a, an", ar: "أداة تنكير", pos: "Artikel", base: "ein" },
+            "lebensmittel": { en: "food, foodstuff", ar: "مادّة غذائية / طعام", pos: "Nomen (das)", base: "das Lebensmittel" },
+            "weckt": { en: "awakens, evokes, arouses", ar: "يوقظ / يبعث / يثير", pos: "Verb", base: "wecken" },
+            "so": { en: "so", ar: "هذا القدر من", pos: "Adverb", base: "so" },
+            "viele": { en: "many", ar: "الكثير من", pos: "Indefinitpronomen", base: "viel" },
+            "positive": { en: "positive", ar: "الإيجابية", pos: "Adjektiv", base: "positiv" },
+            "gefühle": { en: "feelings, emotions", ar: "المشاعر / الأحاسيس", pos: "Nomen (die, Pl.)", base: "das Gefühl" },
+            "wie": { en: "like, as", ar: "مثل / كـ", pos: "Konjunktion / Vergleichspartikel", base: "wie" },
+            "ihr": { en: "her, its", ar: "ـها (رائحتها)", pos: "Possessivartikel", base: "ihr" },
+            "duft": { en: "scent, aroma, fragrance", ar: "رائحة / عبير", pos: "Nomen (der)", base: "der Duft" },
+            "erinnert": { en: "reminds (erinnern an = remind of)", ar: "تُذكّر بـ", pos: "Verb", base: "erinnern" },
+            "an": { en: "of, at (erinnern an = remind of)", ar: "بـ", pos: "Präposition", base: "an" },
+            "feste": { en: "celebrations, festivals, parties", ar: "الأعياد / الاحتفالات", pos: "Nomen (die, Pl.)", base: "das Fest" },
+            "gemütliche": { en: "cozy, comfortable, pleasant", ar: "المريحة / الدافئة", pos: "Adjektiv", base: "gemütlich" },
+            "abende": { en: "evenings", ar: "الأمسيات / الليالي", pos: "Nomen (die, Pl.)", base: "der Abend" },
+            "oder": { en: "or", ar: "أو", pos: "Konjunktion", base: "oder" },
+            "kleine": { en: "small, little", ar: "الصغيرة / البسيطة", pos: "Adjektiv", base: "klein" },
+            "belohnungen": { en: "rewards, treats", ar: "المكافآت", pos: "Nomen (die, Pl.)", base: "die Belohnung" },
+            "im": { en: "in the (in + dem)", ar: "في الـ", pos: "Präposition + Artikel", base: "in dem" },
+            "alltag": { en: "everyday life, daily routine", ar: "الحياة اليومية", pos: "Nomen (der)", base: "der Alltag" },
+            "hinter": { en: "behind", ar: "خلف / وراء", pos: "Präposition", base: "hinter" },
+            "einer": { en: "a, an (dative feminine)", ar: "أداة تنكير", pos: "Artikel", base: "ein / eine" },
+            "einfachen": { en: "simple, plain", ar: "بسيطة", pos: "Adjektiv", base: "einfach" },
+            "tafel": { en: "bar (of chocolate), tablet", ar: "لوح (شوكولاتة)", pos: "Nomen (die)", base: "die Tafel" },
+            "verbirgt": { en: "hides, conceals (sich verbergen)", ar: "يختبئ / يكمن", pos: "Verb", base: "verbergen" },
+            "sich": { en: "itself, oneself", ar: "نفسه (ضمير انعكاسي)", pos: "Reflexivpronomen", base: "sich" },
+            "jedoch": { en: "however, though", ar: "إلا أن / غير أن", pos: "Adverb / Konjunktion", base: "jedoch" },
+            "eine": { en: "a, an", ar: "أداة تنكير", pos: "Artikel", base: "ein / eine" },
+            "lange": { en: "long", ar: "طويل", pos: "Adjektiv", base: "lang" },
+            "geschichte": { en: "history, story", ar: "تاريخ / قصة", pos: "Nomen (die)", base: "die Geschichte" },
+            "die": { en: "which, that / the", ar: "الذي / التي / الـ", pos: "Relativpronomen / Artikel", base: "der / die / das" },
+            "auf": { en: "on (beruhen auf = be based on)", ar: "على", pos: "Präposition", base: "auf" },
+            "einem": { en: "a, an (dative masculine/neuter)", ar: "أداة تنكير", pos: "Artikel", base: "ein" },
+            "ganz": { en: "completely, entirely, quite", ar: "تماماً / كلياً", pos: "Adverb", base: "ganz" },
+            "anderen": { en: "different, other", ar: "مختلف", pos: "Adjektiv", base: "anderer" },
+            "geschmack": { en: "taste, flavor", ar: "مذاق / طعم", pos: "Nomen (der)", base: "der Geschmack" },
+            "beruht": { en: "is based on, rests on (beruhen auf)", ar: "يقوم على / يستند إلى", pos: "Verb", base: "beruhen" },
+
+            // Paragraph 2
+            "bereits": { en: "already", ar: "بالفعل / منذ", pos: "Adverb", base: "bereits" },
+            "maya": { en: "Maya (ancient Mesoamerican civilization)", ar: "المايا (حضارة المايا القديمة)", pos: "Eigenname (Pl.)", base: "die Maya" },
+            "und": { en: "and", ar: "و", pos: "Konjunktion", base: "und" },
+            "später": { en: "later", ar: "لاحقاً / فيما بعد", pos: "Adverb", base: "spät" },
+            "azteken": { en: "Aztecs (ancient Mesoamerican civilization)", ar: "الأزتك (حضارة الأزتك)", pos: "Eigenname (Pl.)", base: "die Azteken" },
+            "stellten": { en: "produced, made (herstellen = produce)", ar: "صنعوا / حضّروا (جزء من: يُنتج)", pos: "Verb (Präteritum)", base: "herstellen" },
+            "aus": { en: "from, out of", ar: "من", pos: "Präposition", base: "aus" },
+            "kakaobohnen": { en: "cocoa beans", ar: "حبوب الكاكاو", pos: "Nomen (die, Pl.)", base: "die Kakaobohne" },
+            "bitteres": { en: "bitter", ar: "مُرّاً", pos: "Adjektiv", base: "bitter" },
+            "her": { en: "separable prefix of herstellen (= produce/make)", ar: "جزء من الفعل: يُنتج / يصنع", pos: "Verbzusatz", base: "herstellen" },
+            "sie": { en: "they, she, it", ar: "هم / هي", pos: "Personalpronomen", base: "sie" },
+            "mischten": { en: "mixed", ar: "مزجوا / خلطوا", pos: "Verb (Präteritum)", base: "mischen" },
+            "den": { en: "the (accusative masculine / dative plural)", ar: "الـ", pos: "Artikel", base: "der / die / das" },
+            "kakao": { en: "cocoa", ar: "الكاكاو", pos: "Nomen (der)", base: "der Kakao" },
+            "häufig": { en: "often, frequently", ar: "غالباً / كثيراً ما", pos: "Adverb / Adjektiv", base: "häufig" },
+            "mit": { en: "with", ar: "مع / بـ", pos: "Präposition", base: "mit" },
+            "wasser": { en: "water", ar: "الماء", pos: "Nomen (das)", base: "das Wasser" },
+            "gewürzen": { en: "spices (dative plural)", ar: "التوابل / البهارات", pos: "Nomen (die, Pl.)", base: "das Gewürz" },
+            "schätzten": { en: "valued, appreciated", ar: "قدّروا / ثَمّنوا", pos: "Verb (Präteritum)", base: "schätzen" },
+            "ihn": { en: "it, him (accusative masculine)", ar: "ـه (الكاكاو)", pos: "Personalpronomen", base: "er / ihn" },
+            "nicht": { en: "not", ar: "ليس / لا", pos: "Negationspartikel", base: "nicht" },
+            "nur": { en: "only, just", ar: "فقط", pos: "Fokuspartikel", base: "nur" },
+            "als": { en: "as", ar: "كـ / بوصفه", pos: "Konjunktion / Partikel", base: "als" },
+            "genussmittel": { en: "luxury food / indulgence item", ar: "مادّة للمتعة والتلذّذ", pos: "Nomen (das)", base: "das Genussmittel" },
+            "sondern": { en: "but rather (nicht nur ..., sondern auch)", ar: "بل", pos: "Konjunktion", base: "sondern" },
+            "auch": { en: "also, too", ar: "أيضاً", pos: "Adverb / Fokuspartikel", base: "auch" },
+            "wegen": { en: "because of, due to", ar: "بسبب", pos: "Präposition", base: "wegen" },
+            "seiner": { en: "its, his (genitive feminine)", ar: "ـه (أهميته)", pos: "Possessivartikel", base: "sein" },
+            "besonderen": { en: "special, particular", ar: "الخاصة / المميّزة", pos: "Adjektiv", base: "besonder" },
+            "bedeutung": { en: "meaning, significance, importance", ar: "أهميته / مكانته", pos: "Nomen (die)", base: "die Bedeutung" },
+            "16.": { en: "16th (sixteenth)", ar: "السادس عشر", pos: "Ordinalzahl", base: "16. (sechzehnte)" },
+            "jahrhundert": { en: "century", ar: "القرن", pos: "Nomen (das)", base: "das Jahrhundert" },
+            "gelangte": { en: "arrived, reached, made its way", ar: "وصل", pos: "Verb (Präteritum)", base: "gelangen" },
+            "nach": { en: "to (continents/countries/cities)", ar: "إلى", pos: "Präposition", base: "nach" },
+            "europa": { en: "Europe", ar: "أوروبا", pos: "Eigenname (Kontinent)", base: "Europa" },
+            "dort": { en: "there", ar: "هناك", pos: "Adverb", base: "dort" },
+            "wurde": { en: "was (passive auxiliary)", ar: "تمّ (فعل مساعد للمبني للمجهول)", pos: "Hilfsverb (Präteritum)", base: "werden" },
+            "das": { en: "the / that", ar: "الـ / ذلك", pos: "Artikel / Pronomen", base: "das" },
+            "zucker": { en: "sugar", ar: "السكر", pos: "Nomen (der)", base: "der Zucker" },
+            "verfeinert": { en: "refined, sweetened, enhanced", ar: "تُحليته / تحسين مذاقه", pos: "Partizip II", base: "verfeinern" },
+            "zunächst": { en: "at first, initially", ar: "في البداية", pos: "Adverb", base: "zunächst" },
+            "vor": { en: "before (vor allem = above all / especially)", ar: "قبل (جزء من: قبل كل شيء)", pos: "Präposition", base: "vor" },
+            "allem": { en: "all (vor allem = above all / especially)", ar: "كل شيء (خاصةً / لا سيما)", pos: "Indefinitpronomen", base: "alle" },
+            "von": { en: "by, from", ar: "من قِبَل / من", pos: "Präposition", base: "von" },
+            "wohlhabenden": { en: "wealthy, affluent", ar: "الأثرياء / الميسورين", pos: "Adjektiv", base: "wohlhabend" },
+            "menschen": { en: "people, human beings", ar: "الناس / البشر", pos: "Nomen (die, Pl.)", base: "der Mensch" },
+            "getrunken": { en: "drunk", ar: "يُشرَب", pos: "Partizip II", base: "trinken" },
+
+            // Paragraph 3
+            "erst": { en: "not until, only in", ar: "فقط في / لم ... إلا في", pos: "Fokuspartikel / Adverb", base: "erst" },
+            "19.": { en: "19th (nineteenth)", ar: "التاسع عشر", pos: "Ordinalzahl", base: "19. (neunzehnte)" },
+            "ermöglichten": { en: "enabled, made possible", ar: "أتاحت / مكّنت", pos: "Verb (Präteritum)", base: "ermöglichen" },
+            "neue": { en: "new", ar: "الجديدة", pos: "Adjektiv", base: "neu" },
+            "maschinen": { en: "machines", ar: "الآلات", pos: "Nomen (die, Pl.)", base: "die Maschine" },
+            "günstigere": { en: "cheaper, more affordable", ar: "أقل تكلفة / أرخص", pos: "Adjektiv (Komparativ)", base: "günstig" },
+            "herstellung": { en: "production, manufacturing", ar: "تصنيع / إنتاج", pos: "Nomen (die)", base: "die Herstellung" },
+            "dadurch": { en: "thereby, as a result, through this", ar: "وبفضل ذلك / نتيجة لذلك", pos: "Pronominaladverb", base: "dadurch" },
+            "für": { en: "for", ar: "لـ / بالنسبة لـ", pos: "Präposition", base: "für" },
+            "größere": { en: "larger, greater", ar: "أكبر / أوسع", pos: "Adjektiv (Komparativ)", base: "groß" },
+            "teile": { en: "parts, segments", ar: "فئات / أجزاء", pos: "Nomen (die, Pl.)", base: "der Teil" },
+            "der": { en: "of the (genitive feminine)", ar: "الـ", pos: "Artikel", base: "die" },
+            "bevölkerung": { en: "population", ar: "السكان", pos: "Nomen (die)", base: "die Bevölkerung" },
+            "erschwinglich": { en: "affordable", ar: "في متناول اليد / ميسورة التكلفة", pos: "Adjektiv", base: "erschwinglich" },
+            "gleichzeitig": { en: "at the same time, simultaneously", ar: "في الوقت نفسه", pos: "Adverb / Adjektiv", base: "gleichzeitig" },
+            "entstanden": { en: "emerged, arose, were created", ar: "ظهرت / نشأت", pos: "Verb (Präteritum)", base: "entstehen" },
+            "zahlreiche": { en: "numerous, countless", ar: "عديدة / كثيرة", pos: "Adjektiv", base: "zahlreich" },
+            "sorten": { en: "varieties, types, kinds", ar: "أنواع / أصناف", pos: "Nomen (die, Pl.)", base: "die Sorte" },
+            "dunkler": { en: "dark (dative feminine)", ar: "الداكنة", pos: "Adjektiv", base: "dunkel" },
+            "hohem": { en: "high (dative masculine)", ar: "عالية / مرتفعة", pos: "Adjektiv", base: "hoch" },
+            "kakaoanteil": { en: "cocoa content / proportion", ar: "نسبة الكاكاو", pos: "Nomen (der)", base: "der Kakaoanteil" },
+            "bis": { en: "up to, to (von ... bis = from ... to)", ar: "إلى / حتى", pos: "Präposition", base: "bis" },
+            "zur": { en: "to the (zu + der)", ar: "إلى الـ", pos: "Präposition + Artikel", base: "zu der" },
+            "milden": { en: "mild, smooth", ar: "الخفيفة / اللطيفة", pos: "Adjektiv", base: "mild" },
+            "milchschokolade": { en: "milk chocolate", ar: "شوكولاتة الحليب", pos: "Nomen (die)", base: "die Milchschokolade" },
+            "heute": { en: "today, nowadays", ar: "اليوم", pos: "Adverb", base: "heute" },
+            "experimentieren": { en: "experiment", ar: "يجرّب / يبتكر", pos: "Verb", base: "experimentieren" },
+            "hersteller": { en: "manufacturers, producers", ar: "المصنّعون / الشركات المنتجة", pos: "Nomen (die, Pl.)", base: "der Hersteller" },
+            "sogar": { en: "even", ar: "حتى", pos: "Fokuspartikel", base: "sogar" },
+            "salz": { en: "salt", ar: "الملح", pos: "Nomen (das)", base: "das Salz" },
+            "chili": { en: "chili", ar: "الفلفل الحار (تشيلي)", pos: "Nomen (der/das)", base: "der / das Chili" },
+            "ungewöhnlichen": { en: "unusual, uncommon", ar: "غير تقليدية / نادرة", pos: "Adjektiv", base: "ungewöhnlich" },
+            "früchten": { en: "fruits (dative plural)", ar: "فواكه", pos: "Nomen (die, Pl.)", base: "die Frucht" },
+
+            // Paragraph 4
+            "doch": { en: "yet, however, but", ar: "لكن / غير أن", pos: "Konjunktion / Partikel", base: "doch" },
+            "süße": { en: "sweet", ar: "الحلوة", pos: "Adjektiv", base: "süß" },
+            "besitzt": { en: "possesses, has", ar: "تمتلك / لها", pos: "Verb", base: "besitzen" },
+            "ernste": { en: "serious, grave", ar: "جادّ / خطير", pos: "Adjektiv", base: "ernst" },
+            "seite": { en: "side, aspect", ar: "جانب", pos: "Nomen (die)", base: "die Seite" },
+            "kakaoanbau": { en: "cocoa cultivation / farming", ar: "زراعة الكاكاو", pos: "Nomen (der)", base: "der Kakaoanbau" },
+            "ist": { en: "is", ar: "هو / يكون", pos: "Verb", base: "sein" },
+            "oft": { en: "often, frequently", ar: "غالباً", pos: "Adverb", base: "oft" },
+            "niedrigen": { en: "low (dative plural)", ar: "منخفضة / متدنّية", pos: "Adjektiv", base: "niedrig" },
+            "löhnen": { en: "wages, pay (dative plural)", ar: "أجور", pos: "Nomen (die, Pl.)", base: "der Lohn" },
+            "schwierigen": { en: "difficult, harsh", ar: "صعبة / قاسية", pos: "Adjektiv", base: "schwierig" },
+            "arbeitsbedingungen": { en: "working conditions", ar: "ظروف عمل", pos: "Nomen (die, Pl.)", base: "die Arbeitsbedingung" },
+            "umweltproblemen": { en: "environmental problems (dative plural)", ar: "مشاكل بيئية", pos: "Nomen (die, Pl.)", base: "das Umweltproblem" },
+            "verbunden": { en: "associated, connected, linked", ar: "مرتبطة بـ", pos: "Partizip II", base: "verbinden" },
+            "deshalb": { en: "therefore, that's why", ar: "لذلك / لهذا السبب", pos: "Adverb / Konjunktion", base: "deshalb" },
+            "achten": { en: "pay attention to (achten auf)", ar: "يحرص / يهتم بـ", pos: "Verb", base: "achten" },
+            "immer": { en: "always (immer mehr = more and more)", ar: "باستمرار (المزيد والمزيد)", pos: "Adverb", base: "immer" },
+            "mehr": { en: "more (immer mehr = more and more)", ar: "أكثر", pos: "Indefinitpronomen", base: "mehr" },
+            "käufer": { en: "buyers, consumers, shoppers", ar: "المشترون / المستهلكون", pos: "Nomen (die, Pl.)", base: "der Käufer" },
+            "fair": { en: "fairly (fair gehandelt = fair-trade)", ar: "عادل", pos: "Adverb / Adjektiv", base: "fair" },
+            "gehandelte": { en: "traded", ar: "المُتاجَر بها (تجارة عادلة)", pos: "Partizip II / Adjektiv", base: "handeln" },
+            "produkte": { en: "products", ar: "المنتجات", pos: "Nomen (die, Pl.)", base: "das Produkt" },
+
+            // Paragraph 5
+            "somit": { en: "thus, therefore, consequently", ar: "وبالتالي / ومن ثمّ", pos: "Adverb / Konjunktion", base: "somit" },
+            "süßigkeit": { en: "sweet, candy, confection", ar: "حلوى", pos: "Nomen (die)", base: "die Süßigkeit" },
+            "verbindet": { en: "connects, unites, combines", ar: "تجمع بين / تربط", pos: "Verb", base: "verbinden" },
+            "handwerk": { en: "craft, craftsmanship", ar: "الحِرفة / الصنعة", pos: "Nomen (das)", base: "das Handwerk" },
+            "miteinander": { en: "with each other, together", ar: "مع بعضها البعض", pos: "Adverb", base: "miteinander" },
+            "zeigt": { en: "shows, demonstrates", ar: "تُظهر / تُبيّن", pos: "Verb", base: "zeigen" },
+            "zugleich": { en: "at the same time, simultaneously", ar: "في الوقت نفسه", pos: "Adverb", base: "zugleich" },
+            "dass": { en: "that", ar: "أنّ", pos: "Konjunktion", base: "dass" },
+            "selbst": { en: "even", ar: "حتى", pos: "Fokuspartikel", base: "selbst" },
+            "teil": { en: "part", ar: "جزء", pos: "Nomen (der)", base: "der Teil" },
+            "weltweiter": { en: "worldwide, global (genitive plural)", ar: "عالمية", pos: "Adjektiv", base: "weltweit" },
+            "wirtschaftlicher": { en: "economic (genitive plural)", ar: "اقتصادية", pos: "Adjektiv", base: "wirtschaftlich" },
+            "zusammenhänge": { en: "connections, interrelationships, contexts", ar: "ترابطات / علاقات", pos: "Nomen (die, Pl.)", base: "der Zusammenhang" }
+        };
+
+        // =========================================================================
+        // 3. 6 B1/B2 COMPREHENSION QUESTIONS (4 OPTIONS EACH, COVERING ALL 5 PARAGRAPHS)
+        // =========================================================================
+        const QUIZ_QUESTIONS = [
+            {
+                id: 1,
+                question: "1. Was war Schokolade ursprünglich, bevor sie als süße Tafel bekannt wurde?",
+                hintEn: "What was chocolate originally before it became known as a sweet bar?",
+                hintAr: "ماذا كانت الشوكولاتة في الأصل قبل أن تُعرف كلوح حلو المذاق؟",
+                options: [
+                    "Eine süße Milchspeise, die in Europa erfunden wurde.",
+                    "Ein bitteres Getränk aus Kakaobohnen.",
+                    "Ein Gebäck mit Zucker und Früchten.",
+                    "Ein Gewürz ohne Kakaobohnen."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Richtig! Im ersten und zweiten Abschnitt wird erklärt, dass die Geschichte der Schokolade auf einem ganz anderen Geschmack beruht: Die Maya und Azteken stellten aus Kakaobohnen ein bitteres Getränk her."
+            },
+            {
+                id: 2,
+                question: "2. Warum schätzten die Maya und Azteken den Kakao?",
+                hintEn: "Why did the Maya and Aztecs value cocoa?",
+                hintAr: "لماذا قدّر شعب المايا والأزتك الكاكاو؟",
+                options: [
+                    "Ausschließlich wegen seines süßen Zuckergeschmacks.",
+                    "Nicht nur als Genussmittel, sondern auch wegen seiner besonderen Bedeutung.",
+                    "Nur weil er in Europa besonders teuer verkauft wurde.",
+                    "Weil er mithilfe moderner Maschinen hergestellt wurde."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Genau! Im zweiten Abschnitt heißt es: „Sie mischten den Kakao häufig mit Wasser und Gewürzen und schätzten ihn nicht nur als Genussmittel, sondern auch wegen seiner besonderen Bedeutung.“"
+            },
+            {
+                id: 3,
+                question: "3. Wer trank Kakao im 16. Jahrhundert in Europa vor allem?",
+                hintEn: "Who primarily drank cocoa in Europe in the 16th century?",
+                hintAr: "مَن شرب الكاكاو في أوروبا في القرن السادس عشر بشكل رئيسي؟",
+                options: [
+                    "Alle Teile der Bevölkerung gleichermaßen.",
+                    "Wohlhabende Menschen, nachdem das Getränk mit Zucker verfeinert wurde.",
+                    "Ausschließlich Kinder an Festtagen.",
+                    "Nur Arbeiter auf den Kakaoplantagen."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Korrekt! Im 16. Jahrhundert gelangte Kakao nach Europa: „Dort wurde das Getränk mit Zucker verfeinert und zunächst vor allem von wohlhabenden Menschen getrunken.“"
+            },
+            {
+                id: 4,
+                question: "4. Was führte im 19. Jahrhundert dazu, dass Schokolade für mehr Menschen bezahlbar wurde?",
+                hintEn: "What led to chocolate becoming affordable for more people in the 19th century?",
+                hintAr: "ما الذي أدّى في القرن التاسع عشر إلى أن تصبح الشوكولاتة في متناول عدد أكبر من الناس؟",
+                options: [
+                    "Neue Maschinen ermöglichten eine günstigere Herstellung.",
+                    "Kakaobohnen wurden in ganz Europa selbst angebaut.",
+                    "Man verzichtete vollständig auf Zucker und Milch.",
+                    "Die Regierung verteilte Schokolade kostenlos."
+                ],
+                correctIndex: 0,
+                explanation: "Erklärung: Richtig! Im dritten Abschnitt steht: „Erst im 19. Jahrhundert ermöglichten neue Maschinen eine günstigere Herstellung. Dadurch wurde Schokolade für größere Teile der Bevölkerung erschwinglich.“"
+            },
+            {
+                id: 5,
+                question: "5. Warum achten immer mehr Käufer auf fair gehandelte Schokoladenprodukte?",
+                hintEn: "Why do more and more buyers pay attention to fair-trade chocolate products?",
+                hintAr: "لماذا يحرص المزيد من المشترين على شراء منتجات الشوكولاتة ذات التجارة العادلة؟",
+                options: [
+                    "Weil fair gehandelte Schokolade immer weniger Kakao enthält.",
+                    "Weil der Kakaoanbau oft mit niedrigen Löhnen, schwierigen Arbeitsbedingungen und Umweltproblemen verbunden ist.",
+                    "Weil andere Sorten keine Gewürze enthalten dürfen.",
+                    "Weil Schokolade sonst nicht exportiert werden kann."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Stimmt! Im vierten Abschnitt wird erklärt, dass der Kakaoanbau oft mit niedrigen Löhnen, schwierigen Arbeitsbedingungen und Umweltproblemen verbunden ist – deshalb achten immer mehr Käufer auf fair gehandelte Produkte."
+            },
+            {
+                id: 6,
+                question: "6. Was zeigt laut dem letzten Absatz selbst eine kleine Tafel Schokolade?",
+                hintEn: "What does even a small bar of chocolate show according to the last paragraph?",
+                hintAr: "ماذا يُظهر حتى لوح صغير من الشوكولاتة وفقاً للفقرة الأخيرة؟",
+                options: [
+                    "Dass Schokolade lediglich eine einfache Süßigkeit ohne Geschichte ist.",
+                    "Dass sie Teil weltweiter wirtschaftlicher Zusammenhänge ist.",
+                    "Dass Handwerk bei der Herstellung keine Rolle mehr spielt.",
+                    "Dass Schokolade heute nur noch in Europa konsumiert wird."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Perfekt! Der Schlusssatz lautet: „Sie verbindet Geschichte, Handwerk und Genuss miteinander und zeigt zugleich, dass selbst eine kleine Tafel Teil weltweiter wirtschaftlicher Zusammenhänge ist.“"
+            }
+        ];
+
+        // =========================================================================
+        // 4. INTERACTIVE RENDERING & SMART WORD LOOKUP STATE
+        // =========================================================================
+        let activeWordEl = null;
+        let currentSpokenWord = "";
+        let userAnswers = {};
+        let showHints = false;
+
+        const FONT_CLASSES = ["text-base sm:text-lg", "text-lg sm:text-[1.18rem]", "text-xl sm:text-2xl"];
+        let fontIndex = 1;
+
+        function createInteractiveTextHTML(text) {
+            const tokens = text.split(/(\s+)/);
+            return tokens.map(token => {
+                if (/^\s+$/.test(token)) return token;
+                // Preserves punctuation cleanly outside the clickable word span, while keeping ordinal periods (16., 19.) intact
+                const match = token.match(/^([^\w\däöüÄÖÜß]*)([\w\däöüÄÖÜß]+(?:['’.-][\w\däöüÄÖÜß]+)*[.-]?)([^\w\däöüÄÖÜß]*)$/);
+                if (!match) return `<span>${token}</span>`;
+                let [, leadingPunct, coreWord, trailingPunct] = match;
+
+                const lowerCore = coreWord.toLowerCase();
+                if (coreWord.endsWith('.') && !DICTIONARY[lowerCore]) {
+                    coreWord = coreWord.slice(0, -1);
+                    trailingPunct = '.' + trailingPunct;
+                }
+
+                const lookupKey = coreWord.toLowerCase();
+                const safeWordAttr = coreWord.replace(/"/g, '&quot;');
+                return `${leadingPunct}<span class="word-token" data-word="${safeWordAttr}" data-key="${lookupKey}" onclick="handleWordClick(this)">${coreWord}</span>${trailingPunct}`;
+            }).join('');
+        }
+
+        function renderArticle() {
+            document.getElementById('articleTitle').innerHTML = createInteractiveTextHTML(ARTICLE_DATA.title);
+            document.getElementById('articleParagraphs').innerHTML = ARTICLE_DATA.paragraphs
+                .map(p => `<p>${createInteractiveTextHTML(p)}</p>`)
+                .join('');
+        }
+
+        function lookupWordEntry(key, surfaceWord) {
+            if (DICTIONARY[key]) return DICTIONARY[key];
+            const cleaned = key.replace(/^[.,;:!?„“"‚‘'()-]+|[.,;:!?„“"‚‘'()-]+$/g, "");
+            if (DICTIONARY[cleaned]) return DICTIONARY[cleaned];
+            return {
+                en: surfaceWord,
+                ar: "كلمة ألمانية",
+                pos: "Wort",
+                base: surfaceWord
+            };
+        }
+
+        function handleWordClick(el) {
+            if (activeWordEl) {
+                activeWordEl.classList.remove('active-word');
+            }
+            activeWordEl = el;
+            el.classList.add('active-word');
+
+            const surfaceWord = el.getAttribute('data-word');
+            const key = el.getAttribute('data-key');
+            currentSpokenWord = surfaceWord;
+
+            const entry = lookupWordEntry(key, surfaceWord);
+
+            document.getElementById('bannerGermanWord').textContent = surfaceWord;
+
+            // Format grammatical badge: e.g., "Nomen (das) • das Getränk" or "Verb • verfeinern"
+            const badgeText = entry.base && entry.base.toLowerCase() !== surfaceWord.toLowerCase()
+                ? `${entry.pos} • ${entry.base}`
+                : entry.pos;
+            document.getElementById('bannerPosBadge').textContent = badgeText;
+
+            document.getElementById('bannerEn').textContent = entry.en;
+            document.getElementById('bannerAr').textContent = entry.ar;
+
+            document.getElementById('bannerIdleState').classList.add('hidden');
+            const activeState = document.getElementById('bannerActiveState');
+            activeState.classList.remove('hidden');
+            activeState.classList.remove('animate-banner');
+            void activeState.offsetWidth;
+            activeState.classList.add('animate-banner');
+
+            document.getElementById('bannerClearBtn').classList.remove('hidden');
+        }
+
+        function clearWordSelection() {
+            if (activeWordEl) {
+                activeWordEl.classList.remove('active-word');
+                activeWordEl = null;
+            }
+            currentSpokenWord = "";
+            document.getElementById('bannerActiveState').classList.add('hidden');
+            document.getElementById('bannerClearBtn').classList.add('hidden');
+            document.getElementById('bannerIdleState').classList.remove('hidden');
+        }
+
+        function speakCurrentWord() {
+            if (!currentSpokenWord || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(currentSpokenWord);
+            utterance.lang = 'de-DE';
+            utterance.rate = 0.92;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // =========================================================================
+        // 5. QUIZ RENDERING & INTERACTION
+        // =========================================================================
+        function renderQuiz() {
+            const container = document.getElementById('questionsList');
+            document.getElementById('totalQuestionsDisplay').textContent = QUIZ_QUESTIONS.length;
+
+            container.innerHTML = QUIZ_QUESTIONS.map(q => {
+                const answeredIdx = userAnswers[q.id];
+                const isAnswered = answeredIdx !== undefined;
+
+                return `
+                    <div class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-5 sm:p-6 space-y-4">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
+                                ${q.question}
+                            </h3>
+                            <div class="quiz-hint ${showHints ? '' : 'hidden'} mt-2.5 space-y-1 text-xs bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                                <p class="text-slate-600 dark:text-slate-300"><strong class="text-amber-600 dark:text-amber-400">EN:</strong> ${q.hintEn}</p>
+                                <p class="text-slate-800 dark:text-amber-200 font-arabic text-base" dir="rtl"><strong class="font-sans text-xs text-amber-600 dark:text-amber-400">AR:</strong> ${q.hintAr}</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            ${q.options.map((opt, optIdx) => {
+                                let btnStyle = "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-amber-400 dark:hover:border-amber-500 text-slate-800 dark:text-slate-200";
+                                let badge = `<span class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs font-bold flex items-center justify-center flex-shrink-0">${String.fromCharCode(65 + optIdx)}</span>`;
+
+                                if (isAnswered) {
+                                    if (optIdx === q.correctIndex) {
+                                        btnStyle = "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-950 dark:text-emerald-100 ring-1 ring-emerald-500";
+                                        badge = `<span class="w-6 h-6 rounded-lg bg-emerald-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">✓</span>`;
+                                    } else if (optIdx === answeredIdx) {
+                                        btnStyle = "bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-950 dark:text-rose-100 ring-1 ring-rose-500";
+                                        badge = `<span class="w-6 h-6 rounded-lg bg-rose-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">✕</span>`;
+                                    } else {
+                                        btnStyle = "bg-white/50 dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800 text-slate-400 dark:text-slate-500 opacity-70";
+                                    }
+                                }
+
+                                return `
+                                    <button type="button" onclick="selectAnswer(${q.id}, ${optIdx})"
+                                        ${isAnswered ? 'disabled' : ''}
+                                        class="w-full text-left p-3.5 sm:p-4 rounded-xl border transition flex items-start gap-3 text-sm sm:text-base ${btnStyle}">
+                                        ${badge}
+                                        <span class="leading-snug">${opt}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${isAnswered ? `
+                            <div class="p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed ${
+                                answeredIdx === q.correctIndex
+                                    ? 'bg-emerald-500/10 text-emerald-900 dark:text-emerald-200 border border-emerald-500/25'
+                                    : 'bg-amber-500/10 text-amber-950 dark:text-amber-200 border border-amber-500/25'
+                            }">
+                                ${q.explanation}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            updateScoreUI();
+        }
+
+        function selectAnswer(questionId, optionIndex) {
+            if (userAnswers[questionId] !== undefined) return;
+            userAnswers[questionId] = optionIndex;
+            renderQuiz();
+        }
+
+        function updateScoreUI() {
+            let score = 0;
+            QUIZ_QUESTIONS.forEach(q => {
+                if (userAnswers[q.id] === q.correctIndex) score++;
+            });
+            document.getElementById('scoreDisplay').textContent = score;
+
+            const answeredCount = Object.keys(userAnswers).length;
+            const summaryBox = document.getElementById('quizSummaryBox');
+            if (answeredCount === QUIZ_QUESTIONS.length) {
+                summaryBox.classList.remove('hidden');
+                const headline = document.getElementById('summaryHeadline');
+                const subtext = document.getElementById('summarySubtext');
+
+                if (score === QUIZ_QUESTIONS.length) {
+                    headline.textContent = `Ausgezeichnet! ${score} von ${QUIZ_QUESTIONS.length} Richtig!`;
+                    subtext.textContent = "Sie haben alle Fragen zum Text fehlerfrei beantwortet.";
+                } else if (score >= 4) {
+                    headline.textContent = `Gut gemacht! ${score} von ${QUIZ_QUESTIONS.length} Richtig.`;
+                    subtext.textContent = "Sie haben die Hauptaussagen des Textes sehr gut verstanden.";
+                } else {
+                    headline.textContent = `Abgeschlossen: ${score} von ${QUIZ_QUESTIONS.length} Richtig.`;
+                    subtext.textContent = "Lesen Sie den Text noch einmal in Ruhe durch und klicken Sie unbekannte Wörter an.";
+                }
+            } else {
+                summaryBox.classList.add('hidden');
+            }
+        }
+
+        function resetQuiz() {
+            userAnswers = {};
+            renderQuiz();
+        }
+
+        function toggleQuestionHints() {
+            showHints = !showHints;
+            document.getElementById('hintToggleText').textContent = showHints
+                ? 'Hinweise ausblenden'
+                : 'Hinweise EN/AR';
+            document.querySelectorAll('.quiz-hint').forEach(el => {
+                el.classList.toggle('hidden', !showHints);
+            });
+        }
+
+        // =========================================================================
+        // 6. FONT SIZE & DARK MODE UTILITIES
+        // =========================================================================
+        function changeFontSize(delta) {
+            const container = document.getElementById('readingContainer');
+            FONT_CLASSES[fontIndex].split(' ').forEach(cls => container.classList.remove(cls));
+            fontIndex = Math.max(0, Math.min(FONT_CLASSES.length - 1, fontIndex + delta));
+            FONT_CLASSES[fontIndex].split(' ').forEach(cls => container.classList.add(cls));
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderArticle();
+            renderQuiz();
+        });
+    </script>
+</body>
+</html>

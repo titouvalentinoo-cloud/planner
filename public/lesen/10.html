@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="de" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leseverstehen & Wortschatz: Verändern Landkarten unsere Vorstellung von der Welt?</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Playfair Display & Amiri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        serif: ['Playfair Display', 'Georgia', 'serif'],
+                        arabic: ['Amiri', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Interactive clickable word styling */
+        .word-token {
+            cursor: pointer;
+            border-radius: 0.35rem;
+            padding: 0.06rem 0.22rem;
+            margin: 0 -0.04rem;
+            transition: all 0.15s ease;
+            display: inline-block;
+            line-height: 1.75;
+            border-bottom: 1.5px dotted rgba(148, 163, 184, 0.55);
+        }
+        .word-token:hover {
+            background-color: rgba(245, 158, 11, 0.16);
+            border-bottom-color: #d97706;
+        }
+        .dark .word-token:hover {
+            background-color: rgba(251, 191, 36, 0.2);
+            border-bottom-color: #fbbf24;
+        }
+        .word-token.active-word {
+            background-color: #f59e0b;
+            color: #ffffff !important;
+            border-bottom-color: transparent;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+            transform: translateY(-1px);
+        }
+        .dark .word-token.active-word {
+            background-color: #d97706;
+            color: #ffffff !important;
+        }
+        @keyframes bannerFadeIn {
+            0% { opacity: 0.35; transform: translateY(3px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-banner {
+            animation: bannerFadeIn 0.18s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-[#F8FAFC] text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-amber-200 dark:selection:bg-amber-900">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+            <!-- Left: DE Amber Badge & Title/Subtitle -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-[#FEF3C7] dark:bg-amber-500/20 text-[#D97706] dark:text-amber-400 border border-[#FDE68A] dark:border-amber-500/30 flex items-center justify-center font-extrabold text-sm sm:text-base flex-shrink-0 shadow-2xs">
+                    DE
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white leading-tight truncate">
+                        Leseverstehen & Wortschatz
+                    </h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                        Niveau B1 / B2 • Deutsch – Englisch – العربية
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right: Font Size Controls (A-, A+) + Theme Toggle -->
+            <div class="flex items-center gap-2.5 flex-shrink-0">
+                <div class="flex items-center bg-slate-50 dark:bg-slate-800 rounded-xl p-1 border border-slate-200/90 dark:border-slate-700">
+                    <button type="button" onclick="changeFontSize(-1)" title="Schrift verkleinern" class="px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-200 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
+                        A-
+                    </button>
+                    <button type="button" onclick="changeFontSize(1)" title="Schrift vergrößern" class="px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-200 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
+                        A+
+                    </button>
+                </div>
+
+                <button type="button" id="themeToggle" onclick="toggleTheme()" class="w-9 h-9 rounded-full bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 flex items-center justify-center transition" aria-label="Farbschema wechseln">
+                    <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8 pb-20">
+
+        <!-- Sticky Warm-Cream Translation Banner (#FEF9EC) -->
+        <div id="translationBanner" class="sticky top-3 z-30 bg-[#FEF9EC]/95 dark:bg-slate-900/95 backdrop-blur-md border border-[#FDE68A] dark:border-amber-700/60 rounded-2xl p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm transition-all">
+            
+            <div class="flex items-start sm:items-center gap-4 flex-1 min-w-0">
+                <!-- Amber Cursor/Hand Icon Badge -->
+                <div class="w-10 h-10 rounded-xl bg-[#F59E0B] text-white flex items-center justify-center flex-shrink-0 shadow-2xs">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/></svg>
+                </div>
+
+                <!-- Default Idle Prompt -->
+                <div id="bannerIdleState" class="min-w-0">
+                    <p class="text-sm sm:text-[15px] font-semibold text-slate-900 dark:text-amber-100 leading-snug">
+                        Click on any German word to see its English and Arabic translation
+                    </p>
+                    <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 mt-0.5 font-arabic" dir="rtl">
+                        انقر على أي كلمة ألمانية لعرض ترجمتها باللغتين الإنجليزية والعربية
+                    </p>
+                </div>
+
+                <!-- Active Word Translation State -->
+                <div id="bannerActiveState" class="hidden flex-1 min-w-0 animate-banner">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="bannerGermanWord" class="text-base sm:text-lg font-extrabold text-slate-950 dark:text-white"></span>
+                        <span id="bannerPos" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-200/80 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200"></span>
+                        <span id="bannerBase" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+                        <button type="button" onclick="speakCurrentWord()" title="Aussprache anhören (de-DE)" class="ml-0.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-200/70 hover:bg-amber-500 hover:text-white dark:bg-slate-800 dark:hover:bg-amber-500 text-amber-900 dark:text-amber-300 text-xs font-semibold transition" aria-label="Wort vorlesen">
+                            <span>🔊 Anhören</span>
+                        </button>
+                    </div>
+                    <div class="mt-1 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3.5 text-sm">
+                        <span class="font-semibold text-slate-800 dark:text-slate-100">
+                            <span class="text-[11px] font-extrabold uppercase text-amber-700 dark:text-amber-400 mr-1">EN:</span>
+                            <span id="bannerEn"></span>
+                        </span>
+                        <span class="hidden sm:inline text-amber-300 dark:text-slate-700">|</span>
+                        <span class="font-bold text-slate-950 dark:text-amber-100 font-arabic text-lg sm:text-xl" dir="rtl">
+                            <span class="text-[11px] font-sans font-extrabold uppercase text-amber-700 dark:text-amber-400 ml-1">AR:</span>
+                            <span id="bannerAr"></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Controls: Clear Button (when active) + "Zu den Fragen ↓" Button -->
+            <div class="flex items-center gap-2 self-end sm:self-center flex-shrink-0">
+                <button type="button" id="bannerClearBtn" onclick="clearWordSelection()" title="Auswahl zurücksetzen" class="hidden w-9 h-9 rounded-xl bg-white/90 dark:bg-slate-800 text-slate-500 hover:text-rose-600 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 flex items-center justify-center text-sm font-bold transition" aria-label="Auswahl schließen">
+                    ✕
+                </button>
+                <a href="#quiz-section" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold border border-slate-200/90 dark:border-slate-700 hover:border-amber-400 transition shadow-2xs">
+                    <span>Zu den Fragen ↓</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Reading Card -->
+        <article class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/90 dark:border-slate-800 overflow-hidden">
+            <!-- Dark Navy Header Bar (#0F172A) -->
+            <div class="bg-[#0F172A] text-white px-6 sm:px-10 py-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider">
+                    <span class="px-3.5 py-1 rounded-full bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/40">
+                        GEOGRAFIE & WAHRNEHMUNG
+                    </span>
+                    <span class="text-slate-500">•</span>
+                    <span class="text-slate-300 tracking-widest">LESETEXT</span>
+                </div>
+
+                <!-- Globe & Map SVG Icon Badges -->
+                <div class="flex items-center gap-2 select-none">
+                    <!-- Clean Globe SVG Icon -->
+                    <span class="px-2.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-amber-300 flex items-center justify-center" title="Globus & Weltkarte">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="9" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 000 18M12 3a14.5 14.5 0 010 18" />
+                        </svg>
+                    </span>
+                    <!-- Clean Folded Map SVG Icon -->
+                    <span class="px-2.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-amber-300 flex items-center justify-center" title="Kartenprojektion & Navigation">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                        </svg>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Reading Text Content -->
+            <div id="readingContainer" class="p-6 sm:p-10 md:p-12 space-y-6 text-lg sm:text-[1.18rem] text-slate-800 dark:text-slate-200 transition-all">
+                <!-- Large Serif Headline with Clickable Words -->
+                <h2 id="articleTitle" class="font-serif text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white leading-snug pb-5 border-b border-slate-200/80 dark:border-slate-800"></h2>
+                
+                <!-- 4 Clickable Paragraphs -->
+                <div id="articleParagraphs" class="space-y-5 leading-relaxed"></div>
+
+                <div class="pt-2 text-xs font-medium text-slate-400 dark:text-slate-500">
+                    @deinWort
+                </div>
+            </div>
+        </article>
+
+        <!-- Reading Comprehension Quiz Section ("Verständnisfragen", id="quiz-section") -->
+        <section id="quiz-section" class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/90 dark:border-slate-800 p-6 sm:p-10 space-y-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">B1 / B2 Übung</span>
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-0.5">Verständnisfragen</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                        Wählen Sie für jede Frage die passende Antwort auf Grundlage des Textes aus.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Score Counter -->
+                    <div class="px-4 py-2 rounded-xl bg-[#FEF9EC] dark:bg-amber-950/40 border border-[#FDE68A] dark:border-amber-800/60 text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-300">
+                        <span id="scoreDisplay">0</span> / <span id="totalQuestionsDisplay">6</span> Richtig
+                    </div>
+
+                    <!-- Toggle English/Arabic Question Hints -->
+                    <button type="button" onclick="toggleQuestionHints()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-amber-400 transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+                        <span id="hintToggleText">Hinweise EN/AR</span>
+                    </button>
+
+                    <!-- Reset Quiz Button -->
+                    <button type="button" onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-rose-400 hover:text-rose-600 transition">
+                        Quiz zurücksetzen
+                    </button>
+                </div>
+            </div>
+
+            <!-- 6 Multiple-Choice Questions Container -->
+            <div id="questionsList" class="space-y-6"></div>
+
+            <!-- Completion Summary Banner -->
+            <div id="quizSummaryBox" class="hidden rounded-2xl bg-[#FEF9EC] dark:bg-slate-800/80 border border-[#FDE68A] dark:border-amber-700/50 p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <h3 id="summaryHeadline" class="text-lg font-bold text-slate-900 dark:text-white">Ergebnis</h3>
+                    <p id="summarySubtext" class="text-sm text-slate-600 dark:text-slate-300 mt-1"></p>
+                </div>
+                <button type="button" onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 font-semibold text-sm hover:opacity-90 transition shadow-2xs flex-shrink-0">
+                    Quiz zurücksetzen
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. EXACT GERMAN READING TEXT (VERBATIM FROM PROMPT & IMAGE)
+        // =========================================================================
+        const ARTICLE_DATA = {
+            title: "Verändern Landkarten unsere Vorstellung von der Welt?",
+            paragraphs: [
+                "Landkarten wirken objektiv, doch jede Darstellung der kugelförmigen Erde auf einer flachen Fläche verursacht Verzerrungen. Bekannt ist die Mercator-Projektion aus dem 16. Jahrhundert. Sie erhält Winkel und zeigt Routen mit gleichbleibender Kompassrichtung als gerade Linien. Deshalb war und ist sie für die Schifffahrt praktisch.",
+                "Als Weltkarte hat sie jedoch einen Nachteil: Gebiete in der Nähe der Pole erscheinen stark vergrößert. So wirkt Grönland beinahe so groß wie Afrika, obwohl Afrika ungefähr vierzehnmal größer ist. Dadurch kann der Eindruck entstehen, Europa und Nordamerika seien bedeutender, während Afrika räumlich weniger Gewicht besitze.",
+                "Die Equal-Earth-Projektion, deren Verwendung inzwischen international unterstützt wird, bewahrt dagegen die Größenverhältnisse. Afrika wird darauf nicht künstlich vergrößert, sondern lediglich realistischer dargestellt. Vollkommen ist auch diese Karte nicht: Formen, Winkel und Richtungen werden verzerrt. Breiten- und Längengrade verschwinden dabei keineswegs; ihr Netz sieht lediglich anders aus und eignet sich weniger für bestimmte Navigationsaufgaben.",
+                "Ob die neue Darstellung sinnvoll ist, hängt daher vom Zweck ab. Im Unterricht und in den Medien kann sie ein gerechteres Bild der Welt vermitteln. Für die Navigation bleibt Mercator weiterhin nützlich. Statt eine einzige Karte für absolut richtig zu halten, sollten wir verstehen, welche Information eine Projektion bewahrt — und welchen Preis sie dafür bezahlt."
+            ]
+        };
+
+        // =========================================================================
+        // 2. COMPLETE WORD-BY-WORD DICTIONARY (100% COVERAGE OF EVERY TOKEN)
+        // =========================================================================
+        const DICTIONARY = {
+            // Title
+            "verändern": { en: "change, alter, transform", ar: "تُغيّر / تُبدّل", pos: "Verb", base: "verändern" },
+            "landkarten": { en: "maps", ar: "الخرائط", pos: "Nomen (f., Pl.)", base: "die Landkarte" },
+            "unsere": { en: "our", ar: "ـنا (تصوّرنا)", pos: "Possessivartikel", base: "unser" },
+            "vorstellung": { en: "idea, perception, mental image", ar: "تصوّر / فكرة / نظرة", pos: "Nomen (f.)", base: "die Vorstellung" },
+            "von": { en: "of, about", ar: "عن / حول", pos: "Präposition", base: "von" },
+            "der": { en: "the (dative feminine / genitive / nominative masc.)", ar: "الـ", pos: "Artikel", base: "der / die / das" },
+            "welt": { en: "world", ar: "العالم", pos: "Nomen (f.)", base: "die Welt" },
+
+            // Paragraph 1
+            "wirken": { en: "seem, appear, come across as", ar: "تبدو / تظهر", pos: "Verb", base: "wirken" },
+            "objektiv": { en: "objective, neutral", ar: "موضوعية / محايدة", pos: "Adjektiv / Adverb", base: "objektiv" },
+            "doch": { en: "yet, however, but", ar: "لكن / غير أن", pos: "Konjunktion / Partikel", base: "doch" },
+            "jede": { en: "every, each", ar: "كلّ", pos: "Indefinitpronomen", base: "jeder" },
+            "darstellung": { en: "representation, depiction", ar: "تمثيل / عرض", pos: "Nomen (f.)", base: "die Darstellung" },
+            "kugelförmigen": { en: "spherical, globe-shaped", ar: "الكروية", pos: "Adjektiv", base: "kugelförmig" },
+            "erde": { en: "Earth, globe", ar: "الأرض / الكرة الأرضية", pos: "Nomen (f.)", base: "die Erde" },
+            "auf": { en: "on, upon", ar: "على", pos: "Präposition", base: "auf" },
+            "einer": { en: "a, an (dative feminine)", ar: "أداة تنكير", pos: "Artikel", base: "ein / eine" },
+            "flachen": { en: "flat", ar: "مسطّحة / مستوية", pos: "Adjektiv", base: "flach" },
+            "fläche": { en: "surface, area", ar: "مساحة / سطح", pos: "Nomen (f.)", base: "die Fläche" },
+            "verursacht": { en: "causes, produces", ar: "يُسبّب / يُحدث", pos: "Verb", base: "verursachen" },
+            "verzerrungen": { en: "distortions", ar: "تشوّهات / انحرافات", pos: "Nomen (f., Pl.)", base: "die Verzerrung" },
+            "bekannt": { en: "well-known, famous", ar: "معروف / مشهور", pos: "Adjektiv", base: "bekannt" },
+            "ist": { en: "is", ar: "يكون / هي", pos: "Verb", base: "sein" },
+            "die": { en: "the / which / that", ar: "الـ / التي", pos: "Artikel / Relativpronomen", base: "der / die / das" },
+            "mercator-projektion": { en: "Mercator projection (16th-century cylindrical map projection)", ar: "إسقاط مركاتور (خريطة مركاتور)", pos: "Nomen (f.)", base: "die Mercator-Projektion" },
+            "aus": { en: "from", ar: "من", pos: "Präposition", base: "aus" },
+            "dem": { en: "the (dative masc./neut.)", ar: "الـ", pos: "Artikel", base: "der / das" },
+            "16.": { en: "16th (sixteenth)", ar: "السادس عشر", pos: "Ordinalzahl", base: "16. (sechzehnte)" },
+            "jahrhundert": { en: "century", ar: "القرن", pos: "Nomen (n.)", base: "das Jahrhundert" },
+            "sie": { en: "she, it, they", ar: "هي (الخريطة / الإسقاط)", pos: "Personalpronomen", base: "sie" },
+            "erhält": { en: "preserves, maintains", ar: "تحافظ على", pos: "Verb", base: "erhalten" },
+            "winkel": { en: "angles", ar: "الزوايا", pos: "Nomen (m., Pl.)", base: "der Winkel" },
+            "und": { en: "and", ar: "و", pos: "Konjunktion", base: "und" },
+            "zeigt": { en: "shows, displays", ar: "تُظهر / تعرض", pos: "Verb", base: "zeigen" },
+            "routen": { en: "routes, courses", ar: "المسارات / الطرق البحرية", pos: "Nomen (f., Pl.)", base: "die Route" },
+            "mit": { en: "with", ar: "ذات / بـ", pos: "Präposition", base: "mit" },
+            "gleichbleibender": { en: "constant, unchanging", ar: "ثابت", pos: "Adjektiv / Partizip I", base: "gleichbleibend" },
+            "kompassrichtung": { en: "compass direction / bearing", ar: "اتجاه البوصلة", pos: "Nomen (f.)", base: "die Kompassrichtung" },
+            "als": { en: "as", ar: "كـ / على شكل", pos: "Konjunktion / Partikel", base: "als" },
+            "gerade": { en: "straight", ar: "مستقيمة", pos: "Adjektiv", base: "gerade" },
+            "linien": { en: "lines", ar: "خطوط", pos: "Nomen (f., Pl.)", base: "die Linie" },
+            "deshalb": { en: "therefore, that's why", ar: "لذلك / لهذا السبب", pos: "Adverb / Konjunktion", base: "deshalb" },
+            "war": { en: "was", ar: "كانت", pos: "Verb (Präteritum)", base: "sein" },
+            "für": { en: "for", ar: "لـ / من أجل", pos: "Präposition", base: "für" },
+            "schifffahrt": { en: "shipping, maritime navigation", ar: "الملاحة البحرية", pos: "Nomen (f.)", base: "die Schifffahrt" },
+            "praktisch": { en: "practical, useful", ar: "عملية / مفيدة", pos: "Adjektiv", base: "praktisch" },
+
+            // Paragraph 2
+            "weltkarte": { en: "world map", ar: "خريطة للعالم", pos: "Nomen (f.)", base: "die Weltkarte" },
+            "hat": { en: "has", ar: "لديها / تملك", pos: "Verb", base: "haben" },
+            "jedoch": { en: "however, though", ar: "إلا أن / غير أن", pos: "Adverb / Konjunktion", base: "jedoch" },
+            "einen": { en: "a, an (accusative masculine)", ar: "أداة تنكير", pos: "Artikel", base: "ein" },
+            "nachteil": { en: "disadvantage, drawback", ar: "عيب / سلبية", pos: "Nomen (m.)", base: "der Nachteil" },
+            "gebiete": { en: "regions, areas, territories", ar: "المناطق", pos: "Nomen (n., Pl.)", base: "das Gebiet" },
+            "in": { en: "in", ar: "في", pos: "Präposition", base: "in" },
+            "nähe": { en: "vicinity, proximity (in der Nähe = near)", ar: "قُرب (بالقرب من)", pos: "Nomen (f.)", base: "die Nähe" },
+            "pole": { en: "poles (North and South Poles)", ar: "القطبين", pos: "Nomen (m., Pl.)", base: "der Pol" },
+            "erscheinen": { en: "appear, look", ar: "تبدو / تظهر", pos: "Verb", base: "erscheinen" },
+            "stark": { en: "strongly, greatly", ar: "بشدة / إلى حد كبير", pos: "Adverb / Adjektiv", base: "stark" },
+            "vergrößert": { en: "enlarged, magnified", ar: "مُكبَّرة", pos: "Partizip II", base: "vergrößern" },
+            "so": { en: "thus, for example", ar: "وهكذا", pos: "Adverb", base: "so" },
+            "wirkt": { en: "appears, looks, seems", ar: "تبدو", pos: "Verb", base: "wirken" },
+            "grönland": { en: "Greenland", ar: "غرينلاند", pos: "Eigenname", base: "Grönland" },
+            "beinahe": { en: "almost, nearly", ar: "تقريباً / يكاد", pos: "Adverb", base: "beinahe" },
+            "groß": { en: "big, large (so groß wie = as big as)", ar: "كبيرة (بحجم)", pos: "Adjektiv", base: "groß" },
+            "wie": { en: "as, like", ar: "مثل / كـ", pos: "Konjunktion / Adverb", base: "wie" },
+            "afrika": { en: "Africa", ar: "أفريقيا", pos: "Eigenname (Kontinent)", base: "Afrika" },
+            "obwohl": { en: "although, even though", ar: "على الرغم من أن", pos: "Konjunktion", base: "obwohl" },
+            "ungefähr": { en: "approximately, about, roughly", ar: "تقريباً / حوالي", pos: "Adverb / Adjektiv", base: "ungefähr" },
+            "vierzehnmal": { en: "fourteen times", ar: "أربع عشرة مرة", pos: "Zahladverb", base: "vierzehnmal" },
+            "größer": { en: "larger, bigger", ar: "أكبر", pos: "Adjektiv (Komparativ)", base: "groß" },
+            "dadurch": { en: "as a result, thereby, through this", ar: "ونتيجة لذلك / وبذلك", pos: "Pronominaladverb", base: "dadurch" },
+            "kann": { en: "can, may", ar: "يمكن أن", pos: "Modalverb", base: "können" },
+            "den": { en: "the (accusative masculine)", ar: "الـ", pos: "Artikel", base: "der" },
+            "eindruck": { en: "impression", ar: "الانطباع", pos: "Nomen (m.)", base: "der Eindruck" },
+            "entstehen": { en: "arise, emerge, develop", ar: "ينشأ / يتكوّن", pos: "Verb", base: "entstehen" },
+            "europa": { en: "Europe", ar: "أوروبا", pos: "Eigenname (Kontinent)", base: "Europa" },
+            "nordamerika": { en: "North America", ar: "أمريكا الشمالية", pos: "Eigenname (Kontinent)", base: "Nordamerika" },
+            "seien": { en: "are (Konjunktiv I = allegedly/supposedly are)", ar: "تكون (صيغة النقل غير المباشر)", pos: "Verb (Konjunktiv I)", base: "sein" },
+            "bedeutender": { en: "more significant, more important", ar: "أكثر أهمية / أعظم شأناً", pos: "Adjektiv (Komparativ)", base: "bedeutend" },
+            "während": { en: "while, whereas", ar: "بينما / في حين أن", pos: "Konjunktion", base: "während" },
+            "räumlich": { en: "spatially, in terms of area", ar: "مكانياً / من حيث المساحة", pos: "Adverb / Adjektiv", base: "räumlich" },
+            "weniger": { en: "less", ar: "أقلّ", pos: "Adverb / Indefinitpronomen", base: "wenig" },
+            "gewicht": { en: "weight, importance", ar: "وزن / ثِقل", pos: "Nomen (n.)", base: "das Gewicht" },
+            "besitze": { en: "possesses, has (Konjunktiv I)", ar: "تمتلك / لها", pos: "Verb (Konjunktiv I)", base: "besitzen" },
+
+            // Paragraph 3
+            "equal-earth-projektion": { en: "Equal-Earth projection (equal-area world map projection)", ar: "إسقاط الأرض المتساوي (خريطة تحفظ المساحات الحقيقية)", pos: "Nomen (f.)", base: "die Equal-Earth-Projektion" },
+            "deren": { en: "whose (genitive feminine relative pronoun)", ar: "التي (يُدعم استخدامها)", pos: "Relativpronomen", base: "die" },
+            "verwendung": { en: "use, application", ar: "استخدامها", pos: "Nomen (f.)", base: "die Verwendung" },
+            "inzwischen": { en: "meanwhile, by now", ar: "في الوقت الراهن / حالياً", pos: "Adverb", base: "inzwischen" },
+            "international": { en: "internationally", ar: "دولياً / عالمياً", pos: "Adverb / Adjektiv", base: "international" },
+            "unterstützt": { en: "supported", ar: "يُدعَم / مدعوم", pos: "Partizip II", base: "unterstützen" },
+            "wird": { en: "is (passive auxiliary)", ar: "يُـ (فعل مساعد للمبني للمجهول)", pos: "Hilfsverb", base: "werden" },
+            "bewahrt": { en: "preserves, maintains", ar: "يحافظ على / يصون", pos: "Verb", base: "bewahren" },
+            "dagegen": { en: "on the other hand, in contrast", ar: "في المقابل / على النقيض", pos: "Adverb / Konjunktion", base: "dagegen" },
+            "größenverhältnisse": { en: "size proportions, relative sizes", ar: "نِسَب الأحجام والمساحات", pos: "Nomen (n., Pl.)", base: "das Größenverhältnis" },
+            "darauf": { en: "on it (on the map)", ar: "عليها (على الخريطة)", pos: "Pronominaladverb", base: "darauf" },
+            "nicht": { en: "not", ar: "ليس / لا", pos: "Negationspartikel", base: "nicht" },
+            "künstlich": { en: "artificially", ar: "بشكل مصطنع", pos: "Adverb / Adjektiv", base: "künstlich" },
+            "sondern": { en: "but rather (nicht ..., sondern = not ..., but)", ar: "بل", pos: "Konjunktion", base: "sondern" },
+            "lediglich": { en: "merely, simply, only", ar: "مجرد / فقط", pos: "Adverb", base: "lediglich" },
+            "realistischer": { en: "more realistically", ar: "بشكل أكثر واقعية", pos: "Adverb / Adjektiv (Komparativ)", base: "realistisch" },
+            "dargestellt": { en: "depicted, represented", ar: "تُعرَض / تُمثَّل", pos: "Partizip II", base: "darstellen" },
+            "vollkommen": { en: "perfect, flawless", ar: "مثالية / كاملة", pos: "Adjektiv", base: "vollkommen" },
+            "auch": { en: "also, too", ar: "أيضاً", pos: "Adverb / Fokuspartikel", base: "auch" },
+            "diese": { en: "this", ar: "هذه", pos: "Demonstrativpronomen", base: "dieser" },
+            "karte": { en: "map", ar: "الخريطة", pos: "Nomen (f.)", base: "die Karte" },
+            "formen": { en: "shapes, forms", ar: "الأشكال", pos: "Nomen (f., Pl.)", base: "die Form" },
+            "richtungen": { en: "directions", ar: "الاتجاهات", pos: "Nomen (f., Pl.)", base: "die Richtung" },
+            "werden": { en: "are (passive auxiliary)", ar: "تُـ (فعل مساعد للمبني للمجهول)", pos: "Hilfsverb", base: "werden" },
+            "verzerrt": { en: "distorted", ar: "تتعرّض للتشويه / تُشوَّه", pos: "Partizip II", base: "verzerren" },
+            "breiten-": { en: "latitude (Breiten- und Längengrade = lines of latitude and longitude)", ar: "العرض (خطوط العرض والطول)", pos: "Kompositum (Kurzwort)", base: "der Breitengrad" },
+            "längengrade": { en: "lines of longitude", ar: "خطوط الطول", pos: "Nomen (m., Pl.)", base: "der Längengrad" },
+            "verschwinden": { en: "disappear, vanish", ar: "تختفي", pos: "Verb", base: "verschwinden" },
+            "dabei": { en: "in doing so, in the process", ar: "في ذلك / أثناء ذلك", pos: "Pronominaladverb", base: "dabei" },
+            "keineswegs": { en: "by no means, not at all", ar: "على الإطلاق / بتاتاً", pos: "Adverb", base: "keineswegs" },
+            "ihr": { en: "its, her", ar: "ـها (شبكتها)", pos: "Possessivartikel", base: "ihr" },
+            "netz": { en: "grid, network (graticule)", ar: "شبكة (خطوط الطول والعرض)", pos: "Nomen (n.)", base: "das Netz" },
+            "sieht": { en: "looks (aussehen = look/appear)", ar: "تبدو (جزء من: تبدو)", pos: "Verb", base: "aussehen" },
+            "anders": { en: "different, differently", ar: "مختلفة / بشكل مختلف", pos: "Adverb", base: "anders" },
+            "aus": { en: "separable prefix of aussehen (= look/appear)", ar: "جزء من الفعل: تبدو", pos: "Verbzusatz", base: "aussehen" },
+            "eignet": { en: "is suitable (sich eignen für = be suitable for)", ar: "تصلح / تناسب", pos: "Verb", base: "eignen" },
+            "sich": { en: "itself", ar: "نفسها (ضمير انعكاسي)", pos: "Reflexivpronomen", base: "sich" },
+            "bestimmte": { en: "certain, specific", ar: "معيّنة / محددة", pos: "Adjektiv", base: "bestimmt" },
+            "navigationsaufgaben": { en: "navigation tasks", ar: "مهام الملاحة", pos: "Nomen (f., Pl.)", base: "die Navigationsaufgabe" },
+
+            // Paragraph 4
+            "ob": { en: "whether, if", ar: "ما إذا / هل", pos: "Konjunktion", base: "ob" },
+            "neue": { en: "new", ar: "الجديد", pos: "Adjektiv", base: "neu" },
+            "sinnvoll": { en: "meaningful, sensible, useful", ar: "مفيداً / ذا جدوى", pos: "Adjektiv", base: "sinnvoll" },
+            "hängt": { en: "depends (abhängen von = depend on)", ar: "يتوقف / يعتمد (جزء من: يعتمد على)", pos: "Verb", base: "abhängen" },
+            "daher": { en: "therefore, hence", ar: "لذلك / ومن ثمّ", pos: "Adverb / Konjunktion", base: "daher" },
+            "vom": { en: "on the, from the (von + dem)", ar: "على (من + الـ)", pos: "Präposition + Artikel", base: "von dem" },
+            "zweck": { en: "purpose, goal", ar: "الغرض / الهدف", pos: "Nomen (m.)", base: "der Zweck" },
+            "ab": { en: "separable prefix of abhängen (= depend on)", ar: "جزء من الفعل: يعتمد على", pos: "Verbzusatz", base: "abhängen" },
+            "im": { en: "in the (in + dem)", ar: "في الـ", pos: "Präposition + Artikel", base: "in dem" },
+            "unterricht": { en: "lessons, classroom teaching, education", ar: "التعليم / الحصص الدراسية", pos: "Nomen (m.)", base: "der Unterricht" },
+            "den": { en: "the (dative plural)", ar: "الـ", pos: "Artikel", base: "der / die / das" },
+            "medien": { en: "media", ar: "وسائل الإعلام", pos: "Nomen (n., Pl.)", base: "das Medium" },
+            "ein": { en: "a, an", ar: "أداة تنكير", pos: "Artikel", base: "ein" },
+            "gerechteres": { en: "fairer, more just", ar: "أكثر عدلاً وإنصافاً", pos: "Adjektiv (Komparativ)", base: "gerecht" },
+            "bild": { en: "image, picture", ar: "صورة", pos: "Nomen (n.)", base: "das Bild" },
+            "vermitteln": { en: "convey, impart", ar: "تنقل / تقدّم", pos: "Verb", base: "vermitteln" },
+            "navigation": { en: "navigation", ar: "الملاحة", pos: "Nomen (f.)", base: "die Navigation" },
+            "bleibt": { en: "remains, stays", ar: "يبقى / يظل", pos: "Verb", base: "bleiben" },
+            "mercator": { en: "Mercator (Mercator projection)", ar: "مركاتور (إسقاط مركاتور)", pos: "Eigenname", base: "Mercator" },
+            "weiterhin": { en: "still, furthermore, continue to be", ar: "لا يزال / باستمرار", pos: "Adverb", base: "weiterhin" },
+            "nützlich": { en: "useful", ar: "مفيداً", pos: "Adjektiv", base: "nützlich" },
+            "statt": { en: "instead of (statt ... zu = instead of)", ar: "بدلاً من", pos: "Konjunktion / Präposition", base: "statt" },
+            "eine": { en: "a, an", ar: "أداة تنكير", pos: "Artikel", base: "ein / eine" },
+            "einzige": { en: "single, sole, only", ar: "واحدة / وحيدة", pos: "Adjektiv", base: "einzig" },
+            "absolut": { en: "absolutely", ar: "بشكل مطلق / تماماً", pos: "Adverb / Adjektiv", base: "absolut" },
+            "richtig": { en: "right, correct", ar: "صحيحة", pos: "Adjektiv", base: "richtig" },
+            "zu": { en: "to", ar: "أن / لـ", pos: "Partikel / Präposition", base: "zu" },
+            "halten": { en: "consider, regard (halten für = consider as)", ar: "اعتبار (جزء من: يعتبره)", pos: "Verb", base: "halten" },
+            "sollten": { en: "should", ar: "ينبغي علينا أن", pos: "Modalverb (Konjunktiv II)", base: "sollen" },
+            "wir": { en: "we", ar: "نحن", pos: "Personalpronomen", base: "wir" },
+            "verstehen": { en: "understand", ar: "نفهم", pos: "Verb", base: "verstehen" },
+            "welche": { en: "which, what", ar: "أيّ / ما هي", pos: "Interrogativpronomen", base: "welcher" },
+            "information": { en: "information", ar: "معلومة / معلومات", pos: "Nomen (f.)", base: "die Information" },
+            "projektion": { en: "projection (map projection)", ar: "إسقاط الخريطة", pos: "Nomen (f.)", base: "die Projektion" },
+            "welchen": { en: "which, what (accusative masculine)", ar: "أيّ / ما هو", pos: "Interrogativpronomen", base: "welcher" },
+            "preis": { en: "price, cost", ar: "الثمن / المقابل", pos: "Nomen (m.)", base: "der Preis" },
+            "dafür": { en: "for it, for that", ar: "مقابل ذلك", pos: "Pronominaladverb", base: "dafür" },
+            "bezahlt": { en: "pays", ar: "تدفعه", pos: "Verb", base: "bezahlen" }
+        };
+
+        // =========================================================================
+        // 3. 6 B1/B2 COMPREHENSION QUESTIONS (4 OPTIONS EACH, COVERING ALL 4 PARAGRAPHS)
+        // =========================================================================
+        const QUIZ_QUESTIONS = [
+            {
+                id: 1,
+                question: "1. Warum ist die Mercator-Projektion aus dem 16. Jahrhundert für die Schifffahrt praktisch (1. Abschnitt)?",
+                hintEn: "Why is the 16th-century Mercator projection practical for shipping (paragraph 1)?",
+                hintAr: "لماذا يُعدّ إسقاط مركاتور من القرن السادس عشر عملياً للملاحة البحرية (الفقرة الأولى)؟",
+                options: [
+                    "Weil sie alle Kontinente in ihrer exakt richtigen Größe zeigt.",
+                    "Weil sie Winkel erhält und Routen mit gleichbleibender Kompassrichtung als gerade Linien zeigt.",
+                    "Weil sie keinerlei Verzerrungen auf einer flachen Fläche verursacht.",
+                    "Weil sie erst im 21. Jahrhundert für digitale Seekarten erfunden wurde."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Richtig! Im ersten Abschnitt steht: „Sie erhält Winkel und zeigt Routen mit gleichbleibender Kompassrichtung als gerade Linien. Deshalb war und ist sie für die Schifffahrt praktisch.“"
+            },
+            {
+                id: 2,
+                question: "2. Welchen Nachteil hat die Mercator-Projektion als Weltkarte laut dem zweiten Abschnitt?",
+                hintEn: "What disadvantage does the Mercator projection have as a world map according to the second paragraph?",
+                hintAr: "ما العيب الذي ينطوي عليه إسقاط مركاتور كخريطة للعالم وفقاً للفقرة الثانية؟",
+                options: [
+                    "Afrika wird deutlich größer dargestellt, als es in Wirklichkeit ist.",
+                    "Gebiete in der Nähe der Pole erscheinen stark vergrößert, sodass z. B. Grönland fast so groß wie Afrika wirkt.",
+                    "Europa und Nordamerika verschwinden fast vollständig von der Karte.",
+                    "Sie zeigt überhaupt keine Längen- und Breitengrade."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Genau! Im zweiten Abschnitt heißt es, dass Gebiete in der Nähe der Pole stark vergrößert erscheinen: Grönland wirkt beinahe so groß wie Afrika, obwohl Afrika ungefähr vierzehnmal größer ist."
+            },
+            {
+                id: 3,
+                question: "3. Welcher Eindruck kann durch die Verzerrungen der Mercator-Karte entstehen (2. Abschnitt)?",
+                hintEn: "What impression can arise from the distortions of the Mercator map (paragraph 2)?",
+                hintAr: "ما الانطباع الذي قد ينشأ بسبب تشوّهات خريطة مركاتور (الفقرة الثانية)؟",
+                options: [
+                    "Dass Afrika der größte Kontinent der Erde ist.",
+                    "Dass Europa und Nordamerika bedeutender seien, während Afrika räumlich weniger Gewicht besitze.",
+                    "Dass Grönland kleiner als die meisten europäischen Länder ist.",
+                    "Dass alle Kontinente gleich viel Fläche einnehmen."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Korrekt! Dadurch kann der Eindruck entstehen, Europa und Nordamerika seien bedeutender, während Afrika räumlich weniger Gewicht besitze."
+            },
+            {
+                id: 4,
+                question: "4. Wodurch zeichnet sich die Equal-Earth-Projektion im Vergleich zur Mercator-Karte aus (3. Abschnitt)?",
+                hintEn: "What distinguishes the Equal-Earth projection compared to the Mercator map (paragraph 3)?",
+                hintAr: "بماذا يتميّز إسقاط الأرض المتساوي مقارنةً بخريطة مركاتور (الفقرة الثالثة)؟",
+                options: [
+                    "Sie bewahrt die Größenverhältnisse und stellt Afrika realistischer dar.",
+                    "Sie ist völlig frei von jeder Art von Verzerrung.",
+                    "Sie verzichtet vollständig auf Breiten- und Längengrade.",
+                    "Sie ist ausschließlich für die Seefahrt gedacht."
+                ],
+                correctIndex: 0,
+                explanation: "Erklärung: Richtig! Die Equal-Earth-Projektion bewahrt die Größenverhältnisse, sodass Afrika nicht künstlich vergrößert, sondern realistischer dargestellt wird."
+            },
+            {
+                id: 5,
+                question: "5. Welche Einschränkungen hat auch die Equal-Earth-Projektion laut dem dritten Abschnitt?",
+                hintEn: "What limitations does the Equal-Earth projection also have according to the third paragraph?",
+                hintAr: "ما القيود التي يواجهها إسقاط الأرض المتساوي أيضاً وفقاً للفقرة الثالثة؟",
+                options: [
+                    "Breiten- und Längengrade verschwinden vollständig.",
+                    "Formen, Winkel und Richtungen werden verzerrt, und sie eignet sich weniger für bestimmte Navigationsaufgaben.",
+                    "Sie wird international noch überhaupt nicht unterstützt.",
+                    "Afrika wird darauf immer noch vierzehnmal zu klein gezeigt."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Stimmt! Im dritten Abschnitt wird erklärt, dass auch diese Karte nicht vollkommen ist: Formen, Winkel und Richtungen werden verzerrt, und ihr Netz eignet sich weniger für bestimmte Navigationsaufgaben."
+            },
+            {
+                id: 6,
+                question: "6. Welche Schlussfolgerung zieht der letzte Abschnitt über den Umgang mit Weltkarten?",
+                hintEn: "What conclusion does the last paragraph draw about how we should use world maps?",
+                hintAr: "ما الاستنتاج الذي تخلص إليه الفقرة الأخيرة بشأن التعامل مع خرائط العالم؟",
+                options: [
+                    "Man sollte die Mercator-Karte in allen Bereichen komplett abschaffen.",
+                    "Man sollte eine einzige Karte für absolut richtig erklären.",
+                    "Ob eine Darstellung sinnvoll ist, hängt vom Zweck ab – wir sollten verstehen, welche Information eine Projektion bewahrt und welchen Preis sie dafür bezahlt.",
+                    "Im Unterricht sollte man gar keine Weltkarten mehr verwenden."
+                ],
+                correctIndex: 2,
+                explanation: "Erklärung: Perfekt! Der letzte Abschnitt betont, dass die Wahl der Karte vom Zweck abhängt (Equal-Earth für Unterricht/Medien, Mercator für Navigation) und wir verstehen sollten, welche Information jede Projektion bewahrt und welchen Preis sie dafür bezahlt."
+            }
+        ];
+
+        // =========================================================================
+        // 4. INTERACTIVE RENDERING & SMART WORD LOOKUP STATE
+        // =========================================================================
+        let activeWordEl = null;
+        let currentSpokenWord = "";
+        let userAnswers = {};
+        let showHints = false;
+
+        const FONT_CLASSES = ["text-base sm:text-lg", "text-lg sm:text-[1.18rem]", "text-xl sm:text-2xl"];
+        let fontIndex = 1;
+
+        function createInteractiveTextHTML(text) {
+            const tokens = text.split(/(\s+)/);
+            return tokens.map(token => {
+                if (/^\s+$/.test(token)) return token;
+                // Handles German words, ordinal numbers (16.), multi-hyphen compounds (Equal-Earth-Projektion),
+                // and trailing hyphens (Breiten-), while keeping punctuation and em-dashes clean
+                const match = token.match(/^([^\w\däöüÄÖÜß]*)([\w\däöüÄÖÜß]+(?:['’.-][\w\däöüÄÖÜß]+)*[.-]?)([^\w\däöüÄÖÜß]*)$/);
+                if (!match) return `<span>${token}</span>`;
+                let [, leadingPunct, coreWord, trailingPunct] = match;
+
+                // Keep sentence-ending periods outside unless the token is a known ordinal/abbreviation (e.g., 16.)
+                const lowerCore = coreWord.toLowerCase();
+                if (coreWord.endsWith('.') && !DICTIONARY[lowerCore]) {
+                    coreWord = coreWord.slice(0, -1);
+                    trailingPunct = '.' + trailingPunct;
+                }
+
+                const lookupKey = coreWord.toLowerCase();
+                const safeWordAttr = coreWord.replace(/"/g, '&quot;');
+                return `${leadingPunct}<span class="word-token" data-word="${safeWordAttr}" data-key="${lookupKey}" onclick="handleWordClick(this)">${coreWord}</span>${trailingPunct}`;
+            }).join('');
+        }
+
+        function renderArticle() {
+            document.getElementById('articleTitle').innerHTML = createInteractiveTextHTML(ARTICLE_DATA.title);
+            document.getElementById('articleParagraphs').innerHTML = ARTICLE_DATA.paragraphs
+                .map(p => `<p>${createInteractiveTextHTML(p)}</p>`)
+                .join('');
+        }
+
+        function lookupWordEntry(key, surfaceWord) {
+            if (DICTIONARY[key]) return DICTIONARY[key];
+            const cleaned = key.replace(/^[.,;:!?„“"‚‘'()-]+|[.,;:!?„“"‚‘'()-]+$/g, "");
+            if (DICTIONARY[cleaned]) return DICTIONARY[cleaned];
+            return {
+                en: surfaceWord,
+                ar: "كلمة ألمانية",
+                pos: "Wort",
+                base: surfaceWord
+            };
+        }
+
+        function handleWordClick(el) {
+            if (activeWordEl) {
+                activeWordEl.classList.remove('active-word');
+            }
+            activeWordEl = el;
+            el.classList.add('active-word');
+
+            const surfaceWord = el.getAttribute('data-word');
+            const key = el.getAttribute('data-key');
+            currentSpokenWord = surfaceWord;
+
+            const entry = lookupWordEntry(key, surfaceWord);
+
+            document.getElementById('bannerGermanWord').textContent = surfaceWord;
+            document.getElementById('bannerPos').textContent = entry.pos;
+            document.getElementById('bannerBase').textContent =
+                entry.base && entry.base.toLowerCase() !== surfaceWord.toLowerCase()
+                    ? `(${entry.base})`
+                    : '';
+            document.getElementById('bannerEn').textContent = entry.en;
+            document.getElementById('bannerAr').textContent = entry.ar;
+
+            document.getElementById('bannerIdleState').classList.add('hidden');
+            const activeState = document.getElementById('bannerActiveState');
+            activeState.classList.remove('hidden');
+            activeState.classList.remove('animate-banner');
+            void activeState.offsetWidth;
+            activeState.classList.add('animate-banner');
+
+            document.getElementById('bannerClearBtn').classList.remove('hidden');
+        }
+
+        function clearWordSelection() {
+            if (activeWordEl) {
+                activeWordEl.classList.remove('active-word');
+                activeWordEl = null;
+            }
+            currentSpokenWord = "";
+            document.getElementById('bannerActiveState').classList.add('hidden');
+            document.getElementById('bannerClearBtn').classList.add('hidden');
+            document.getElementById('bannerIdleState').classList.remove('hidden');
+        }
+
+        function speakCurrentWord() {
+            if (!currentSpokenWord || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(currentSpokenWord);
+            utterance.lang = 'de-DE';
+            utterance.rate = 0.92;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // =========================================================================
+        // 5. QUIZ RENDERING & INTERACTION
+        // =========================================================================
+        function renderQuiz() {
+            const container = document.getElementById('questionsList');
+            document.getElementById('totalQuestionsDisplay').textContent = QUIZ_QUESTIONS.length;
+
+            container.innerHTML = QUIZ_QUESTIONS.map(q => {
+                const answeredIdx = userAnswers[q.id];
+                const isAnswered = answeredIdx !== undefined;
+
+                return `
+                    <div class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-5 sm:p-6 space-y-4">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
+                                ${q.question}
+                            </h3>
+                            <div class="quiz-hint ${showHints ? '' : 'hidden'} mt-2.5 space-y-1 text-xs bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                                <p class="text-slate-600 dark:text-slate-300"><strong class="text-amber-600 dark:text-amber-400">EN:</strong> ${q.hintEn}</p>
+                                <p class="text-slate-800 dark:text-amber-200 font-arabic text-base" dir="rtl"><strong class="font-sans text-xs text-amber-600 dark:text-amber-400">AR:</strong> ${q.hintAr}</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            ${q.options.map((opt, optIdx) => {
+                                let btnStyle = "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-amber-400 dark:hover:border-amber-500 text-slate-800 dark:text-slate-200";
+                                let badge = `<span class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs font-bold flex items-center justify-center flex-shrink-0">${String.fromCharCode(65 + optIdx)}</span>`;
+
+                                if (isAnswered) {
+                                    if (optIdx === q.correctIndex) {
+                                        btnStyle = "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-950 dark:text-emerald-100 ring-1 ring-emerald-500";
+                                        badge = `<span class="w-6 h-6 rounded-lg bg-emerald-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">✓</span>`;
+                                    } else if (optIdx === answeredIdx) {
+                                        btnStyle = "bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-950 dark:text-rose-100 ring-1 ring-rose-500";
+                                        badge = `<span class="w-6 h-6 rounded-lg bg-rose-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">✕</span>`;
+                                    } else {
+                                        btnStyle = "bg-white/50 dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800 text-slate-400 dark:text-slate-500 opacity-70";
+                                    }
+                                }
+
+                                return `
+                                    <button type="button" onclick="selectAnswer(${q.id}, ${optIdx})"
+                                        ${isAnswered ? 'disabled' : ''}
+                                        class="w-full text-left p-3.5 sm:p-4 rounded-xl border transition flex items-start gap-3 text-sm sm:text-base ${btnStyle}">
+                                        ${badge}
+                                        <span class="leading-snug">${opt}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${isAnswered ? `
+                            <div class="p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed ${
+                                answeredIdx === q.correctIndex
+                                    ? 'bg-emerald-500/10 text-emerald-900 dark:text-emerald-200 border border-emerald-500/25'
+                                    : 'bg-amber-500/10 text-amber-950 dark:text-amber-200 border border-amber-500/25'
+                            }">
+                                ${q.explanation}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            updateScoreUI();
+        }
+
+        function selectAnswer(questionId, optionIndex) {
+            if (userAnswers[questionId] !== undefined) return;
+            userAnswers[questionId] = optionIndex;
+            renderQuiz();
+        }
+
+        function updateScoreUI() {
+            let score = 0;
+            QUIZ_QUESTIONS.forEach(q => {
+                if (userAnswers[q.id] === q.correctIndex) score++;
+            });
+            document.getElementById('scoreDisplay').textContent = score;
+
+            const answeredCount = Object.keys(userAnswers).length;
+            const summaryBox = document.getElementById('quizSummaryBox');
+            if (answeredCount === QUIZ_QUESTIONS.length) {
+                summaryBox.classList.remove('hidden');
+                const headline = document.getElementById('summaryHeadline');
+                const subtext = document.getElementById('summarySubtext');
+
+                if (score === QUIZ_QUESTIONS.length) {
+                    headline.textContent = `Ausgezeichnet! ${score} von ${QUIZ_QUESTIONS.length} Richtig!`;
+                    subtext.textContent = "Sie haben alle Fragen zum Text fehlerfrei beantwortet.";
+                } else if (score >= 4) {
+                    headline.textContent = `Gut gemacht! ${score} von ${QUIZ_QUESTIONS.length} Richtig.`;
+                    subtext.textContent = "Sie haben die Hauptaussagen des Textes sehr gut verstanden.";
+                } else {
+                    headline.textContent = `Abgeschlossen: ${score} von ${QUIZ_QUESTIONS.length} Richtig.`;
+                    subtext.textContent = "Lesen Sie den Text noch einmal in Ruhe durch und klicken Sie unbekannte Wörter an.";
+                }
+            } else {
+                summaryBox.classList.add('hidden');
+            }
+        }
+
+        function resetQuiz() {
+            userAnswers = {};
+            renderQuiz();
+        }
+
+        function toggleQuestionHints() {
+            showHints = !showHints;
+            document.getElementById('hintToggleText').textContent = showHints
+                ? 'Hinweise ausblenden'
+                : 'Hinweise EN/AR';
+            document.querySelectorAll('.quiz-hint').forEach(el => {
+                el.classList.toggle('hidden', !showHints);
+            });
+        }
+
+        // =========================================================================
+        // 6. FONT SIZE & DARK MODE UTILITIES
+        // =========================================================================
+        function changeFontSize(delta) {
+            const container = document.getElementById('readingContainer');
+            FONT_CLASSES[fontIndex].split(' ').forEach(cls => container.classList.remove(cls));
+            fontIndex = Math.max(0, Math.min(FONT_CLASSES.length - 1, fontIndex + delta));
+            FONT_CLASSES[fontIndex].split(' ').forEach(cls => container.classList.add(cls));
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderArticle();
+            renderQuiz();
+        });
+    </script>
+</body>
+</html>

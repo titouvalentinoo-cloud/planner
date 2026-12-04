@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="de" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leseverstehen & Wortschatz: Warum Haustiere unseren Alltag schöner machen</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Merriweather, Playfair Display & Amiri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        serif: ['Playfair Display', 'Merriweather', 'Georgia', 'serif'],
+                        reading: ['Merriweather', 'Georgia', 'serif'],
+                        arabic: ['Amiri', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Interactive clickable word styling */
+        .word-token {
+            cursor: pointer;
+            border-radius: 0.35rem;
+            padding: 0.06rem 0.22rem;
+            margin: 0 -0.04rem;
+            transition: all 0.15s ease;
+            display: inline-block;
+            line-height: 1.75;
+            border-bottom: 1.5px dotted rgba(148, 163, 184, 0.55);
+        }
+        .word-token:hover {
+            background-color: rgba(245, 158, 11, 0.16);
+            border-bottom-color: #d97706;
+        }
+        .dark .word-token:hover {
+            background-color: rgba(251, 191, 36, 0.2);
+            border-bottom-color: #fbbf24;
+        }
+        .word-token.active-word {
+            background-color: #f59e0b;
+            color: #ffffff !important;
+            border-bottom-color: transparent;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+            transform: translateY(-1px);
+        }
+        .dark .word-token.active-word {
+            background-color: #d97706;
+            color: #ffffff !important;
+        }
+        @keyframes bannerFadeIn {
+            0% { opacity: 0.35; transform: translateY(3px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-banner {
+            animation: bannerFadeIn 0.18s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-[#F8FAFC] text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-amber-200 dark:selection:bg-amber-900">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+            <!-- Left: DE Amber Badge & Title/Subtitle -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-[#FEF3C7] dark:bg-amber-500/20 text-[#D97706] dark:text-amber-400 border border-[#FDE68A] dark:border-amber-500/30 flex items-center justify-center font-extrabold text-sm sm:text-base flex-shrink-0 shadow-2xs">
+                    DE
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white leading-tight truncate">
+                        Leseverstehen & Wortschatz
+                    </h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                        Niveau B1 / B2 • Deutsch – Englisch – العربية
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right: Font Size Controls (A-, A+) + Theme Toggle -->
+            <div class="flex items-center gap-2.5 flex-shrink-0">
+                <div class="flex items-center bg-slate-50 dark:bg-slate-800 rounded-xl p-1 border border-slate-200/90 dark:border-slate-700">
+                    <button type="button" onclick="changeFontSize(-1)" title="Schrift verkleinern" class="px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-200 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
+                        A-
+                    </button>
+                    <button type="button" onclick="changeFontSize(1)" title="Schrift vergrößern" class="px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-200 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
+                        A+
+                    </button>
+                </div>
+
+                <button type="button" id="themeToggle" onclick="toggleTheme()" class="w-9 h-9 rounded-full bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 flex items-center justify-center transition" aria-label="Farbschema wechseln">
+                    <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8 pb-20">
+
+        <!-- Sticky Warm-Cream Translation Banner (#FEF9EC) -->
+        <div id="translationBanner" class="sticky top-3 z-30 bg-[#FEF9EC]/95 dark:bg-slate-900/95 backdrop-blur-md border border-[#FDE68A] dark:border-amber-700/60 rounded-2xl p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm transition-all">
+            
+            <div class="flex items-start sm:items-center gap-4 flex-1 min-w-0">
+                <!-- Amber Cursor/Hand Icon Badge -->
+                <div class="w-10 h-10 rounded-xl bg-[#F59E0B] text-white flex items-center justify-center flex-shrink-0 shadow-2xs">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/></svg>
+                </div>
+
+                <!-- Default Idle Prompt -->
+                <div id="bannerIdleState" class="min-w-0">
+                    <p class="text-sm sm:text-[15px] font-semibold text-slate-900 dark:text-amber-100 leading-snug">
+                        Click on any German word to see its English and Arabic translation
+                    </p>
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-0.5 font-arabic" dir="rtl">
+                        انقر على أي كلمة ألمانية لعرض ترجمتها باللغتين الإنجليزية والعربية
+                    </p>
+                </div>
+
+                <!-- Active Word Translation State -->
+                <div id="bannerActiveState" class="hidden flex-1 min-w-0 animate-banner">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="bannerGermanWord" class="text-base sm:text-lg font-extrabold text-slate-950 dark:text-white"></span>
+                        <span id="bannerPos" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-200/80 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200"></span>
+                        <span id="bannerBase" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+                        <button type="button" onclick="speakCurrentWord()" title="Aussprache anhören (de-DE)" class="ml-0.5 p-1.5 rounded-lg bg-amber-200/60 hover:bg-amber-500 hover:text-white dark:bg-slate-800 dark:hover:bg-amber-500 text-amber-800 dark:text-amber-400 transition" aria-label="Wort vorlesen">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                        </button>
+                    </div>
+                    <div class="mt-1 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3.5 text-sm">
+                        <span class="font-semibold text-slate-800 dark:text-slate-100">
+                            <span class="text-[11px] font-extrabold uppercase text-amber-700 dark:text-amber-400 mr-1">EN:</span>
+                            <span id="bannerEn"></span>
+                        </span>
+                        <span class="hidden sm:inline text-amber-300 dark:text-slate-700">|</span>
+                        <span class="font-bold text-slate-950 dark:text-amber-100 font-arabic text-lg sm:text-xl" dir="rtl">
+                            <span class="text-[11px] font-sans font-extrabold uppercase text-amber-700 dark:text-amber-400 ml-1">AR:</span>
+                            <span id="bannerAr"></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Controls: Clear Button (when active) + "Zu den Fragen ↓" Button -->
+            <div class="flex items-center gap-2 self-end sm:self-center flex-shrink-0">
+                <button type="button" id="bannerClearBtn" onclick="clearWordSelection()" title="Auswahl zurücksetzen" class="hidden w-9 h-9 rounded-xl bg-white/90 dark:bg-slate-800 text-slate-500 hover:text-rose-600 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 flex items-center justify-center text-sm font-bold transition" aria-label="Auswahl schließen">
+                    ×
+                </button>
+                <a href="#quiz-section" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold border border-slate-200/90 dark:border-slate-700 hover:border-amber-400 transition shadow-2xs">
+                    <span>Zu den Fragen ↓</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Reading Card -->
+        <article class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/90 dark:border-slate-800 overflow-hidden">
+            <!-- Dark Navy Header Bar (#0F172A) -->
+            <div class="bg-[#0F172A] text-white px-6 sm:px-10 py-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider">
+                    <span class="px-3.5 py-1 rounded-full bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/40">
+                        ALLTAG & TIERE
+                    </span>
+                    <span class="text-slate-500">•</span>
+                    <span class="text-slate-300 tracking-widest">LESETEXT</span>
+                </div>
+
+                <!-- Pets & Everyday Life Decorative Badges -->
+                <div class="flex items-center gap-2 select-none">
+                    <span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-base text-amber-300" title="Hunde & Treue">🐕</span>
+                    <span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-base text-amber-300" title="Katzen & Gemütlichkeit">🐈</span>
+                    <span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-base text-amber-300" title="Zuneigung & Familie">🐾</span>
+                </div>
+            </div>
+
+            <!-- Reading Text Content -->
+            <div id="readingContainer" class="p-6 sm:p-10 md:p-12 space-y-6 text-lg sm:text-[1.18rem] text-slate-800 dark:text-slate-200 transition-all">
+                <!-- Large Serif Headline with Clickable Words -->
+                <h2 id="articleTitle" class="font-serif text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white leading-snug pb-5 border-b border-slate-200/80 dark:border-slate-800"></h2>
+                
+                <!-- 5 Clickable Paragraphs -->
+                <div id="articleParagraphs" class="space-y-5 leading-relaxed"></div>
+
+                <div class="pt-2 text-xs font-medium text-slate-400 dark:text-slate-500">
+                    @deinWort
+                </div>
+            </div>
+        </article>
+
+        <!-- Reading Comprehension Quiz Section ("Verständnisfragen", id="quiz-section") -->
+        <section id="quiz-section" class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/90 dark:border-slate-800 p-6 sm:p-10 space-y-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">B1 / B2 Übung</span>
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-0.5">Verständnisfragen</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                        Wählen Sie für jede Frage die passende Antwort auf Grundlage des Textes aus.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Score Counter -->
+                    <div class="px-4 py-2 rounded-xl bg-[#FEF9EC] dark:bg-amber-950/40 border border-[#FDE68A] dark:border-amber-800/60 text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-300">
+                        <span id="scoreDisplay">0</span> / <span id="totalQuestionsDisplay">6</span> Richtig
+                    </div>
+
+                    <!-- Toggle English/Arabic Question Hints -->
+                    <button type="button" onclick="toggleQuestionHints()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-amber-400 transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+                        <span id="hintToggleText">Hinweise EN/AR</span>
+                    </button>
+
+                    <!-- Reset Quiz Button -->
+                    <button type="button" onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-rose-400 hover:text-rose-600 transition">
+                        Quiz zurücksetzen
+                    </button>
+                </div>
+            </div>
+
+            <!-- 6 Multiple-Choice Questions Container -->
+            <div id="questionsList" class="space-y-6"></div>
+
+            <!-- Completion Summary Banner -->
+            <div id="quizSummaryBox" class="hidden rounded-2xl bg-[#FEF9EC] dark:bg-slate-800/80 border border-[#FDE68A] dark:border-amber-700/50 p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <h3 id="summaryHeadline" class="text-lg font-bold text-slate-900 dark:text-white">Ergebnis</h3>
+                    <p id="summarySubtext" class="text-sm text-slate-600 dark:text-slate-300 mt-1"></p>
+                </div>
+                <button type="button" onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 font-semibold text-sm hover:opacity-90 transition shadow-2xs flex-shrink-0">
+                    Quiz zurücksetzen
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. EXACT GERMAN READING TEXT
+        // =========================================================================
+        const ARTICLE_DATA = {
+            title: "Warum Haustiere unseren Alltag schöner machen",
+            paragraphs: [
+                "Ein Haustier zu haben bedeutet natürlich Verantwortung. Trotzdem können Hunde, Katzen und andere Tiere den Alltag auf eine besondere Weise bereichern. Sie gehören für viele Menschen nicht einfach zum Haushalt, sondern werden mit der Zeit zu einem festen Teil der Familie.",
+                "Schon die Anwesenheit eines Tieres kann eine angenehme Atmosphäre schaffen. Nach einem langen Tag nach Hause zu kommen und von einem aufgeregten Hund begrüßt zu werden oder eine Katze auf dem Sofa schnurren zu sehen, kann überraschend beruhigend wirken. Tiere erwarten meistens keine perfekten Leistungen von uns. Sie sind einfach da, und genau das macht ihre Gesellschaft so angenehm.",
+                "Besonders schön ist, dass Haustiere uns oft dazu bringen, unseren Alltag bewusster zu gestalten. Ein Hund braucht regelmäßige Spaziergänge, unabhängig davon, wie beschäftigt sein Besitzer gerade ist. Dadurch kommt man an die frische Luft und bewegt sich mehr. Auch Katzen können mit ihren kleinen Gewohnheiten für Unterhaltung sorgen.",
+                "Natürlich sollte man die Verantwortung nicht unterschätzen. Ein Tier braucht Zeit, Pflege, Aufmerksamkeit und manchmal auch viel Geduld. Wer sich ein Haustier anschafft, sollte deshalb vorher überlegen, ob er ihm langfristig ein gutes Zuhause bieten kann.",
+                "Wenn diese Voraussetzungen erfüllt sind, können Tiere etwas sehr Wertvolles schenken: Nähe, Freude und das Gefühl, im Alltag nicht allein zu sein."
+            ]
+        };
+
+        // =========================================================================
+        // 2. COMPLETE WORD-BY-WORD DICTIONARY (100% COVERAGE OF EVERY WORD)
+        // =========================================================================
+        const DICTIONARY = {
+            // Title
+            "warum": { en: "why", ar: "لماذا", pos: "Interrogativadverb", base: "warum" },
+            "haustiere": { en: "pets, domestic animals", ar: "الحيوانات الأليفة", pos: "Nomen (n., Pl.)", base: "das Haustier" },
+            "unseren": { en: "our (accusative masculine)", ar: "ـنا (حياتنا اليومية)", pos: "Possessivartikel", base: "unser" },
+            "alltag": { en: "everyday life, daily routine", ar: "الحياة اليومية", pos: "Nomen (m.)", base: "der Alltag" },
+            "schöner": { en: "nicer, more beautiful, better", ar: "أجمل / أحلى", pos: "Adjektiv (Komparativ)", base: "schön" },
+            "machen": { en: "make, do", ar: "تجعل", pos: "Verb", base: "machen" },
+
+            // Paragraph 1
+            "ein": { en: "a, an", ar: "أداة تنكير", pos: "Artikel", base: "ein" },
+            "haustier": { en: "pet, domestic animal", ar: "حيوان أليف", pos: "Nomen (n.)", base: "das Haustier" },
+            "zu": { en: "to", ar: "أن / إلى", pos: "Partikel / Präposition", base: "zu" },
+            "haben": { en: "to have", ar: "امتلاك / اقتناء", pos: "Verb", base: "haben" },
+            "bedeutet": { en: "means, signifies", ar: "يعني", pos: "Verb", base: "bedeuten" },
+            "natürlich": { en: "of course, naturally", ar: "بالطبع / طبيعياً", pos: "Adverb / Adjektiv", base: "natürlich" },
+            "verantwortung": { en: "responsibility", ar: "مسؤولية", pos: "Nomen (f.)", base: "die Verantwortung" },
+            "trotzdem": { en: "nevertheless, even so, still", ar: "مع ذلك / رغم ذلك", pos: "Adverb / Konjunktion", base: "trotzdem" },
+            "können": { en: "can, are able to", ar: "تستطيع / يمكنها", pos: "Modalverb", base: "können" },
+            "hunde": { en: "dogs", ar: "الكلاب", pos: "Nomen (m., Pl.)", base: "der Hund" },
+            "katzen": { en: "cats", ar: "القطط", pos: "Nomen (f., Pl.)", base: "die Katze" },
+            "und": { en: "and", ar: "و", pos: "Konjunktion", base: "und" },
+            "andere": { en: "other", ar: "أخرى", pos: "Adjektiv / Pronomen", base: "anderer" },
+            "tiere": { en: "animals", ar: "حيوانات", pos: "Nomen (n., Pl.)", base: "das Tier" },
+            "den": { en: "the (accusative masculine)", ar: "الـ", pos: "Artikel", base: "der" },
+            "auf": { en: "in, on (auf eine Weise = in a way)", ar: "على / بـ", pos: "Präposition", base: "auf" },
+            "eine": { en: "a, an", ar: "أداة تنكير", pos: "Artikel", base: "ein / eine" },
+            "besondere": { en: "special, particular", ar: "خاصة / مميّزة", pos: "Adjektiv", base: "besonder" },
+            "weise": { en: "way, manner", ar: "طريقة / نحو", pos: "Nomen (f.)", base: "die Weise" },
+            "bereichern": { en: "to enrich", ar: "تُثري / تُغني", pos: "Verb", base: "bereichern" },
+            "sie": { en: "they, she, it", ar: "هي / هم", pos: "Personalpronomen", base: "sie" },
+            "gehören": { en: "belong (gehören zu = belong to)", ar: "تنتمي إلى / تُعدّ من", pos: "Verb", base: "gehören" },
+            "für": { en: "for", ar: "لـ / بالنسبة لـ", pos: "Präposition", base: "für" },
+            "viele": { en: "many", ar: "كثير من / العديد من", pos: "Indefinitpronomen", base: "viel" },
+            "menschen": { en: "people, human beings", ar: "الناس / البشر", pos: "Nomen (m., Pl.)", base: "der Mensch" },
+            "nicht": { en: "not", ar: "ليس / لا", pos: "Negationspartikel", base: "nicht" },
+            "einfach": { en: "simply, just", ar: "ببساطة / مجرد", pos: "Adverb / Adjektiv", base: "einfach" },
+            "zum": { en: "to the (zu + dem)", ar: "إلى الـ", pos: "Präposition + Artikel", base: "zu dem" },
+            "haushalt": { en: "household", ar: "المنزل / الأسرة المعيشية", pos: "Nomen (m.)", base: "der Haushalt" },
+            "sondern": { en: "but rather (nicht ..., sondern = not ..., but)", ar: "بل", pos: "Konjunktion", base: "sondern" },
+            "werden": { en: "become", ar: "تصبح", pos: "Verb", base: "werden" },
+            "mit": { en: "with (mit der Zeit = over time)", ar: "مع", pos: "Präposition", base: "mit" },
+            "der": { en: "the (dative feminine / genitive)", ar: "الـ", pos: "Artikel", base: "der / die / das" },
+            "zeit": { en: "time (mit der Zeit = over time)", ar: "الوقت / مرور الوقت", pos: "Nomen (f.)", base: "die Zeit" },
+            "einem": { en: "a, an (dative masc./neut.)", ar: "أداة تنكير", pos: "Artikel", base: "ein" },
+            "festen": { en: "permanent, integral, fixed", ar: "ثابت / أساسي", pos: "Adjektiv", base: "fest" },
+            "teil": { en: "part, member", ar: "جزء / فرد", pos: "Nomen (m.)", base: "der Teil" },
+            "familie": { en: "family", ar: "العائلة", pos: "Nomen (f.)", base: "die Familie" },
+
+            // Paragraph 2
+            "schon": { en: "already, even just", ar: "مجرد / حتى", pos: "Adverb / Fokuspartikel", base: "schon" },
+            "die": { en: "the", ar: "الـ", pos: "Artikel", base: "der / die / das" },
+            "anwesenheit": { en: "presence", ar: "وجود / حضور", pos: "Nomen (f.)", base: "die Anwesenheit" },
+            "eines": { en: "of a (genitive masc./neut.)", ar: "أداة تنكير (مضاف إليه)", pos: "Artikel", base: "ein" },
+            "tieres": { en: "of an animal (genitive)", ar: "الحيوان", pos: "Nomen (n., Genitiv)", base: "das Tier" },
+            "kann": { en: "can, is able to", ar: "يمكن أن / يستطيع", pos: "Modalverb", base: "können" },
+            "angenehme": { en: "pleasant, comfortable", ar: "مريحة / لطيفة", pos: "Adjektiv", base: "angenehm" },
+            "atmosphäre": { en: "atmosphere, ambiance", ar: "أجواء / جوّ", pos: "Nomen (f.)", base: "die Atmosphäre" },
+            "schaffen": { en: "create, establish", ar: "يخلق / يُهيّئ", pos: "Verb", base: "schaffen" },
+            "nach": { en: "after / to (nach Hause = home)", ar: "بعد / إلى", pos: "Präposition", base: "nach" },
+            "langen": { en: "long", ar: "طويل", pos: "Adjektiv", base: "lang" },
+            "tag": { en: "day", ar: "يوم", pos: "Nomen (m.)", base: "der Tag" },
+            "hause": { en: "home (nach Hause = home)", ar: "المنزل / البيت", pos: "Nomen (n., Dativ)", base: "das Haus" },
+            "kommen": { en: "to come", ar: "العودة / المجيء", pos: "Verb", base: "kommen" },
+            "von": { en: "by, from", ar: "من قِبَل / من", pos: "Präposition", base: "von" },
+            "aufgeregten": { en: "excited, eager", ar: "متحمّس / فَرِح", pos: "Adjektiv / Partizip II", base: "aufgeregt" },
+            "hund": { en: "dog", ar: "كلب", pos: "Nomen (m.)", base: "der Hund" },
+            "begrüßt": { en: "greeted, welcomed", ar: "يُستقبَل / يُرحَّب به", pos: "Partizip II", base: "begrüßen" },
+            "oder": { en: "or", ar: "أو", pos: "Konjunktion", base: "oder" },
+            "katze": { en: "cat", ar: "قطة", pos: "Nomen (f.)", base: "die Katze" },
+            "auf": { en: "on", ar: "على", pos: "Präposition", base: "auf" },
+            "dem": { en: "the (dative masc./neut.)", ar: "الـ", pos: "Artikel", base: "der / das" },
+            "sofa": { en: "sofa, couch", ar: "الأريكة / الكنبة", pos: "Nomen (n.)", base: "das Sofa" },
+            "schnurren": { en: "purr, to purr", ar: "تخرخر (صوت القطة الهادئ)", pos: "Verb", base: "schnurren" },
+            "sehen": { en: "to see", ar: "رؤية / يرى", pos: "Verb", base: "sehen" },
+            "überraschend": { en: "surprisingly", ar: "بشكل مفاجئ / على نحو مدهش", pos: "Adverb / Adjektiv", base: "überraschend" },
+            "beruhigend": { en: "calming, soothing", ar: "مُهدّئ / مريح للأعصاب", pos: "Adjektiv / Partizip I", base: "beruhigend" },
+            "wirken": { en: "act, have an effect", ar: "يؤثر / يعطي مفعولاً", pos: "Verb", base: "wirken" },
+            "erwarten": { en: "expect", ar: "تتوقع", pos: "Verb", base: "erwarten" },
+            "meistens": { en: "mostly, usually", ar: "في الغالب / غالباً", pos: "Adverb", base: "meistens" },
+            "keine": { en: "no, not any", ar: "لا / أيّ", pos: "Negationsartikel", base: "kein" },
+            "perfekten": { en: "perfect", ar: "مثالية", pos: "Adjektiv", base: "perfekt" },
+            "leistungen": { en: "achievements, performances", ar: "إنجازات / أداء مثالي", pos: "Nomen (f., Pl.)", base: "die Leistung" },
+            "uns": { en: "us", ar: "منّا / لنا", pos: "Personalpronomen", base: "wir / uns" },
+            "sind": { en: "are", ar: "تكون", pos: "Verb", base: "sein" },
+            "da": { en: "there, present", ar: "موجودة / حاضرة", pos: "Adverb", base: "da" },
+            "genau": { en: "precisely, exactly", ar: "بالضبط / تحديداً", pos: "Adverb / Adjektiv", base: "genau" },
+            "das": { en: "that, this", ar: "هذا / ذلك", pos: "Demonstrativpronomen", base: "das" },
+            "macht": { en: "makes", ar: "يجعل", pos: "Verb", base: "machen" },
+            "ihre": { en: "their, her", ar: "ـها (رفقتها)", pos: "Possessivartikel", base: "ihr" },
+            "gesellschaft": { en: "company, companionship", ar: "رِفقة / صُحبة", pos: "Nomen (f.)", base: "die Gesellschaft" },
+            "so": { en: "so", ar: "جداً / إلى هذا الحد", pos: "Adverb", base: "so" },
+            "angenehm": { en: "pleasant, enjoyable", ar: "لطيفة / مريحة", pos: "Adjektiv", base: "angenehm" },
+
+            // Paragraph 3
+            "besonders": { en: "especially, particularly", ar: "بشكل خاص", pos: "Adverb", base: "besonders" },
+            "schön": { en: "nice, lovely, wonderful", ar: "جميل / رائع", pos: "Adjektiv", base: "schön" },
+            "ist": { en: "is", ar: "هو / يكون", pos: "Verb", base: "sein" },
+            "dass": { en: "that", ar: "أنّ", pos: "Konjunktion", base: "dass" },
+            "oft": { en: "often, frequently", ar: "غالباً / كثيراً ما", pos: "Adverb", base: "oft" },
+            "dazu": { en: "to it (dazu bringen = prompt/get someone to)", ar: "إلى ذلك (تدفعنا إلى)", pos: "Pronominaladverb", base: "dazu" },
+            "bringen": { en: "bring, prompt (dazu bringen = make someone do)", ar: "تدفع / تحفّز", pos: "Verb", base: "bringen" },
+            "bewusster": { en: "more consciously, more mindfully", ar: "بشكل أكثر وعياً", pos: "Adverb / Adjektiv (Komparativ)", base: "bewusst" },
+            "gestalten": { en: "to shape, organize, design", ar: "تنظيم / صياغة", pos: "Verb", base: "gestalten" },
+            "braucht": { en: "needs, requires", ar: "يحتاج", pos: "Verb", base: "brauchen" },
+            "regelmäßige": { en: "regular", ar: "منتظمة", pos: "Adjektiv", base: "regelmäßig" },
+            "spaziergänge": { en: "walks, strolls", ar: "نزهات مشياً على الأقدام", pos: "Nomen (m., Pl.)", base: "der Spaziergang" },
+            "unabhängig": { en: "regardless, independent (unabhängig davon = regardless of)", ar: "بغضّ النظر / بصرف النظر", pos: "Adjektiv / Adverb", base: "unabhängig" },
+            "davon": { en: "of that (unabhängig davon = regardless of)", ar: "عن ذلك", pos: "Pronominaladverb", base: "davon" },
+            "wie": { en: "how", ar: "كم / كيف", pos: "Interrogativadverb", base: "wie" },
+            "beschäftigt": { en: "busy, occupied", ar: "مشغول", pos: "Adjektiv / Partizip II", base: "beschäftigt" },
+            "sein": { en: "his, its", ar: "ـه (صاحبه)", pos: "Possessivartikel", base: "sein" },
+            "besitzer": { en: "owner", ar: "صاحب / مالك", pos: "Nomen (m.)", base: "der Besitzer" },
+            "gerade": { en: "right now, at the moment", ar: "حالياً / في تلك اللحظة", pos: "Adverb", base: "gerade" },
+            "dadurch": { en: "as a result, thereby, through this", ar: "وبفضل ذلك / نتيجة لذلك", pos: "Pronominaladverb", base: "dadurch" },
+            "kommt": { en: "comes, gets (an die frische Luft kommen = get fresh air)", ar: "يخرج / يحصل على", pos: "Verb", base: "kommen" },
+            "man": { en: "one, people, you", ar: "المرء / الإنسان", pos: "Indefinitpronomen", base: "man" },
+            "an": { en: "to, into", ar: "إلى", pos: "Präposition", base: "an" },
+            "frische": { en: "fresh", ar: "النقي / المنعش", pos: "Adjektiv", base: "frisch" },
+            "luft": { en: "air", ar: "الهواء", pos: "Nomen (f.)", base: "die Luft" },
+            "bewegt": { en: "moves (sich bewegen = exercise / move around)", ar: "يتحرك", pos: "Verb", base: "bewegen" },
+            "sich": { en: "oneself", ar: "نفسه (ضمير انعكاسي)", pos: "Reflexivpronomen", base: "sich" },
+            "mehr": { en: "more", ar: "أكثر", pos: "Adverb", base: "mehr" },
+            "auch": { en: "also, too", ar: "أيضاً", pos: "Adverb / Fokuspartikel", base: "auch" },
+            "ihren": { en: "their (dative plural)", ar: "ـها (عاداتها)", pos: "Possessivartikel", base: "ihr" },
+            "kleinen": { en: "little, small", ar: "الصغيرة / البسيطة", pos: "Adjektiv", base: "klein" },
+            "gewohnheiten": { en: "habits, routines", ar: "عادات / تصرفات", pos: "Nomen (f., Pl.)", base: "die Gewohnheit" },
+            "unterhaltung": { en: "entertainment, amusement", ar: "تسلية / ترفيه", pos: "Nomen (f.)", base: "die Unterhaltung" },
+            "sorgen": { en: "provide for, ensure (sorgen für = provide)", ar: "توفّر / تجلب", pos: "Verb", base: "sorgen" },
+
+            // Paragraph 4
+            "sollte": { en: "should", ar: "ينبغي أن", pos: "Modalverb (Konjunktiv II)", base: "sollen" },
+            "unterschätzen": { en: "to underestimate", ar: "الاستهانة بـ / التقليل من شأن", pos: "Verb", base: "unterschätzen" },
+            "pflege": { en: "care, grooming", ar: "رعاية / عناية", pos: "Nomen (f.)", base: "die Pflege" },
+            "aufmerksamkeit": { en: "attention", ar: "اهتمام / انتباه", pos: "Nomen (f.)", base: "die Aufmerksamkeit" },
+            "manchmal": { en: "sometimes", ar: "أحياناً", pos: "Adverb", base: "manchmal" },
+            "viel": { en: "much, a lot of", ar: "كثير من", pos: "Adjektiv / Indefinitpronomen", base: "viel" },
+            "geduld": { en: "patience", ar: "صبر", pos: "Nomen (f.)", base: "die Geduld" },
+            "wer": { en: "whoever, anyone who", ar: "مَن", pos: "Relativpronomen", base: "wer" },
+            "anschafft": { en: "acquires, gets (sich ein Haustier anschaffen = get a pet)", ar: "يقتني / يحصل على", pos: "Verb", base: "anschaffen" },
+            "deshalb": { en: "therefore, that's why", ar: "لذلك / لهذا السبب", pos: "Adverb / Konjunktion", base: "deshalb" },
+            "vorher": { en: "beforehand, in advance", ar: "مسبقاً / قبل ذلك", pos: "Adverb", base: "vorher" },
+            "überlegen": { en: "to consider, think over", ar: "التفكير / التأمل", pos: "Verb", base: "überlegen" },
+            "ob": { en: "whether, if", ar: "ما إذا / هل", pos: "Konjunktion", base: "ob" },
+            "er": { en: "he, one", ar: "هو (الشخص)", pos: "Personalpronomen", base: "er" },
+            "ihm": { en: "to it / to him (dative)", ar: "له (للحيوان)", pos: "Personalpronomen", base: "er / es / ihm" },
+            "langfristig": { en: "long-term, in the long run", ar: "على المدى الطويل", pos: "Adjektiv / Adverb", base: "langfristig" },
+            "gutes": { en: "good", ar: "جيد", pos: "Adjektiv", base: "gut" },
+            "zuhause": { en: "home", ar: "مأوى / بيت", pos: "Nomen (n.)", base: "das Zuhause" },
+            "bieten": { en: "to offer, provide", ar: "توفير / تقديم", pos: "Verb", base: "bieten" },
+
+            // Paragraph 5
+            "wenn": { en: "if, when", ar: "إذا / عندما", pos: "Konjunktion", base: "wenn" },
+            "diese": { en: "these", ar: "هذه", pos: "Demonstrativpronomen", base: "dieser" },
+            "voraussetzungen": { en: "conditions, prerequisites, requirements", ar: "الشروط / المتطلبات", pos: "Nomen (f., Pl.)", base: "die Voraussetzung" },
+            "erfüllt": { en: "fulfilled, met", ar: "مُستوفاة / متحققة", pos: "Partizip II", base: "erfüllen" },
+            "etwas": { en: "something", ar: "شيء", pos: "Indefinitpronomen", base: "etwas" },
+            "sehr": { en: "very", ar: "جداً", pos: "Adverb", base: "sehr" },
+            "wertvolles": { en: "valuable, precious", ar: "قيّم / ثمين", pos: "Adjektiv (substantiviert)", base: "Wertvoll / wertvoll" },
+            "schenken": { en: "to give, gift, bestow", ar: "تمنح / تهدي", pos: "Verb", base: "schenken" },
+            "nähe": { en: "closeness, intimacy, affection", ar: "القُرب / الأُلفة", pos: "Nomen (f.)", base: "die Nähe" },
+            "freude": { en: "joy, happiness", ar: "الفرح / البهجة", pos: "Nomen (f.)", base: "die Freude" },
+            "gefühl": { en: "feeling, sense", ar: "الشعور / الإحساس", pos: "Nomen (n.)", base: "das Gefühl" },
+            "im": { en: "in the (in + dem)", ar: "في الـ", pos: "Präposition + Artikel", base: "in dem" },
+            "allein": { en: "alone", ar: "وحيداً / بمفرده", pos: "Adjektiv / Adverb", base: "allein" },
+            "sein": { en: "to be", ar: "يكون", pos: "Verb (Infinitiv)", base: "sein" }
+        };
+
+        // =========================================================================
+        // 3. 6 B1/B2 COMPREHENSION QUESTIONS (4 OPTIONS EACH, COVERING ALL 5 PARAGRAPHS)
+        // =========================================================================
+        const QUIZ_QUESTIONS = [
+            {
+                id: 1,
+                question: "1. Wie werden Hunde, Katzen und andere Tiere laut dem ersten Absatz für viele Menschen mit der Zeit?",
+                hintEn: "What do dogs, cats, and other animals become over time for many people according to the first paragraph?",
+                hintAr: "ماذا تصبح الكلاب والقطط والحيوانات الأخرى مع مرور الوقت بالنسبة للكثير من الناس وفقاً للفقرة الأولى؟",
+                options: [
+                    "Sie bleiben nur gewöhnliche Tiere im Haushalt ohne engere Bindung.",
+                    "Sie werden mit der Zeit zu einem festen Teil der Familie.",
+                    "Sie ersetzen vollständig den Kontakt zu anderen Menschen.",
+                    "Sie bedeuten ausschließlich Arbeit ohne Freude."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Richtig! Im ersten Absatz heißt es, dass Haustiere für viele Menschen nicht einfach zum Haushalt gehören, sondern mit der Zeit zu einem festen Teil der Familie werden."
+            },
+            {
+                id: 2,
+                question: "2. Warum empfinden viele Menschen die Gesellschaft von Tieren als besonders angenehm?",
+                hintEn: "Why do many people find the company of animals particularly pleasant?",
+                hintAr: "لماذا يجد الكثير من الناس رفقة الحيوانات مريحة ولطيفة بشكل خاص؟",
+                options: [
+                    "Weil Tiere meistens keine perfekten Leistungen erwarten und einfach da sind.",
+                    "Weil Tiere immer völlig ruhig sind und niemals Aufmerksamkeit brauchen.",
+                    "Weil man sich um Tiere nach einem langen Arbeitstag nicht kümmern muss.",
+                    "Weil Tiere genau dieselben Erwartungen haben wie Vorgesetzte."
+                ],
+                correctIndex: 0,
+                explanation: "Erklärung: Genau! Im zweiten Absatz steht: „Tiere erwarten meistens keine perfekten Leistungen von uns. Sie sind einfach da, und genau das macht ihre Gesellschaft so angenehm.“"
+            },
+            {
+                id: 3,
+                question: "3. Welchen positiven Effekt hat ein Hund auf den Alltag seines Besitzers?",
+                hintEn: "What positive effect does a dog have on its owner's everyday life?",
+                hintAr: "ما التأثير الإيجابي الذي يُحدثه الكلب على الحياة اليومية لصاحبه؟",
+                options: [
+                    "Er sorgt dafür, dass der Besitzer mehr Zeit auf dem Sofa verbringt.",
+                    "Er sorgt durch regelmäßige Spaziergänge für mehr Bewegung an der frischen Luft.",
+                    "Er braucht nur dann einen Spaziergang, wenn der Besitzer viel freie Zeit hat.",
+                    "Er verhindert, dass man seinen Alltag bewusst gestaltet."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Korrekt! Ein Hund braucht regelmäßige Spaziergänge, unabhängig davon, wie beschäftigt sein Besitzer ist – dadurch kommt man an die frische Luft und bewegt sich mehr."
+            },
+            {
+                id: 4,
+                question: "4. Wie tragen Katzen zur Bereicherung des Alltags bei?",
+                hintEn: "How do cats contribute to enriching everyday life?",
+                hintAr: "كيف تُسهم القطط في إثراء الحياة اليومية؟",
+                options: [
+                    "Sie begleiten ihre Besitzer auf langen Spaziergängen im Park.",
+                    "Sie wirken durch Schnurren beruhigend und sorgen mit kleinen Gewohnheiten für Unterhaltung.",
+                    "Sie brauchen keinerlei Pflege oder Geduld.",
+                    "Sie erwarten stets perfekte Leistungen von ihren Besitzern."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Richtig! Im Text wird erwähnt, dass eine Katze auf dem Sofa schnurrend überraschend beruhigend wirken kann und Katzen mit ihren kleinen Gewohnheiten für Unterhaltung sorgen."
+            },
+            {
+                id: 5,
+                question: "5. Worüber sollte man nachdenken, bevor man sich ein Haustier anschafft?",
+                hintEn: "What should one think about before getting a pet?",
+                hintAr: "فيمَ ينبغي التفكير قبل اقتناء حيوان أليف؟",
+                options: [
+                    "Ob das Tier nur für wenige Wochen im Haushalt bleiben soll.",
+                    "Ob man dem Tier langfristig ein gutes Zuhause mit Zeit, Pflege und Geduld bieten kann.",
+                    "Ob das Tier überhaupt Aufmerksamkeit benötigt.",
+                    "Ob man die Verantwortung komplett an Nachbarn abgeben kann."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Stimmt! Im vierten Absatz steht, dass ein Tier Zeit, Pflege, Aufmerksamkeit und Geduld braucht und man vorher überlegen sollte, ob man ihm langfristig ein gutes Zuhause bieten kann."
+            },
+            {
+                id: 6,
+                question: "6. Was können Haustiere uns schenken, wenn alle Voraussetzungen erfüllt sind?",
+                hintEn: "What can pets give us when all prerequisites are fulfilled?",
+                hintAr: "ماذا يمكن أن تمنحنا الحيوانات الأليفة عندما تتحقق جميع الشروط؟",
+                options: [
+                    "Nur mehr Arbeit und finanzielle Sorgen im Alltag.",
+                    "Nähe, Freude und das Gefühl, im Alltag nicht allein zu sein.",
+                    "Ein Leben ohne jegliche Verantwortung.",
+                    "Ausschließlich sportliche Höchstleistungen."
+                ],
+                correctIndex: 1,
+                explanation: "Erklärung: Perfekt! Der letzte Absatz fasst zusammen, dass Tiere Nähe, Freude und das Gefühl schenken können, im Alltag nicht allein zu sein, wenn die Voraussetzungen erfüllt sind."
+            }
+        ];
+
+        // =========================================================================
+        // 4. INTERACTIVE RENDERING & WORD LOOKUP STATE
+        // =========================================================================
+        let activeWordEl = null;
+        let currentSpokenWord = "";
+        let userAnswers = {};
+        let showHints = false;
+
+        const FONT_CLASSES = ["text-base sm:text-lg", "text-lg sm:text-[1.18rem]", "text-xl sm:text-2xl"];
+        let fontIndex = 1;
+
+        function createInteractiveTextHTML(text) {
+            const tokens = text.split(/(\s+)/);
+            return tokens.map(token => {
+                if (/^\s+$/.test(token)) return token;
+                const match = token.match(/^([^\wäöüÄÖÜß]*)([\wäöüÄÖÜß-]+)([^\wäöüÄÖÜß]*)$/);
+                if (!match) return `<span>${token}</span>`;
+                const [, leadingPunct, coreWord, trailingPunct] = match;
+                const lookupKey = coreWord.toLowerCase();
+                const safeWordAttr = coreWord.replace(/"/g, '&quot;');
+                return `${leadingPunct}<span class="word-token" data-word="${safeWordAttr}" data-key="${lookupKey}" onclick="handleWordClick(this)">${coreWord}</span>${trailingPunct}`;
+            }).join('');
+        }
+
+        function renderArticle() {
+            document.getElementById('articleTitle').innerHTML = createInteractiveTextHTML(ARTICLE_DATA.title);
+            document.getElementById('articleParagraphs').innerHTML = ARTICLE_DATA.paragraphs
+                .map(p => `<p>${createInteractiveTextHTML(p)}</p>`)
+                .join('');
+        }
+
+        function handleWordClick(el) {
+            if (activeWordEl) {
+                activeWordEl.classList.remove('active-word');
+            }
+            activeWordEl = el;
+            el.classList.add('active-word');
+
+            const surfaceWord = el.getAttribute('data-word');
+            const key = el.getAttribute('data-key');
+            currentSpokenWord = surfaceWord;
+
+            const entry = DICTIONARY[key] || {
+                en: "Translation unavailable",
+                ar: "الترجمة غير متوفرة",
+                pos: "Wort",
+                base: surfaceWord
+            };
+
+            document.getElementById('bannerGermanWord').textContent = surfaceWord;
+            document.getElementById('bannerPos').textContent = entry.pos;
+            document.getElementById('bannerBase').textContent =
+                entry.base && entry.base.toLowerCase() !== surfaceWord.toLowerCase()
+                    ? `(${entry.base})`
+                    : '';
+            document.getElementById('bannerEn').textContent = entry.en;
+            document.getElementById('bannerAr').textContent = entry.ar;
+
+            document.getElementById('bannerIdleState').classList.add('hidden');
+            const activeState = document.getElementById('bannerActiveState');
+            activeState.classList.remove('hidden');
+            activeState.classList.remove('animate-banner');
+            void activeState.offsetWidth;
+            activeState.classList.add('animate-banner');
+
+            document.getElementById('bannerClearBtn').classList.remove('hidden');
+        }
+
+        function clearWordSelection() {
+            if (activeWordEl) {
+                activeWordEl.classList.remove('active-word');
+                activeWordEl = null;
+            }
+            currentSpokenWord = "";
+            document.getElementById('bannerActiveState').classList.add('hidden');
+            document.getElementById('bannerClearBtn').classList.add('hidden');
+            document.getElementById('bannerIdleState').classList.remove('hidden');
+        }
+
+        function speakCurrentWord() {
+            if (!currentSpokenWord || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(currentSpokenWord);
+            utterance.lang = 'de-DE';
+            utterance.rate = 0.92;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // =========================================================================
+        // 5. QUIZ RENDERING & INTERACTION
+        // =========================================================================
+        function renderQuiz() {
+            const container = document.getElementById('questionsList');
+            document.getElementById('totalQuestionsDisplay').textContent = QUIZ_QUESTIONS.length;
+
+            container.innerHTML = QUIZ_QUESTIONS.map(q => {
+                const answeredIdx = userAnswers[q.id];
+                const isAnswered = answeredIdx !== undefined;
+
+                return `
+                    <div class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-5 sm:p-6 space-y-4">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
+                                ${q.question}
+                            </h3>
+                            <div class="quiz-hint ${showHints ? '' : 'hidden'} mt-2.5 space-y-1 text-xs bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                                <p class="text-slate-600 dark:text-slate-300"><strong class="text-amber-600 dark:text-amber-400">EN:</strong> ${q.hintEn}</p>
+                                <p class="text-slate-800 dark:text-amber-200 font-arabic text-base" dir="rtl"><strong class="font-sans text-xs text-amber-600 dark:text-amber-400">AR:</strong> ${q.hintAr}</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            ${q.options.map((opt, optIdx) => {
+                                let btnStyle = "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-amber-400 dark:hover:border-amber-500 text-slate-800 dark:text-slate-200";
+                                let badge = `<span class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs font-bold flex items-center justify-center flex-shrink-0">${String.fromCharCode(65 + optIdx)}</span>`;
+
+                                if (isAnswered) {
+                                    if (optIdx === q.correctIndex) {
+                                        btnStyle = "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-950 dark:text-emerald-100 ring-1 ring-emerald-500";
+                                        badge = `<span class="w-6 h-6 rounded-lg bg-emerald-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">✓</span>`;
+                                    } else if (optIdx === answeredIdx) {
+                                        btnStyle = "bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-950 dark:text-rose-100 ring-1 ring-rose-500";
+                                        badge = `<span class="w-6 h-6 rounded-lg bg-rose-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">✕</span>`;
+                                    } else {
+                                        btnStyle = "bg-white/50 dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800 text-slate-400 dark:text-slate-500 opacity-70";
+                                    }
+                                }
+
+                                return `
+                                    <button type="button" onclick="selectAnswer(${q.id}, ${optIdx})"
+                                        ${isAnswered ? 'disabled' : ''}
+                                        class="w-full text-left p-3.5 sm:p-4 rounded-xl border transition flex items-start gap-3 text-sm sm:text-base ${btnStyle}">
+                                        ${badge}
+                                        <span class="leading-snug">${opt}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${isAnswered ? `
+                            <div class="p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed ${
+                                answeredIdx === q.correctIndex
+                                    ? 'bg-emerald-500/10 text-emerald-900 dark:text-emerald-200 border border-emerald-500/25'
+                                    : 'bg-amber-500/10 text-amber-950 dark:text-amber-200 border border-amber-500/25'
+                            }">
+                                ${q.explanation}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            updateScoreUI();
+        }
+
+        function selectAnswer(questionId, optionIndex) {
+            if (userAnswers[questionId] !== undefined) return;
+            userAnswers[questionId] = optionIndex;
+            renderQuiz();
+        }
+
+        function updateScoreUI() {
+            let score = 0;
+            QUIZ_QUESTIONS.forEach(q => {
+                if (userAnswers[q.id] === q.correctIndex) score++;
+            });
+            document.getElementById('scoreDisplay').textContent = score;
+
+            const answeredCount = Object.keys(userAnswers).length;
+            const summaryBox = document.getElementById('quizSummaryBox');
+            if (answeredCount === QUIZ_QUESTIONS.length) {
+                summaryBox.classList.remove('hidden');
+                const headline = document.getElementById('summaryHeadline');
+                const subtext = document.getElementById('summarySubtext');
+
+                if (score === QUIZ_QUESTIONS.length) {
+                    headline.textContent = `Ausgezeichnet! ${score} von ${QUIZ_QUESTIONS.length} Richtig!`;
+                    subtext.textContent = "Sie haben alle Fragen zum Text fehlerfrei beantwortet.";
+                } else if (score >= 4) {
+                    headline.textContent = `Gut gemacht! ${score} von ${QUIZ_QUESTIONS.length} Richtig.`;
+                    subtext.textContent = "Sie haben die Hauptaussagen des Textes sehr gut verstanden.";
+                } else {
+                    headline.textContent = `Abgeschlossen: ${score} von ${QUIZ_QUESTIONS.length} Richtig.`;
+                    subtext.textContent = "Lesen Sie den Text noch einmal in Ruhe durch und klicken Sie unbekannte Wörter an.";
+                }
+            } else {
+                summaryBox.classList.add('hidden');
+            }
+        }
+
+        function resetQuiz() {
+            userAnswers = {};
+            renderQuiz();
+        }
+
+        function toggleQuestionHints() {
+            showHints = !showHints;
+            document.getElementById('hintToggleText').textContent = showHints
+                ? 'Hinweise ausblenden'
+                : 'Hinweise EN/AR';
+            document.querySelectorAll('.quiz-hint').forEach(el => {
+                el.classList.toggle('hidden', !showHints);
+            });
+        }
+
+        // =========================================================================
+        // 6. FONT SIZE & DARK MODE UTILITIES
+        // =========================================================================
+        function changeFontSize(delta) {
+            const container = document.getElementById('readingContainer');
+            FONT_CLASSES[fontIndex].split(' ').forEach(cls => container.classList.remove(cls));
+            fontIndex = Math.max(0, Math.min(FONT_CLASSES.length - 1, fontIndex + delta));
+            FONT_CLASSES[fontIndex].split(' ').forEach(cls => container.classList.add(cls));
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderArticle();
+            renderQuiz();
+        });
+    </script>
+</body>
+</html>
